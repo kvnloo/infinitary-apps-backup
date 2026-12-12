@@ -88,6 +88,7 @@ accountsConnectNotSignedIn
 accountsConnectNotSignedInYet	here,provider	
 accountsConnectOpenFailed		
 accountsConnectOpenSignIn		
+accountsConnectPasteKey	provider	
 accountsConnectProvider	provider	
 accountsConnectSubmit		
 accountsConnectUpdateThere		
