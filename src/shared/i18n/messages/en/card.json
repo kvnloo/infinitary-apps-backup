@@ -372,6 +372,7 @@
   "cardFirstmateCrewOnlyChoose": "To choose another model for your first mate, open Settings → Intelligence.",
   "cardFirstmateCrewOnlyOpen": "Open settings",
   "cardFirstmateCrewOnlyTitle": "Your first mate moved to {model}",
+  "cardFirstmateNoProviderSignIn": "Your first mate needs a signed-in subscription to answer: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter with an API key, Mistral with an API key, or Amazon Bedrock with your AWS sign-in.",
   "cardFirstmateRefusedMove": "Move to {model} puts your first mate on another model of the same account, and it answers your messages there.",
   "cardFirstmateRefusedNoOther": "No other model of this account can run your first mate now. Choose another model or account in Settings, or press Retry once this one is available.",
   "cardFirstmateRefusedStopped": "{provider} refused your first mate on {model} the same way each time, so your first mate stopped trying. Your messages are kept.",

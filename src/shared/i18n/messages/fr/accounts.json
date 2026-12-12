@@ -421,6 +421,8 @@
   "accountsMacAsks": "macOS demande sur {computer} si Infinitary peut lire, pour {program} : {place}.",
   "accountsMacAsksAny": "macOS demande une autorisation sur {computer}, pour {program}.",
   "accountsMacPromptFailed": "Vérifiez la demande sur {computer} et réessayez.",
+  "accountsMistralBlankKey": "Saisissez une clé API.",
+  "accountsMistralLegacyRoute": "Votre models.json définit déjà Mistral. Retirez cette entrée pour vous connecter avec une clé Mistral.",
   "accountsOpenScreenSharing": "Ouvrir Partage d’écran",
   "accountsPanelPlace": "Compte {number}",
   "accountsQuotaOpenCodeGoNoPlan": "OpenCode Go n’a trouvé aucun forfait Go actif pour cette clé.",

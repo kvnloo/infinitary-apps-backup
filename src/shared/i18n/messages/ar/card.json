@@ -452,6 +452,7 @@
   "cardFirstmateCrewOnlyChoose": "لاختيار نموذج آخر لنائب القبطان، افتح الإعدادات ← الذكاء.",
   "cardFirstmateCrewOnlyOpen": "افتح الإعدادات",
   "cardFirstmateCrewOnlyTitle": "انتقل نائب القبطان إلى {model}",
+  "cardFirstmateNoProviderSignIn": "يحتاج نائب القبطان إلى اشتراك مسجَّل الدخول كي يجيب: Codex أو Grok أو Claude أو Kimi Code أو Copilot أو OpenCode Go أو OpenRouter بمفتاح API أو Mistral بمفتاح API أو Amazon Bedrock بتسجيل دخول AWS.",
   "cardFirstmateRefusedMove": "الانتقال إلى {model} يضع نائب القبطان على نموذج آخر من الحساب نفسه، فيجيب عن رسائلك هناك.",
   "cardFirstmateRefusedNoOther": "لا يستطيع أي نموذج آخر من هذا الحساب تشغيل نائب القبطان الآن. اختر نموذجًا أو حسابًا آخر في الإعدادات، أو اضغط «إعادة المحاولة» حين يصبح هذا النموذج متاحًا.",
   "cardFirstmateRefusedStopped": "يرفض {provider} طلبات نائب القبطان على {model} بالطريقة نفسها كل مرة، فتوقف عن المحاولة. رسائلك محفوظة.",

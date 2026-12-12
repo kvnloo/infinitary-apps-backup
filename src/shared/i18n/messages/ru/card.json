@@ -412,6 +412,7 @@
   "cardFirstmateCrewOnlyChoose": "Чтобы выбрать для старпома другую модель, откройте Настройки → Интеллект.",
   "cardFirstmateCrewOnlyOpen": "Открыть настройки",
   "cardFirstmateCrewOnlyTitle": "Старпом перешёл на {model}",
+  "cardFirstmateNoProviderSignIn": "Вашему старпому нужна подписка с выполненным входом, чтобы отвечать: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter с ключом API, Mistral с ключом API или Amazon Bedrock с вашим входом в AWS.",
   "cardFirstmateRefusedMove": "«Перейти на {model}» переводит вашего старпома на другую модель того же аккаунта, и он ответит на ваши сообщения уже там.",
   "cardFirstmateRefusedNoOther": "Сейчас ни одна другая модель этого аккаунта не может работать старпомом. Выберите другую модель или аккаунт в Настройках либо нажмите «Повторить», когда эта модель станет доступна.",
   "cardFirstmateRefusedStopped": "{provider} каждый раз одинаково отклоняет запросы вашего старпома на модели {model}, поэтому он прекратил попытки. Ваши сообщения сохранены.",

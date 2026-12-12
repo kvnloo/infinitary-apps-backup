@@ -352,6 +352,7 @@
   "cardFirstmateCrewOnlyChoose": "一等航海士の別のモデルを選ぶには、設定 → インテリジェンス を開いてください。",
   "cardFirstmateCrewOnlyOpen": "設定を開く",
   "cardFirstmateCrewOnlyTitle": "一等航海士が {model} に移りました",
+  "cardFirstmateNoProviderSignIn": "一等航海士が応答するには、サインイン済みのサブスクリプションが必要です。Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、API キーを使う OpenRouter、API キーを使う Mistral、または AWS でサインインする Amazon Bedrock を使えます。",
   "cardFirstmateRefusedMove": "{model} に移動すると、一等航海士は同じアカウントの別のモデルに切り替わり、そこでメッセージに答えます。",
   "cardFirstmateRefusedNoOther": "このアカウントには、いま一等航海士として使えるほかのモデルがありません。設定で別のモデルかアカウントを選ぶか、このモデルが使えるようになってから「再試行」を押してください。",
   "cardFirstmateRefusedStopped": "{provider} が {model} での一等航海士のリクエストを毎回同じ理由で拒否したため、一等航海士は再試行を止めました。メッセージは保存されています。",
