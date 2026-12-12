@@ -16,7 +16,6 @@ import {
   validationConsentWords,
   yesesAfterChecks,
 } from "@shared/liveValidation";
-import { isForkReview } from "@shared/mergeReview";
 import { samePresentationDestination } from "@shared/presentationDestination";
 import {
   type CaptainAction,
@@ -46,6 +45,7 @@ import { zodRefusal } from "@shared/zodRefusal";
 import {
   branchStories,
   currentChange,
+  reviewStoryNumber,
   type StoryRequest,
   storyKeptFor,
   storyLedgerOf,
@@ -133,9 +133,7 @@ function storyPlace(
   return {
     target,
     forkNumber:
-      selected && isForkReview(selected) && target === selected.branch
-        ? selected.number
-        : undefined,
+      selected && target === selected.branch ? reviewStoryNumber(record.delivery) : undefined,
   };
 }
 
