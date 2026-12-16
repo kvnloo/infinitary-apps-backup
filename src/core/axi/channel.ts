@@ -37,7 +37,7 @@ import type { ShareAnswer, TaskShare } from "../listings/shareCommand";
 import { windowsBash } from "../pi/windowsBash";
 import type { LoadClaim, LoadReceipt, TaskLoad } from "../placed/loadLine";
 import { loadDiskWords, loadLargeWords, loadWaitWords } from "../placed/loadWords";
-import { claimShellGroup, type ShellGroups } from "../placed/shellGroups";
+import { claimShellGroup, type ShellClaims } from "../placed/shellGroups";
 import { hostPlatform } from "../platform";
 import type { SecretAskInput } from "../secrets/asks";
 import type { SecretBringRequest } from "../secrets/bring";
@@ -237,7 +237,7 @@ export type AxiChannelOptions = {
    * (`CREW_SHELL_PROGRAM`), so the command door refuses what it leaves
    * running until its task closes. Without it, nothing is kept.
    */
-  shellGroups?: Pick<ShellGroups, "add">;
+  shellGroups?: ShellClaims;
   /** On Windows, the Git Bash the task commands' `.cmd` launchers run in (tests); absent asks `windowsBash`. */
   windowsBash?: () => string | undefined;
   /** Platform override for tests; defaults to `hostPlatform()`. */
