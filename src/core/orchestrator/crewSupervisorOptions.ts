@@ -750,6 +750,8 @@ export type CrewSupervisorOptions = {
     settled(taskId: string): Promise<void>;
     /** Ends the container of an open task that left this computer (`LeftoverPrograms.leave`). */
     leave?(taskId: string): Promise<LeftoversReport | undefined>;
+    /** Its client here let go: what its commands left running ends (`LeftoverPrograms.letGo`). */
+    letGo?(taskId: string): Promise<void>;
   };
   /**
    * Runs each part of a task's close, and each crewmate turn's end, as a
