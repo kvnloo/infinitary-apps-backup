@@ -14713,6 +14713,9 @@ ${FRAME_COPY_SCRIPT}  var pressed = { ends: [], x: 0, y: 0, mouse: false, drag: 
     drag.range = range.cloneRange();
     drag.backward = selection.anchorNode === range.endContainer && selection.anchorOffset === range.endOffset;
   }, true);
+  document.addEventListener("pointermove", function (event) {
+    if (event.isTrusted && event.pointerType === "mouse" && event.buttons === 1) post({ type: "selecting", on: true });
+  }, true);
   document.addEventListener("pointerup", function (event) {
     if (event.isTrusted && event.pointerType === "mouse") post({ type: "selecting", on: false });
   }, true);
@@ -14981,7 +14984,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-WYYbPlOC1JqqqDtRqtZqmZwiMD5adTbC2CIA9z/za3E=";
+  const FRAME_BRIDGE_SHA256 = "sha256-k9p0fKDU7bWThrEjH8JjavROWyDZBdqrudPBajyO1o4=";
   const VOTE_QUESTIONS_MAX = 200;
   const VOTE_OPTIONS_MAX = 64;
   const VOTE_WORD_MAX = 200;
