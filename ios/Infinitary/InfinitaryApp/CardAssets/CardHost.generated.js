@@ -9433,6 +9433,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }),
     object({ fm: fmMarker, type: literal("selection-cleared"), document: string() }),
     object({ fm: fmMarker, type: literal("pointer-down"), document: string() }),
+    /** A mouse press began or ended a drag-selection in the frame, which stops hearing the pointer past its visible part. */
+    object({ fm: fmMarker, type: literal("selecting"), document: string(), on: boolean() }),
     object({
       fm: fmMarker,
       type: literal("revealed"),
@@ -14542,6 +14544,8 @@ ${FRAME_CAPTURE_SCRIPT}  // A window this page is or made, however deep. A sende
       pressMoved();
     } else if (data.type === "activate") {
       activate();
+    } else if (data.type === "extend-selection") {
+      extendSelection(data.x, data.y);
     } else if (data.type === "markup") {
       // A new revision ends visual mode, since the words it moved through are gone.
       visualEnd(false, true);
@@ -14658,6 +14662,15 @@ ${FRAME_CAPTURE_SCRIPT}  // A window this page is or made, however deep. A sende
 ${FRAME_PICTURE_SCRIPT}
 ${FRAME_COMPARE_SCRIPT}${FRAME_PRESS_SCRIPT}
 ${FRAME_COPY_SCRIPT}  var pressed = { ends: [], x: 0, y: 0, mouse: false, drag: null };
+  // The pointer is held past the card's visible part, where the frame hears nothing, so the host
+  // scrolls the card and says where the pointer is now.
+  function extendSelection(x, y) {
+    var selection = getSelection();
+    if (!pressed.mouse || !selection.rangeCount || !isFinite(x) || !isFinite(y)) return;
+    var caret = document.caretPositionFromPoint(
+      Math.min(Math.max(0, x), innerWidth - 1), Math.min(Math.max(0, y), innerHeight - 1));
+    if (caret) selection.extend(caret.offsetNode, caret.offset);
+  }
   function selectionEnds(selection) {
     return [selection.anchorNode, selection.anchorOffset, selection.focusNode, selection.focusOffset];
   }
@@ -14672,6 +14685,7 @@ ${FRAME_COPY_SCRIPT}  var pressed = { ends: [], x: 0, y: 0, mouse: false, drag: 
     var mouse = event.pointerType === "mouse";
     var drawing = mouse && event.isTrusted && event.button === 0 && caps.pictures && !event.target.closest?.(DRAWING_CONTROL)
       ? outermostDrawing(event.target) : null;
+    if (mouse && event.isTrusted && event.button === 0) post({ type: "selecting", on: true });
     pressed = {
       ends: selectionEnds(getSelection()), x: event.clientX, y: event.clientY, mouse: mouse,
       drag: isDiagram(drawing)
@@ -14698,6 +14712,9 @@ ${FRAME_COPY_SCRIPT}  var pressed = { ends: [], x: 0, y: 0, mouse: false, drag: 
     }
     drag.range = range.cloneRange();
     drag.backward = selection.anchorNode === range.endContainer && selection.anchorOffset === range.endOffset;
+  }, true);
+  document.addEventListener("pointerup", function (event) {
+    if (event.isTrusted && event.pointerType === "mouse") post({ type: "selecting", on: false });
   }, true);
   document.addEventListener("pointercancel", function (event) {
     if (event.isTrusted && pressed.drag?.pointer === event.pointerId) pressed.drag = null;
@@ -14964,7 +14981,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-/2k+QzCnb2k08iTTQJBa0n+jdJH1bcOPgMeppWDE7p8=";
+  const FRAME_BRIDGE_SHA256 = "sha256-WYYbPlOC1JqqqDtRqtZqmZwiMD5adTbC2CIA9z/za3E=";
   const VOTE_QUESTIONS_MAX = 200;
   const VOTE_OPTIONS_MAX = 64;
   const VOTE_WORD_MAX = 200;
