@@ -1,10 +1,8 @@
-import { execFile } from "node:child_process";
+import { spawn } from "node:child_process";
 import { readdir, readlink } from "node:fs/promises";
-import { promisify } from "node:util";
+import { StringDecoder } from "node:string_decoder";
 import { hostEnv } from "../hostEnv";
 import { execFailure } from "./execFailure";
-
-const exec = promisify(execFile);
 
 /**
  * What programs hold open, as the system lists it: lsof on a Mac, /proc on
@@ -17,44 +15,98 @@ const exec = promisify(execFile);
  * What lsof lists for `select`, in numbers rather than names, or null when
  * it could not list. lsof exits 1 when some listing failed, with what it
  * could read on stdout, which is kept; a reading stopped at its time limit
- * is cut short, so it is null. `failed` hears why a null came back.
+ * or past `maxBuffer` is cut short, so it is null.
+ * `failed` hears why a null came back.
+ *
+ * `keep`, for a listing in `-F0` fields, where a newline ends each process's
+ * and each file's set of fields, passes on only the sets it accepts, as they
+ * arrive: `maxBuffer` then bounds what the caller reads, never the sets it
+ * discards.
  */
 export async function readLsof(
   select: readonly string[],
   options: {
     timeoutMs: number;
-    maxBuffer?: number;
+    maxBuffer: number;
     requireComplete?: boolean;
+    keep?: (set: string) => boolean;
     failed?: (why: string) => void;
   },
 ): Promise<string | null> {
+  const { timeoutMs, maxBuffer, requireComplete, keep, failed } = options;
   const began = performance.now();
-  try {
+  return new Promise((resolve) => {
     // `-b` keeps lsof off the kernel calls that can block on a stuck mount,
-    // which once held a whole reading past its time limit. The limit is an
-    // `AbortSignal.timeout`, so a unit test reading through it counts it on
-    // its load clock (`requestDeadlinesOnLoadClock`) and a loaded computer
-    // does not fail it.
-    const { stdout } = await exec("/usr/sbin/lsof", ["-b", "-n", "-P", "-w", ...select], {
+    // which once held a whole reading past its time limit.
+    const child = spawn("/usr/sbin/lsof", ["-b", "-n", "-P", "-w", ...select], {
       env: hostEnv({ LC_ALL: "C" }),
-      encoding: "utf8",
-      signal: AbortSignal.timeout(options.timeoutMs),
-      ...(options.maxBuffer ? { maxBuffer: options.maxBuffer } : {}),
+      stdio: ["ignore", "pipe", "ignore"],
     });
-    return stdout;
-  } catch (caught) {
-    const failed = caught as { stdout?: unknown; code?: unknown; killed?: boolean };
-    if (
-      !options.requireComplete &&
-      failed.code === 1 &&
-      failed.killed !== true &&
-      typeof failed.stdout === "string" &&
-      failed.stdout.length > 0
-    )
-      return failed.stdout;
-    options.failed?.(execFailure(caught, options.timeoutMs, performance.now() - began));
-    return null;
-  }
+    const decoder = new StringDecoder("utf8");
+    const kept: string[] = [];
+    let keptBytes = 0;
+    let unfinished = "";
+    let cut: { code: string } | undefined;
+    // Each cut carries the code execFile gives the same one, which is what
+    // `execFailure` reads.
+    const stop = (code: string) => {
+      cut ??= { code };
+      child.kill();
+    };
+    const expire = () => stop("ABORT_ERR");
+    const add = (text: string) => {
+      keptBytes += Buffer.byteLength(text);
+      if (keptBytes > maxBuffer) stop("ERR_CHILD_PROCESS_STDIO_MAXBUFFER");
+      else kept.push(text);
+    };
+    const take = (text: string, last: boolean) => {
+      if (!keep) {
+        add(text);
+        return;
+      }
+      unfinished += text;
+      let start = 0;
+      let end = unfinished.indexOf("\n");
+      while (end !== -1 && !cut) {
+        const set = unfinished.slice(start, end + 1);
+        if (keep(set)) add(set);
+        start = end + 1;
+        end = unfinished.indexOf("\n", start);
+      }
+      unfinished = unfinished.slice(start);
+      if (cut) return;
+      if (last) {
+        if (unfinished && keep(unfinished)) add(unfinished);
+      } else if (unfinished.length > maxBuffer) {
+        // The set still arriving is held whole, so it is bounded too.
+        stop("ERR_CHILD_PROCESS_STDIO_MAXBUFFER");
+      }
+    };
+    // An `AbortSignal.timeout`, so a unit test reading through it counts the
+    // limit on its load clock (`requestDeadlinesOnLoadClock`) and a loaded
+    // computer does not fail it.
+    const limit = AbortSignal.timeout(timeoutMs);
+    limit.addEventListener("abort", expire, { once: true });
+    if (limit.aborted) expire();
+    let settled = false;
+    const settle = (text: string | null, caught?: unknown) => {
+      if (settled) return;
+      settled = true;
+      limit.removeEventListener("abort", expire);
+      if (text === null) failed?.(execFailure(caught, timeoutMs, performance.now() - began));
+      resolve(text);
+    };
+    child.stdout.on("data", (chunk: Buffer) => {
+      if (!cut) take(decoder.write(chunk), false);
+    });
+    child.on("error", (caught) => settle(null, caught));
+    child.on("close", (code, signal) => {
+      if (!cut) take(decoder.end(), true);
+      const text = kept.join("");
+      if (!cut && (code === 0 || (code === 1 && !requireComplete && text.length > 0))) settle(text);
+      else settle(null, cut ?? { code, signal });
+    });
+  });
 }
 
 export async function procPids(): Promise<number[] | null> {
