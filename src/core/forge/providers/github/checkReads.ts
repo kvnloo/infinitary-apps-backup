@@ -6,6 +6,7 @@ import {
   type ForgeCheck,
   type ForgeCheckState,
   ForgeError,
+  type ForgePull,
   isSignInForgeFailure,
   isTransientForgeFailure,
 } from "../../forge";
@@ -143,7 +144,12 @@ export class GitHubChecks {
   constructor(private readonly options: CheckReads) {}
 
   /** `known` stands in for the version's three REST lists; every other read is still made. */
-  async read(change: ForgeChange, movedPast?: string, known?: VersionFacts) {
+  async read(
+    change: ForgeChange,
+    movedPast?: string,
+    readPull?: () => Promise<ForgePull>,
+    known?: VersionFacts,
+  ) {
     const head = movedPast ?? change.headSha;
     const sha = encodeURIComponent(head);
     const runs = known
@@ -222,13 +228,14 @@ export class GitHubChecks {
       }),
     ];
     read.push(...jobless(scoped, runs.items));
-    if (change.number !== undefined && change.base)
-      read.push(
-        ...(await this.unreported(change.number, change.base, [
-          ...runs.items.map((run) => run.name),
-          ...statuses.items.map((status) => status.context),
-        ])),
-      );
+    read.push(
+      ...(await this.unreported(
+        change,
+        head,
+        [...runs.items.map((run) => run.name), ...statuses.items.map((status) => status.context)],
+        readPull,
+      )),
+    );
     for (const run of scoped) {
       // A later run that passed decides an unfinished one, as it sets aside a
       // job that never started: GitHub can leave a run it created during an
@@ -272,7 +279,14 @@ export class GitHubChecks {
    * that state. GitHub's page shows the first as expected and waiting for
    * its status, as when Actions is off and its workflow never runs.
    */
-  private async unreported(number: number, base: string, reported: string[]) {
+  private async unreported(
+    change: ForgeChange,
+    head: string,
+    reported: string[],
+    readPull?: () => Promise<ForgePull>,
+  ) {
+    const { number, base } = change;
+    if (number === undefined || !base) return [];
     const rules = await readBranchCheckRules(this.options.repoPath, base, this.options.pages);
     const seen = new Set(reported);
     const held: ForgeCheck[] = [];
@@ -290,10 +304,26 @@ export class GitHubChecks {
       }
     const scans = rules.codeScanning.filter((tool) => !seen.has(tool));
     if (scans.length === 0) return held;
-    const pull = (await this.options.read(`${this.options.repoPath}/pulls/${number}`)) as {
-      mergeable_state?: string;
-    } | null;
-    if (pull?.mergeable_state !== "blocked") return held;
+    if (readPull) {
+      const pull = await readPull();
+      if (
+        pull.number !== number ||
+        pull.headSha !== head ||
+        pull.base !== base ||
+        pull.branch !== change.branch ||
+        (change.headRepo && pull.headRepo?.toLowerCase() !== change.headRepo.toLowerCase())
+      )
+        throw new ForgeError(
+          "refused",
+          "The numbered pull request changed during the check reading.",
+        );
+      if (pull.mergeableState !== "blocked") return held;
+    } else {
+      const pull = (await this.options.read(`${this.options.repoPath}/pulls/${number}`)) as {
+        mergeable_state?: string;
+      } | null;
+      if (pull?.mergeable_state !== "blocked") return held;
+    }
     for (const tool of scans)
       held.push({
         name: tool,

@@ -477,8 +477,8 @@ export class GitHubForge implements Forge {
     });
   }
 
-  checks(change: ForgeChange, movedPast?: string) {
-    return this.checkReads(change).read(change, movedPast);
+  checks(change: ForgeChange, movedPast?: string, readPull?: () => Promise<ForgePull>) {
+    return this.checkReads(change).read(change, movedPast, readPull);
   }
 
   private get watchReads(): GitHubWatchReads {
@@ -496,7 +496,8 @@ export class GitHubForge implements Forge {
           "GET",
           `${this.repoPath()}/actions/runs?head_sha=${encodeURIComponent(sha)}&per_page=100`,
         )) as Awaited<ReturnType<ConstructorParameters<typeof GitHubWatchReads>[0]["runsAt"]>>,
-      checks: (change, facts) => this.checkReads(change).read(change, undefined, facts),
+      checks: (change, facts, readPull) =>
+        this.checkReads(change).read(change, undefined, readPull, facts),
     });
   }
 
