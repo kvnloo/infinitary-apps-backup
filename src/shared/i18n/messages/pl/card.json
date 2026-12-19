@@ -412,6 +412,7 @@
   "cardFirstmateCrewOnlyChoose": "Aby wybrać inny model dla swojego pierwszego oficera, otwórz Ustawienia → Inteligencja.",
   "cardFirstmateCrewOnlyOpen": "Otwórz ustawienia",
   "cardFirstmateCrewOnlyTitle": "Twój pierwszy oficer przeszedł na model {model}",
+  "cardFirstmateNoProviderSignIn": "Twój pierwszy oficer potrzebuje zalogowanej subskrypcji, aby odpowiadać: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter z kluczem API, Mistral z kluczem API lub Amazon Bedrock z logowaniem AWS.",
   "cardFirstmateRefusedMove": "„Przenieś na model {model}” przenosi twojego pierwszego oficera na inny model tego samego konta i tam odpowie on na twoje wiadomości.",
   "cardFirstmateRefusedNoOther": "Żaden inny model tego konta nie może teraz obsługiwać twojego pierwszego oficera. Wybierz inny model lub konto w Ustawieniach albo naciśnij „Ponów”, gdy ten będzie dostępny.",
   "cardFirstmateRefusedStopped": "{provider} za każdym razem tak samo odrzuca zapytania twojego pierwszego oficera na modelu {model}, więc przestał on próbować. Twoje wiadomości są zachowane.",
