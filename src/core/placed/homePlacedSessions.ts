@@ -3,6 +3,7 @@ import { runsForAnotherFirstmate } from "@shared/sshConnection";
 import { branchWorkGoesInto } from "@shared/workingBranch";
 import { ANTIGRAVITY_CONTROL_PROFILE } from "../antigravity/antigravitySession";
 import type { HomeDevices } from "../devices/homeDevices";
+import { taskPushBranchesOf } from "../homeProjectGit";
 import { reachedByCaptainKey } from "../orchestrator/computerFacts";
 import type { SaidPolicies } from "../policy/computerPolicies";
 import type { HomePersonalSet } from "../session/homePersonalSet";
@@ -15,6 +16,24 @@ type PlacementDevices = Pick<
   HomeDevices,
   "work" | "pairing" | "signIns" | "sshConnections" | "reachOf" | "updatingOf"
 >;
+
+type HomePlacedSessionsOptions = Pick<
+  PlacedSessionsOptions,
+  "tasks" | "paths" | "browsers" | "leftRecordHome" | "now" | "onDisk" | "selectors" | "policyOf"
+> & {
+  /** What each computer said of its policy: the personal set waits for this contact's report. */
+  saidPolicies?: Pick<SaidPolicies, "reportedInContact" | "subscribe">;
+  beforeAct: NonNullable<PlacedSessionsOptions["beforeKept"]>;
+  homeDevices: PlacementDevices;
+  sessionFactories: SessionFactories;
+  repos: Pick<RepoRegistry, "get" | "list">;
+  workspace: Pick<WorkspaceService, "ensureDefaultRepo" | "dispatchBase">;
+  folderMissing: NonNullable<PlacedSessionsOptions["folderMissing"]>;
+  quotaCatalogModels: NonNullable<PlacedSessionsOptions["catalogModels"]>;
+  scheduleWorkPresentation: () => void;
+  broadcastEvent: PlacedSessionsOptions["broadcastEvent"];
+  homePersonalSet: HomePersonalSet;
+};
 
 export function startHomePlacedSessions({
   tasks,
@@ -36,23 +55,7 @@ export function startHomePlacedSessions({
   selectors,
   policyOf,
   saidPolicies,
-}: Pick<
-  PlacedSessionsOptions,
-  "tasks" | "paths" | "browsers" | "leftRecordHome" | "now" | "onDisk" | "selectors" | "policyOf"
-> & {
-  /** What each computer said of its policy: the personal set waits for this contact's report. */
-  saidPolicies?: Pick<SaidPolicies, "reportedInContact" | "subscribe">;
-  beforeAct: NonNullable<PlacedSessionsOptions["beforeKept"]>;
-  homeDevices: PlacementDevices;
-  sessionFactories: SessionFactories;
-  repos: Pick<RepoRegistry, "get" | "list">;
-  workspace: Pick<WorkspaceService, "ensureDefaultRepo" | "dispatchBase">;
-  folderMissing: NonNullable<PlacedSessionsOptions["folderMissing"]>;
-  quotaCatalogModels: NonNullable<PlacedSessionsOptions["catalogModels"]>;
-  scheduleWorkPresentation: () => void;
-  broadcastEvent: PlacedSessionsOptions["broadcastEvent"];
-  homePersonalSet: HomePersonalSet;
-}): PlacedSessions {
+}: HomePlacedSessionsOptions): PlacedSessions {
   const {
     work: workDevices,
     pairing: devices,
@@ -63,6 +66,7 @@ export function startHomePlacedSessions({
   const deviceById = (id: string) => devices.list().find((device) => device.id === id);
   const sessions = new PlacedSessions({
     tasks,
+    taskPushBranches: taskPushBranchesOf(tasks, repos),
     paths,
     beforeKept: beforeAct,
     onDisk,

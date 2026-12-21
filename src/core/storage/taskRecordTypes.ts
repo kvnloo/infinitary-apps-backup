@@ -5,6 +5,7 @@ import type {
   MergeRepairImpact,
 } from "@shared/checkRepair";
 import type { CheckSnapshot, MainCheckEvidence } from "@shared/checkSnapshot";
+import type { TaskChangeBranches } from "@shared/gitPush";
 import type { HoldOverride } from "@shared/holds";
 import type { LiveValidation } from "@shared/liveValidation";
 import type { MergeReview } from "@shared/mergeReview";
@@ -555,7 +556,7 @@ export type ReviewAdviceRun = SecondReadRun & {
 };
 
 /** Delivery facts, as they become known (check_pr_ci, land, merge-pr, review). */
-export type TaskDelivery = {
+export type TaskDelivery = TaskChangeBranches & {
   /** A delivery write carries the result to ChangeStore in the same transaction. */
   mergeResult?: import("./mergeReceipt").MergeResult;
   standaloneReceipt?: import("@shared/change").ChangeReceipt;
@@ -919,12 +920,6 @@ export type TaskDelivery = {
    * or ended. An ended one stays as the record of how it ended.
    */
   mergeAuthorization?: MergeAuthorization;
-  /**
-   * Reviewed pull requests a merge card may name (FI3-1543).
-   * Selecting a referenced one updates the displayed `prNumber` and checks,
-   * but only `checkTarget` selects it; the task's own branch remains its own.
-   */
-  mergeReviews?: MergeReview[];
   /** Explicitly selected referenced pull request for status and check watches, never branch ownership. */
   checkTarget?: MergeReview;
   /**

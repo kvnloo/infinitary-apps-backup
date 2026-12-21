@@ -7,10 +7,10 @@ import { isZeroOid, type RefCommand } from "./pktLine";
  * - A crewmate's push may create, update, force or delete only a branch
  *   (`refs/heads/`), never the repository's default branch or a project's
  *   working branch, and only one its task owns: its recorded branch, a
- *   branch it declared through the app, or one it created through the
- *   endpoint in this repository, here or on the computer it moved from;
- *   a branch that does not exist yet may be created.
- * - A key that only fetches pushes nothing.
+ *   branch it declared through the app, the fork branch of a review whose
+ *   author allows edits, or one it created through the endpoint in this
+ *   repository, here or before a move. A branch that does not exist yet may be created.
+ * - A key that only fetches or a task whose branches could not be confirmed pushes nothing.
  * - The app's own git pushes the refs its one operation names.
  * - A push moves nothing unless every ref it names may move: each refused
  *   ref says why, and the rest say another ref was refused. A rule that
@@ -21,13 +21,14 @@ import { isZeroOid, type RefCommand } from "./pktLine";
 export type PushRights =
   | {
       kind: "task";
-      /** Branch names the task owns anywhere on this host: recorded and declared. */
+      /** Branch names the app has bound to this task in this push's repository. */
       owned: ReadonlySet<string>;
       /** Branch names the task created in this repository, through this endpoint or one a move carried them from. */
       createdHere: ReadonlySet<string>;
     }
   | { kind: "app"; refs: ReadonlySet<string> | "any" }
-  | { kind: "fetch" };
+  | { kind: "fetch" }
+  | { kind: "unconfirmed-task" };
 
 export type RepositoryFacts = {
   /**
@@ -52,6 +53,9 @@ function refusalOf(
 ): string | undefined {
   // i18n-exempt: git's report for a refused ref, read by crewmates and in English
   if (rights.kind === "fetch") return "refused: this key fetches only, it pushes nothing";
+  if (rights.kind === "unconfirmed-task")
+    // i18n-exempt: git's report for a refused ref, read by crewmates and in English
+    return "refused: the home could not confirm this task's branches; retry once it can confirm them";
   if (rights.kind === "app") {
     return rights.refs === "any" || rights.refs.has(command.ref)
       ? undefined

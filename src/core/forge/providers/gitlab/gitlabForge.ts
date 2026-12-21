@@ -30,6 +30,7 @@ import { gitLabReleaseUpload, nextGitLabPagePath, parseGitLabApiRequest } from "
 import { GitLabAttachments, gitlabStoryDestination } from "./attachments";
 import { GITLAB_READ_MAX_BYTES, GitLabClient, type GitLabOptions } from "./client";
 import { GitLabContributions } from "./contributions";
+import { gitLabPushSource, sameProject } from "./mergeRequestSource";
 import { GitLabProjects } from "./projects";
 import { gitlabDraftAsks, gitlabReview, gitlabRulesRequire } from "./reviews";
 import { GitLabWorkflows } from "./workflows";
@@ -866,6 +867,7 @@ export class GitLabForge implements Forge {
       title: request.title,
       body: request.description ?? "",
       base: request.target_branch,
+      ...gitLabPushSource(request, this.location),
     };
   }
 
@@ -1009,18 +1011,6 @@ export class GitLabForge implements Forge {
   private mergeRequestPath(iid: number): string {
     return `${this.projectPath()}/merge_requests/${iid}`;
   }
-}
-
-/**
- * Whether GitLab says a merge request's branch is in the project it merges
- * into, the one this forge read it from: a fork's source project differs,
- * and a merge request missing either id is not proven the project's.
- */
-function sameProject(request: MergeRequestJson): boolean {
-  return (
-    request.source_project_id !== undefined &&
-    request.source_project_id === request.target_project_id
-  );
 }
 
 function numbered(change: ForgeChange, place: string): number {
