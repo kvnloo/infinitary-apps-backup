@@ -7,6 +7,7 @@
     "many": "{count} tâches de {project} se font désormais en local, sans demande de tirage.",
     "other": "{count} tâches de {project} se font désormais en local, sans demande de tirage."
   },
+  "projectsCopyTimedOut": "La copie du projet a dépassé le délai.",
   "projectsFolderCopyStranded": "La copie de travail dans {copy} appartient à un dossier de projet qui n’est plus dans {folder}, elle a donc été laissée telle quelle. Si le dossier a été déplacé, saisissez son nouvel emplacement dans Réglages → Projets.",
   "projectsFolderFollowed": {
     "plural": "count",

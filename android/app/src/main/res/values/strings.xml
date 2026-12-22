@@ -5582,6 +5582,7 @@
         <item quantity="one">%1$s task in %2$s now builds locally, without a pull request.</item>
         <item quantity="other">%1$s tasks in %2$s now build locally, without a pull request.</item>
     </plurals>
+    <string name="projectsCopyTimedOut">Copying the project timed out.</string>
     <string name="projectsFolderCopyStranded">The working copy at %1$s belongs to a project folder that is no longer at %2$s, so it was left as it is. If the folder moved, enter its new location in Settings → Projects.</string>
     <plurals name="projectsFolderFollowed">
         <item quantity="one">%2$s now uses its moved folder. %1$s open task came with it.</item>

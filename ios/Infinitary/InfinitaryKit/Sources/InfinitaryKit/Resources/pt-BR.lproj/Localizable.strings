@@ -4863,6 +4863,7 @@
 "projectSummaryRepositories" = "Repositórios";
 "projectsAddressDiffers" = "O app encontrou na pasta deste projeto um endereço diferente do que tinha salvo.";
 "projectsAddressKept" = "Até você aplicar a mudança, o projeto mantém o endereço salvo.";
+"projectsCopyTimedOut" = "O tempo para copiar o projeto se esgotou.";
 "projectsFolderCopyStranded" = "A cópia de trabalho em %1$@ pertence a uma pasta de projeto que não está mais em %2$@, então ficou como está. Se a pasta foi movida, informe o novo local em Configurações → Projetos.";
 "projectsFolderHoldsSignIns" = "%1$@ contém logins ou chaves do próprio app, que nunca são copiados: indique uma pasta que não os contenha.";
 "projectsFolderIsFile" = "%1$@ é um arquivo, não uma pasta: indique a pasta do projeto.";

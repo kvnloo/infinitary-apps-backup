@@ -4863,6 +4863,7 @@
 "projectSummaryRepositories" = "リポジトリ";
 "projectsAddressDiffers" = "このプロジェクトのフォルダに、保存済みとは異なるアドレスが見つかりました。";
 "projectsAddressKept" = "変更を適用するまで、プロジェクトは保存済みのアドレスのままです。";
+"projectsCopyTimedOut" = "プロジェクトのコピーがタイムアウトしました。";
 "projectsFolderCopyStranded" = "%1$@ の作業コピーが属するプロジェクトのフォルダが %2$@ にないため、そのまま残しました。フォルダを移動した場合は、「設定 → プロジェクト」で新しい場所を入力してください。";
 "projectsFolderHoldsSignIns" = "%1$@ にはアプリ自身のサインインやキーが含まれており、それらはコピーされません。含まないフォルダを指定してください。";
 "projectsFolderIsFile" = "%1$@ はフォルダではなくファイルです。プロジェクトのフォルダを指定してください。";

@@ -5,6 +5,7 @@
     "plural": "count",
     "other": "{project} 中的 {count} 个任务现在改为在本地构建，不创建拉取请求。"
   },
+  "projectsCopyTimedOut": "复制项目超时。",
   "projectsFolderCopyStranded": "{copy} 处的工作副本属于一个已不在 {folder} 的项目文件夹，因此保持原样。如果文件夹已移动，请在“设置 → 项目”中输入它的新位置。",
   "projectsFolderFollowed": {
     "plural": "count",

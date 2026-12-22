@@ -4863,6 +4863,7 @@
 "projectSummaryRepositories" = "Kho lưu trữ";
 "projectsAddressDiffers" = "Ứng dụng tìm thấy trong thư mục của dự án này một địa chỉ khác với địa chỉ đã lưu.";
 "projectsAddressKept" = "Cho đến khi bạn áp dụng thay đổi, dự án vẫn giữ địa chỉ đã lưu.";
+"projectsCopyTimedOut" = "Đã hết thời gian chờ khi sao chép dự án.";
 "projectsFolderCopyStranded" = "Bản sao làm việc tại %1$@ thuộc về một thư mục dự án không còn ở %2$@, nên được giữ nguyên. Nếu thư mục đã được di chuyển, hãy nhập vị trí mới trong Cài đặt → Dự án.";
 "projectsFolderHoldsSignIns" = "%1$@ chứa thông tin đăng nhập hoặc khóa riêng của ứng dụng, vốn không bao giờ được sao chép: hãy chỉ ra một thư mục không chứa chúng.";
 "projectsFolderIsFile" = "%1$@ là một tệp, không phải thư mục: hãy chỉ ra thư mục của dự án.";

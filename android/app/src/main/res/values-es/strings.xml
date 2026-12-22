@@ -5761,6 +5761,7 @@
         <item quantity="many">%1$s tareas de %2$s ahora se hacen en local, sin solicitud de incorporación de cambios.</item>
         <item quantity="other">%1$s tareas de %2$s ahora se hacen en local, sin solicitud de incorporación de cambios.</item>
     </plurals>
+    <string name="projectsCopyTimedOut">Se agotó el tiempo al copiar el proyecto.</string>
     <string name="projectsFolderCopyStranded">La copia de trabajo en %1$s pertenece a una carpeta de proyecto que ya no está en %2$s, así que se dejó como está. Si la carpeta se movió, escribe su nueva ubicación en Configuración → Proyectos.</string>
     <plurals name="projectsFolderFollowed">
         <item quantity="one">%2$s ya usa su carpeta movida. %1$s tarea abierta vino con ella.</item>

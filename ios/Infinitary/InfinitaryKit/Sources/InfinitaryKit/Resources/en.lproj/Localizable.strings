@@ -4863,6 +4863,7 @@
 "projectSummaryRepositories" = "Repositories";
 "projectsAddressDiffers" = "The app found a different address in this project's folder than the one it saved.";
 "projectsAddressKept" = "Until you apply the change, the project keeps its saved address.";
+"projectsCopyTimedOut" = "Copying the project timed out.";
 "projectsFolderCopyStranded" = "The working copy at %1$@ belongs to a project folder that is no longer at %2$@, so it was left as it is. If the folder moved, enter its new location in Settings → Projects.";
 "projectsFolderHoldsSignIns" = "%1$@ holds the app's own sign-ins or keys, which are never copied: name a folder that does not hold them.";
 "projectsFolderIsFile" = "%1$@ is a file, not a folder: name the project's folder.";

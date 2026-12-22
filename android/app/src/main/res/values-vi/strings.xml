@@ -5403,6 +5403,7 @@
     <plurals name="projectsContributionBuildLocally">
         <item quantity="other">%1$s tác vụ trong %2$s hiện xây dựng cục bộ, không tạo pull request.</item>
     </plurals>
+    <string name="projectsCopyTimedOut">Đã hết thời gian chờ khi sao chép dự án.</string>
     <string name="projectsFolderCopyStranded">Bản sao làm việc tại %1$s thuộc về một thư mục dự án không còn ở %2$s, nên được giữ nguyên. Nếu thư mục đã được di chuyển, hãy nhập vị trí mới trong Cài đặt → Dự án.</string>
     <plurals name="projectsFolderFollowed">
         <item quantity="other">%2$s hiện dùng thư mục đã di chuyển. %1$s tác vụ đang mở đi cùng.</item>

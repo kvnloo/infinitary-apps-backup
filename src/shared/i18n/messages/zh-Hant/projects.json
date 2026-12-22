@@ -5,6 +5,7 @@
     "plural": "count",
     "other": "{project} 中的 {count} 個任務現在改為在本機建置，不建立 pull request。"
   },
+  "projectsCopyTimedOut": "複製專案逾時。",
   "projectsFolderCopyStranded": "{copy} 的工作副本屬於一個已不在 {folder} 的專案資料夾，因此保持原樣。如果資料夾已移動，請在「設定 → 專案」輸入它的新位置。",
   "projectsFolderFollowed": {
     "plural": "count",

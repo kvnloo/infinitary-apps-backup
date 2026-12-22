@@ -5,6 +5,7 @@
     "plural": "count",
     "other": "{project} のタスク{count}件は、プルリクエストを作らずにローカルで作業するようになりました。"
   },
+  "projectsCopyTimedOut": "プロジェクトのコピーがタイムアウトしました。",
   "projectsFolderCopyStranded": "{copy} の作業コピーが属するプロジェクトのフォルダが {folder} にないため、そのまま残しました。フォルダを移動した場合は、「設定 → プロジェクト」で新しい場所を入力してください。",
   "projectsFolderFollowed": {
     "plural": "count",

@@ -5047,6 +5047,7 @@ object PhoneMessages {
     fun `projectsAddressDiffers`(): String = PhoneWords.format("projectsAddressDiffers", listOf())
     fun `projectsAddressKept`(): String = PhoneWords.format("projectsAddressKept", listOf())
     fun `projectsContributionBuildLocally`(`count`: Int, `project`: String): String = PhoneWords.format("projectsContributionBuildLocally", listOf(`count`, `project`), count = `count`)
+    fun `projectsCopyTimedOut`(): String = PhoneWords.format("projectsCopyTimedOut", listOf())
     fun `projectsFolderCopyStranded`(`copy`: String, `folder`: String): String = PhoneWords.format("projectsFolderCopyStranded", listOf(`copy`, `folder`))
     fun `projectsFolderFollowed`(`count`: Int, `project`: String): String = PhoneWords.format("projectsFolderFollowed", listOf(`count`, `project`), count = `count`)
     fun `projectsFolderHoldsSignIns`(`path`: String): String = PhoneWords.format("projectsFolderHoldsSignIns", listOf(`path`))

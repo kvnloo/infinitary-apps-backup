@@ -5582,6 +5582,7 @@
         <item quantity="one">%1$s Aufgabe in %2$s wird jetzt lokal erledigt, ohne Pull Request.</item>
         <item quantity="other">%1$s Aufgaben in %2$s werden jetzt lokal erledigt, ohne Pull Request.</item>
     </plurals>
+    <string name="projectsCopyTimedOut">Zeitüberschreitung beim Kopieren des Projekts.</string>
     <string name="projectsFolderCopyStranded">Die Arbeitskopie unter %1$s gehört zu einem Projektordner, der nicht mehr unter %2$s liegt, daher blieb sie, wie sie ist. Wenn der Ordner verschoben wurde, gib seinen neuen Ort unter Einstellungen → Projekte ein.</string>
     <plurals name="projectsFolderFollowed">
         <item quantity="one">%2$s nutzt jetzt den verschobenen Ordner. %1$s offene Aufgabe ist mitgekommen.</item>

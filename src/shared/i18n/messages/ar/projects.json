@@ -10,6 +10,7 @@
     "many": "{count} مهمةً في {project} تُنفَّذ الآن محليًا، دون طلب سحب.",
     "other": "{count} مهمة في {project} تُنفَّذ الآن محليًا، دون طلب سحب."
   },
+  "projectsCopyTimedOut": "انتهت مهلة نسخ المشروع.",
   "projectsFolderCopyStranded": "نسخة العمل في {copy} تابعة لمجلد مشروع لم يعد في {folder}، لذلك تُركت كما هي. إذا نُقل المجلد، فأدخل موقعه الجديد في الإعدادات ← المشاريع.",
   "projectsFolderFollowed": {
     "plural": "count",

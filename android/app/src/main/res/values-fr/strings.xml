@@ -5761,6 +5761,7 @@
         <item quantity="many">%1$s tâches de %2$s se font désormais en local, sans demande de tirage.</item>
         <item quantity="other">%1$s tâches de %2$s se font désormais en local, sans demande de tirage.</item>
     </plurals>
+    <string name="projectsCopyTimedOut">La copie du projet a dépassé le délai.</string>
     <string name="projectsFolderCopyStranded">La copie de travail dans %1$s appartient à un dossier de projet qui n’est plus dans %2$s, elle a donc été laissée telle quelle. Si le dossier a été déplacé, saisissez son nouvel emplacement dans Réglages → Projets.</string>
     <plurals name="projectsFolderFollowed">
         <item quantity="one">%2$s utilise désormais son dossier déplacé. %1$s tâche ouverte l’a suivi.</item>

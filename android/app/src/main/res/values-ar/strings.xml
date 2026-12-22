@@ -6298,6 +6298,7 @@
         <item quantity="many">%1$s مهمةً في %2$s تُنفَّذ الآن محليًا، دون طلب سحب.</item>
         <item quantity="other">%1$s مهمة في %2$s تُنفَّذ الآن محليًا، دون طلب سحب.</item>
     </plurals>
+    <string name="projectsCopyTimedOut">انتهت مهلة نسخ المشروع.</string>
     <string name="projectsFolderCopyStranded">نسخة العمل في %1$s تابعة لمجلد مشروع لم يعد في %2$s، لذلك تُركت كما هي. إذا نُقل المجلد، فأدخل موقعه الجديد في الإعدادات ← المشاريع.</string>
     <plurals name="projectsFolderFollowed">
         <item quantity="zero">يستخدم %2$s الآن مجلده المنقول. انتقلت معه %1$s مهمة مفتوحة.</item>

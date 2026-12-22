@@ -5047,6 +5047,7 @@ public enum PhoneMessages {
     public static func `projectsAddressDiffers`() -> String { PhoneWords.format("projectsAddressDiffers", []) }
     public static func `projectsAddressKept`() -> String { PhoneWords.format("projectsAddressKept", []) }
     public static func `projectsContributionBuildLocally`(`count`: Int, `project`: String) -> String { PhoneWords.format("projectsContributionBuildLocally", [`count`, `project`]) }
+    public static func `projectsCopyTimedOut`() -> String { PhoneWords.format("projectsCopyTimedOut", []) }
     public static func `projectsFolderCopyStranded`(`copy`: String, `folder`: String) -> String { PhoneWords.format("projectsFolderCopyStranded", [`copy`, `folder`]) }
     public static func `projectsFolderFollowed`(`count`: Int, `project`: String) -> String { PhoneWords.format("projectsFolderFollowed", [`count`, `project`]) }
     public static func `projectsFolderHoldsSignIns`(`path`: String) -> String { PhoneWords.format("projectsFolderHoldsSignIns", [`path`]) }
@@ -15730,6 +15731,7 @@ extension PhoneWords {
         "projectsAddressDiffers": [],
         "projectsAddressKept": [],
         "projectsContributionBuildLocally": ["count", "project"],
+        "projectsCopyTimedOut": [],
         "projectsFolderCopyStranded": ["copy", "folder"],
         "projectsFolderFollowed": ["count", "project"],
         "projectsFolderHoldsSignIns": ["path"],

@@ -5,6 +5,7 @@
     "plural": "count",
     "other": "{count} tác vụ trong {project} hiện xây dựng cục bộ, không tạo pull request."
   },
+  "projectsCopyTimedOut": "Đã hết thời gian chờ khi sao chép dự án.",
   "projectsFolderCopyStranded": "Bản sao làm việc tại {copy} thuộc về một thư mục dự án không còn ở {folder}, nên được giữ nguyên. Nếu thư mục đã được di chuyển, hãy nhập vị trí mới trong Cài đặt → Dự án.",
   "projectsFolderFollowed": {
     "plural": "count",

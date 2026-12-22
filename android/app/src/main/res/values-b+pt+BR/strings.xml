@@ -5761,6 +5761,7 @@
         <item quantity="many">%1$s tarefas em %2$s agora são feitas localmente, sem solicitação de pull.</item>
         <item quantity="other">%1$s tarefas em %2$s agora são feitas localmente, sem solicitação de pull.</item>
     </plurals>
+    <string name="projectsCopyTimedOut">O tempo para copiar o projeto se esgotou.</string>
     <string name="projectsFolderCopyStranded">A cópia de trabalho em %1$s pertence a uma pasta de projeto que não está mais em %2$s, então ficou como está. Se a pasta foi movida, informe o novo local em Configurações → Projetos.</string>
     <plurals name="projectsFolderFollowed">
         <item quantity="one">%2$s agora usa a pasta movida. %1$s tarefa aberta foi junto.</item>

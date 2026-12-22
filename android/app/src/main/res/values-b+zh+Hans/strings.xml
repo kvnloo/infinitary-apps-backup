@@ -5403,6 +5403,7 @@
     <plurals name="projectsContributionBuildLocally">
         <item quantity="other">%2$s 中的 %1$s 个任务现在改为在本地构建，不创建拉取请求。</item>
     </plurals>
+    <string name="projectsCopyTimedOut">复制项目超时。</string>
     <string name="projectsFolderCopyStranded">%1$s 处的工作副本属于一个已不在 %2$s 的项目文件夹，因此保持原样。如果文件夹已移动，请在“设置 → 项目”中输入它的新位置。</string>
     <plurals name="projectsFolderFollowed">
         <item quantity="other">%2$s 现在使用移动后的文件夹。%1$s 项未完成的任务随之转移。</item>

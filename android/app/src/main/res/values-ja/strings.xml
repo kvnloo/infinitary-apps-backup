@@ -5403,6 +5403,7 @@
     <plurals name="projectsContributionBuildLocally">
         <item quantity="other">%2$s のタスク%1$s件は、プルリクエストを作らずにローカルで作業するようになりました。</item>
     </plurals>
+    <string name="projectsCopyTimedOut">プロジェクトのコピーがタイムアウトしました。</string>
     <string name="projectsFolderCopyStranded">%1$s の作業コピーが属するプロジェクトのフォルダが %2$s にないため、そのまま残しました。フォルダを移動した場合は、「設定 → プロジェクト」で新しい場所を入力してください。</string>
     <plurals name="projectsFolderFollowed">
         <item quantity="other">%2$s は移動先のフォルダを使うようになりました。未完了のタスク%1$s件も一緒に移りました。</item>

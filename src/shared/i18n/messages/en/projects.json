@@ -6,6 +6,7 @@
     "one": "{count} task in {project} now builds locally, without a pull request.",
     "other": "{count} tasks in {project} now build locally, without a pull request."
   },
+  "projectsCopyTimedOut": "Copying the project timed out.",
   "projectsFolderCopyStranded": "The working copy at {copy} belongs to a project folder that is no longer at {folder}, so it was left as it is. If the folder moved, enter its new location in Settings → Projects.",
   "projectsFolderFollowed": {
     "plural": "count",

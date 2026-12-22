@@ -5041,6 +5041,7 @@ projectSummaryWorking	count	count
 projectsAddressDiffers		
 projectsAddressKept		
 projectsContributionBuildLocally	count,project	count
+projectsCopyTimedOut		
 projectsFolderCopyStranded	copy,folder	
 projectsFolderFollowed	count,project	count
 projectsFolderHoldsSignIns	path	
