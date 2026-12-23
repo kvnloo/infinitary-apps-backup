@@ -138914,6 +138914,8 @@ var PhoneCardCatalog = (function(exports) {
     switch (currentLanguage()) {
       case "ar":
         return `انتهت مهلة نسخ المشروع.`;
+      case "cs":
+        return `Vypršel časový limit kopírování projektu.`;
       case "de":
         return `Zeitüberschreitung beim Kopieren des Projekts.`;
       case "es":

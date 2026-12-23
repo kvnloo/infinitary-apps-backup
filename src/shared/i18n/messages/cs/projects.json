@@ -8,6 +8,7 @@
     "many": "{count} úkolu v projektu {project} se teď zpracuje lokálně, bez pull requestu.",
     "other": "{count} úkolů v projektu {project} se teď zpracuje lokálně, bez pull requestu."
   },
+  "projectsCopyTimedOut": "Vypršel časový limit kopírování projektu.",
   "projectsFolderCopyStranded": "Pracovní kopie {copy} patří ke složce projektu, která už není na místě {folder}, takže zůstala beze změny. Pokud se složka přesunula, zadejte její nové umístění v Nastavení → Projekty.",
   "projectsFolderFollowed": {
     "plural": "count",

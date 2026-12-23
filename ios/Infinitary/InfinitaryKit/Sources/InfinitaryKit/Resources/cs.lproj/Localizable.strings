@@ -4863,6 +4863,7 @@
 "projectSummaryRepositories" = "Repozitáře";
 "projectsAddressDiffers" = "Aplikace našla ve složce tohoto projektu jinou adresu, než jakou má uloženou.";
 "projectsAddressKept" = "Dokud změnu nepoužijete, projekt si ponechá uloženou adresu.";
+"projectsCopyTimedOut" = "Vypršel časový limit kopírování projektu.";
 "projectsFolderCopyStranded" = "Pracovní kopie %1$@ patří ke složce projektu, která už není na místě %2$@, takže zůstala beze změny. Pokud se složka přesunula, zadejte její nové umístění v Nastavení → Projekty.";
 "projectsFolderHoldsSignIns" = "%1$@ obsahuje vlastní přihlášení nebo klíče aplikace, které se nikdy nekopírují: zadejte složku, která je neobsahuje.";
 "projectsFolderIsFile" = "%1$@ je soubor, ne složka: zadejte složku projektu.";

@@ -5940,6 +5940,7 @@
         <item quantity="many">%1$s úkolu v projektu %2$s se teď zpracuje lokálně, bez pull requestu.</item>
         <item quantity="other">%1$s úkolů v projektu %2$s se teď zpracuje lokálně, bez pull requestu.</item>
     </plurals>
+    <string name="projectsCopyTimedOut">Vypršel časový limit kopírování projektu.</string>
     <string name="projectsFolderCopyStranded">Pracovní kopie %1$s patří ke složce projektu, která už není na místě %2$s, takže zůstala beze změny. Pokud se složka přesunula, zadejte její nové umístění v Nastavení → Projekty.</string>
     <plurals name="projectsFolderFollowed">
         <item quantity="one">Projekt %2$s teď používá přesunutou složku. Přešel s ní %1$s otevřený úkol.</item>
