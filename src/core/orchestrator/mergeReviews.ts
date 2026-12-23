@@ -1084,7 +1084,15 @@ export class MergeReviews {
         ? "moved"
         : undefined;
     const stop = guard
-      ? (refusal ?? (sent ? "outcome" : isTransientForgeFailure(caught) ? "transient" : undefined))
+      ? (refusal ??
+        // `ForgeBaseMoved` is a typed refusal after dispatch, not an unknown outcome.
+        (caught instanceof ForgeBaseMoved
+          ? undefined
+          : sent
+            ? "outcome"
+            : isTransientForgeFailure(caught)
+              ? "transient"
+              : undefined))
       : refusal;
     return {
       ok: false,
