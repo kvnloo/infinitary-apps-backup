@@ -39,7 +39,7 @@ import { errorText } from "../personal/errorText";
 import { windowsBash } from "../pi/windowsBash";
 import type { LoadClaim, LoadReceipt, TaskLoad } from "../placed/loadLine";
 import { loadDiskWords, loadLargeWords, loadWaitWords } from "../placed/loadWords";
-import { claimShellGroup, type ShellGroups } from "../placed/shellGroups";
+import { claimShellGroup, keepStoppedGroup, type ShellGroups } from "../placed/shellGroups";
 import { hostPlatform } from "../platform";
 import type { SecretAskInput } from "../secrets/asks";
 import type { SecretBringRequest } from "../secrets/bring";
@@ -228,9 +228,10 @@ export type AxiChannelOptions = {
   /**
    * Where a crewmate's shell that names itself is kept
    * (`CREW_SHELL_PROGRAM`), so the command door refuses what it leaves
-   * running until its task closes. Without it, nothing is kept.
+   * running until its task closes, and marked once a command in it
+   * registers a stop (`keepStoppedGroup`). Without it, nothing is kept.
    */
-  shellGroups?: Pick<ShellGroups, "add">;
+  shellGroups?: Pick<ShellGroups, "add" | "of" | "markStop">;
   /**
    * Resolves once everything the app saved before it is asked is on the disk
    * (`OnDisk`), which a command's answer waits for. Absent on a computer that
@@ -696,6 +697,7 @@ export class AxiChannel {
     // Firstmate 3000's name for a command is the same command.
     const tool = ownTaskCommand(form.get("tool") ?? "");
     const deadline = shellDeadline(received, form.get("cap"), form.get("started"));
+    const caller = Number(form.get("pid"));
     const appSpecs = isAppToolCommand(tool) ? this.appSpecsFor(grant, tool) : undefined;
     if (tool === BROWSER_COMMAND && this.options.browserDisabled?.(grant.taskId)) {
       grant.parked.delete(tool);
@@ -729,6 +731,7 @@ export class AxiChannel {
         bin: form.get("bin") || tool,
         cwd: form.get("cwd") ?? "",
         deadline,
+        ...(Number.isSafeInteger(caller) && caller > 0 ? { caller } : {}),
         ...(appSpecs ? { toolSpecs: appSpecs } : {}),
       }),
     );
@@ -758,6 +761,8 @@ export class AxiChannel {
       bin: string;
       cwd: string;
       deadline?: number;
+      /** The launcher's own process number, as it names it. */
+      caller?: number;
       toolSpecs?: readonly BridgeToolSpec[];
     },
   ): Promise<Outcome> {
@@ -846,7 +851,7 @@ export class AxiChannel {
    */
   private async call(
     grant: Grant,
-    command: { tool: string; cwd: string; deadline?: number },
+    command: { tool: string; cwd: string; deadline?: number; caller?: number },
     message: AxiCallMessage,
     stopsAt: number,
     signal?: AbortSignal,
@@ -897,7 +902,7 @@ export class AxiChannel {
               : tool === FILES_COMMAND
                 ? this.files(grant, message)
                 : tool === STOPS_COMMAND
-                  ? this.stops(grant, message, command.cwd)
+                  ? this.stops(grant, message, command.cwd, command.caller)
                   : tool === FEEDBACK_COMMAND
                     ? this.feedback(grant, message, command.cwd)
                     : tool === SHARE_COMMAND
@@ -1227,12 +1232,14 @@ export class AxiChannel {
 
   /**
    * One of the stops command's operations, for this task alone: a stop is
-   * registered with the folder its shell was in, where the close runs it.
+   * registered with the folder its shell was in, where the close runs it, and
+   * marks the command group of this task's that its launcher runs in.
    */
   private async stops(
     grant: Grant,
     message: AxiCallMessage,
     cwd: string,
+    caller: number | undefined,
   ): Promise<TaskStopsAnswer> {
     const stops = grant.tools.stops;
     if (!stops) return { text: "This task has no stops command.", refused: "refused" };
@@ -1242,11 +1249,16 @@ export class AxiChannel {
           return stops.list();
         case "stops.add": {
           const { label, command } = (message.input ?? {}) as StopsOpInput["stops.add"];
-          return stops.add({
+          const answer = stops.add({
             label: String(label ?? ""),
             command: String(command ?? ""),
             ...(cwd ? { cwd } : {}),
           });
+          const groups = this.options.shellGroups;
+          // Before the answer, while the launcher still runs and so is in the table.
+          if (answer.added && groups && caller !== undefined)
+            await keepStoppedGroup(groups, grant.taskId, caller).catch(() => false);
+          return answer;
         }
         case "stops.keep": {
           const { label, check, remove } = (message.input ?? {}) as StopsOpInput["stops.keep"];
