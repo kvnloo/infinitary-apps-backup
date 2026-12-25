@@ -1107,6 +1107,10 @@ export class ChangePublication {
             reviewDraft: { number: opened.number, draft: opened.draft === true },
           });
       };
+      const keepAskedDraft = (opened: ForgeChange) => {
+        if (opened.draft && opened.number !== undefined)
+          this.options.tasks.delivery.recordChangeEvidence(taskId, { askedDraft: opened.number });
+      };
       let change: ForgeChange;
       let described = "";
       noteStep(usesStory ? OPEN_STEPS.publishing : OPEN_STEPS.opening);
@@ -1131,7 +1135,7 @@ export class ChangePublication {
                 }
               : {}),
             ...(reviewDraft ? { draft: true, opened: keepReviewDraft } : {}),
-            ...(input.draft ? { draft: true } : {}),
+            ...(input.draft ? { draft: true, opened: keepAskedDraft } : {}),
             ...(selectedRequest !== undefined ? { selectedRequest } : {}),
             ...(base ? { onto: { base, number: existing?.number } } : {}),
             ...(known ? { known: known.number } : {}),
@@ -1194,8 +1198,7 @@ export class ChangePublication {
           },
           { head: validationHead ?? "" },
         );
-      if (input.draft && change.draft && change.number !== undefined)
-        this.options.tasks.delivery.recordChangeEvidence(taskId, { askedDraft: change.number });
+      if (input.draft) keepAskedDraft(change);
       change = await this.readiness.readyPrerequisite(record.id, forge, change);
       if (reviewDraft) keepReviewDraft(change);
       const origin = this.context.approvedOrigin(taskId);
