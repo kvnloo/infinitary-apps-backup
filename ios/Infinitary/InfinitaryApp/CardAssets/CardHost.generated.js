@@ -26358,6 +26358,17 @@ ${startersHtml()}`;
     /** How many keeps went to `handedTo` with the stops. */
     handedKeeps: number$1().int().nonnegative().optional()
   });
+  object({
+    programs: array(programOutcomeSchema),
+    stillRunning: array(
+      object({
+        pid: number$1().int().positive(),
+        name: string().max(64),
+        started: string().max(64)
+      })
+    ),
+    holders: _enum(["checked", "unsupported", "unreadable"])
+  });
   ({
     request: {
       carriedTo: object({ task: string().regex(/^[A-Za-z0-9_-]{1,64}$/), key: string().min(1).max(64) }).optional(),
