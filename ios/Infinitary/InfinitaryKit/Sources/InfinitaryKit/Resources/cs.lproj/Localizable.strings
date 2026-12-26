@@ -1782,6 +1782,8 @@
 "composerFolderNotProject" = "Tuto složku se nepodařilo přidat jako projekt.";
 "composerFolderProject" = "Tato složka už je jedním z vašich projektů.";
 "composerHintFeedback" = "%1$@: sdělit tvůrci aplikace Infinitary problém nebo nápad";
+"composerHintQueued" = "odešle se po přepisu · %1$@ nechá text tady";
+"composerHintQueuedShort" = "odešle se po přepisu";
 "composerHintReplaces" = "nahradí ·";
 "composerHintSendsAsNew" = "odešle jako novou";
 "composerPictureOpen" = "Otevřít %1$@";

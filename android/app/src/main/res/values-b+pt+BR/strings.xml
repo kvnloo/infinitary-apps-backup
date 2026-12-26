@@ -2250,6 +2250,8 @@
     <string name="composerFolderNotProject">Não foi possível adicionar essa pasta como projeto.</string>
     <string name="composerFolderProject">Essa pasta já é um dos seus projetos.</string>
     <string name="composerHintFeedback">%1$s: conte ao criador do Infinitary um problema ou uma ideia</string>
+    <string name="composerHintQueued">envia após transcrever · %1$s deixa o texto aqui</string>
+    <string name="composerHintQueuedShort">envia após transcrever</string>
     <string name="composerHintReplaces">substitui ·</string>
     <string name="composerHintSendsAsNew">envia como nova</string>
     <plurals name="composerLines">

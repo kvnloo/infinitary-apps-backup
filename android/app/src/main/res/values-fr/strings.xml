@@ -2250,6 +2250,8 @@
     <string name="composerFolderNotProject">Impossible d’ajouter ce dossier comme projet.</string>
     <string name="composerFolderProject">Ce dossier fait déjà partie de vos projets.</string>
     <string name="composerHintFeedback">%1$s : signalez un problème ou une idée au créateur d’Infinitary</string>
+    <string name="composerHintQueued">envoyé une fois transcrit · %1$s le garde ici</string>
+    <string name="composerHintQueuedShort">envoyé une fois transcrit</string>
     <string name="composerHintReplaces">remplace ·</string>
     <string name="composerHintSendsAsNew">envoie comme nouveau</string>
     <plurals name="composerLines">

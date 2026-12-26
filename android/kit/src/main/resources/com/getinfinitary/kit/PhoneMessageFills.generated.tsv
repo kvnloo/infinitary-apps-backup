@@ -1874,6 +1874,8 @@ composerFilesBudget	max
 composerFolderNotProject		
 composerFolderProject		
 composerHintFeedback	command	
+composerHintQueued	key	
+composerHintQueuedShort		
 composerHintReplaces		
 composerHintSendsAsNew		
 composerLines	count	count

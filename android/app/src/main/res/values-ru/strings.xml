@@ -2343,6 +2343,8 @@
     <string name="composerFolderNotProject">Эту папку не удалось добавить как проект.</string>
     <string name="composerFolderProject">Эта папка уже есть среди ваших проектов.</string>
     <string name="composerHintFeedback">%1$s: рассказать создателю Infinitary о проблеме или идее</string>
+    <string name="composerHintQueued">отправится после распознавания · %1$s оставит текст здесь</string>
+    <string name="composerHintQueuedShort">отправка после текста</string>
     <string name="composerHintReplaces">заменяет ·</string>
     <string name="composerHintSendsAsNew">отправляет как новое</string>
     <plurals name="composerLines">

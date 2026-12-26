@@ -1782,6 +1782,8 @@
 "composerFolderNotProject" = "That folder could not be added as a project.";
 "composerFolderProject" = "That folder is already one of your projects.";
 "composerHintFeedback" = "%1$@: tell Infinitary's maker about a problem or an idea";
+"composerHintQueued" = "sends once transcribed · %1$@ keeps it here";
+"composerHintQueuedShort" = "sends once transcribed";
 "composerHintReplaces" = "replaces ·";
 "composerHintSendsAsNew" = "sends as new";
 "composerPictureOpen" = "Open %1$@";

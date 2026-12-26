@@ -2529,6 +2529,8 @@
     <string name="composerFolderNotProject">تعذّرت إضافة هذا المجلد كمشروع.</string>
     <string name="composerFolderProject">هذا المجلد من مشاريعك بالفعل.</string>
     <string name="composerHintFeedback">%1$s: أخبر صانع Infinitary بمشكلة أو فكرة</string>
+    <string name="composerHintQueued">يُرسل بعد التحويل إلى نص · %1$s يبقيه هنا</string>
+    <string name="composerHintQueuedShort">يُرسل بعد التحويل إلى نص</string>
     <string name="composerHintReplaces">يستبدل ·</string>
     <string name="composerHintSendsAsNew">يرسل كرسالة جديدة</string>
     <plurals name="composerLines">

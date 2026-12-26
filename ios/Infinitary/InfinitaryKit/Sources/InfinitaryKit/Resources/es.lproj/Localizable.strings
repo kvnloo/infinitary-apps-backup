@@ -1782,6 +1782,8 @@
 "composerFolderNotProject" = "No se pudo añadir esa carpeta como proyecto.";
 "composerFolderProject" = "Esa carpeta ya es uno de tus proyectos.";
 "composerHintFeedback" = "%1$@: cuéntale al creador de Infinitary un problema o una idea";
+"composerHintQueued" = "se envía al terminar de transcribir · %1$@ lo deja aquí";
+"composerHintQueuedShort" = "se envía al transcribir";
 "composerHintReplaces" = "reemplaza ·";
 "composerHintSendsAsNew" = "envía como nuevo";
 "composerPictureOpen" = "Abrir %1$@";

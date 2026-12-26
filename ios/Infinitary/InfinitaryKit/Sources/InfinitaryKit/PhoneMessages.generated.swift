@@ -1880,6 +1880,8 @@ public enum PhoneMessages {
     public static func `composerFolderNotProject`() -> String { PhoneWords.format("composerFolderNotProject", []) }
     public static func `composerFolderProject`() -> String { PhoneWords.format("composerFolderProject", []) }
     public static func `composerHintFeedback`(`command`: String) -> String { PhoneWords.format("composerHintFeedback", [`command`]) }
+    public static func `composerHintQueued`(`key`: String) -> String { PhoneWords.format("composerHintQueued", [`key`]) }
+    public static func `composerHintQueuedShort`() -> String { PhoneWords.format("composerHintQueuedShort", []) }
     public static func `composerHintReplaces`() -> String { PhoneWords.format("composerHintReplaces", []) }
     public static func `composerHintSendsAsNew`() -> String { PhoneWords.format("composerHintSendsAsNew", []) }
     public static func `composerLines`(`count`: Int) -> String { PhoneWords.format("composerLines", [`count`]) }
@@ -12771,6 +12773,8 @@ extension PhoneWords {
         "composerFolderNotProject": [],
         "composerFolderProject": [],
         "composerHintFeedback": ["command"],
+        "composerHintQueued": ["key"],
+        "composerHintQueuedShort": [],
         "composerHintReplaces": [],
         "composerHintSendsAsNew": [],
         "composerLines": ["count"],

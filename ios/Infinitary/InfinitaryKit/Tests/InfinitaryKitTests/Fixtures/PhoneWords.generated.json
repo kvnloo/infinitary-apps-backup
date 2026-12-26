@@ -1893,6 +1893,8 @@
   {"said":{"m":"composerFolderNotProject"},"words":"That folder could not be added as a project."},
   {"said":{"m":"composerFolderProject"},"words":"That folder is already one of your projects."},
   {"said":{"m":"composerHintFeedback","a":{"command":"‹command›"}},"words":"‹command›: tell Infinitary's maker about a problem or an idea"},
+  {"said":{"m":"composerHintQueued","a":{"key":"‹key›"}},"words":"sends once transcribed · ‹key› keeps it here"},
+  {"said":{"m":"composerHintQueuedShort"},"words":"sends once transcribed"},
   {"said":{"m":"composerHintReplaces"},"words":"replaces ·"},
   {"said":{"m":"composerHintSendsAsNew"},"words":"sends as new"},
   {"said":{"m":"composerLines","a":{"count":0}},"words":"0 lines"},

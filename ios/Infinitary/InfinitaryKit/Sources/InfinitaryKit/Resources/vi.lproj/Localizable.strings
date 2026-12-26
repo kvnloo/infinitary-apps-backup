@@ -1782,6 +1782,8 @@
 "composerFolderNotProject" = "Không thể thêm thư mục đó làm dự án.";
 "composerFolderProject" = "Thư mục đó đã là một trong các dự án của bạn.";
 "composerHintFeedback" = "%1$@: báo cho người tạo Infinitary về một vấn đề hoặc ý tưởng";
+"composerHintQueued" = "gửi khi chép lời xong · %1$@ giữ lại ở đây";
+"composerHintQueuedShort" = "gửi khi chép lời xong";
 "composerHintReplaces" = "thay thế ·";
 "composerHintSendsAsNew" = "gửi như tin mới";
 "composerPictureOpen" = "Mở %1$@";

@@ -1782,6 +1782,8 @@
 "composerFolderNotProject" = "Impossible d’ajouter ce dossier comme projet.";
 "composerFolderProject" = "Ce dossier fait déjà partie de vos projets.";
 "composerHintFeedback" = "%1$@ : signalez un problème ou une idée au créateur d’Infinitary";
+"composerHintQueued" = "envoyé une fois transcrit · %1$@ le garde ici";
+"composerHintQueuedShort" = "envoyé une fois transcrit";
 "composerHintReplaces" = "remplace ·";
 "composerHintSendsAsNew" = "envoie comme nouveau";
 "composerPictureOpen" = "Ouvrir %1$@";

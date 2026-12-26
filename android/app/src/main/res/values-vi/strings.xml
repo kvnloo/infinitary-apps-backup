@@ -2064,6 +2064,8 @@
     <string name="composerFolderNotProject">Không thể thêm thư mục đó làm dự án.</string>
     <string name="composerFolderProject">Thư mục đó đã là một trong các dự án của bạn.</string>
     <string name="composerHintFeedback">%1$s: báo cho người tạo Infinitary về một vấn đề hoặc ý tưởng</string>
+    <string name="composerHintQueued">gửi khi chép lời xong · %1$s giữ lại ở đây</string>
+    <string name="composerHintQueuedShort">gửi khi chép lời xong</string>
     <string name="composerHintReplaces">thay thế ·</string>
     <string name="composerHintSendsAsNew">gửi như tin mới</string>
     <plurals name="composerLines">

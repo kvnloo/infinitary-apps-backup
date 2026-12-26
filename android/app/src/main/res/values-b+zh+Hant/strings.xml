@@ -2064,6 +2064,8 @@
     <string name="composerFolderNotProject">無法將該資料夾加入為專案。</string>
     <string name="composerFolderProject">該資料夾已經是你的專案了。</string>
     <string name="composerHintFeedback">%1$s：向 Infinitary 的開發者回報問題或提出想法</string>
+    <string name="composerHintQueued">轉成文字後送出 · %1$s 留在這裡</string>
+    <string name="composerHintQueuedShort">轉成文字後送出</string>
     <string name="composerHintReplaces">取代 ·</string>
     <string name="composerHintSendsAsNew">作為新訊息送出</string>
     <plurals name="composerLines">

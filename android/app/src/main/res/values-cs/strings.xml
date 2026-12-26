@@ -2343,6 +2343,8 @@
     <string name="composerFolderNotProject">Tuto složku se nepodařilo přidat jako projekt.</string>
     <string name="composerFolderProject">Tato složka už je jedním z vašich projektů.</string>
     <string name="composerHintFeedback">%1$s: sdělit tvůrci aplikace Infinitary problém nebo nápad</string>
+    <string name="composerHintQueued">odešle se po přepisu · %1$s nechá text tady</string>
+    <string name="composerHintQueuedShort">odešle se po přepisu</string>
     <string name="composerHintReplaces">nahradí ·</string>
     <string name="composerHintSendsAsNew">odešle jako novou</string>
     <plurals name="composerLines">

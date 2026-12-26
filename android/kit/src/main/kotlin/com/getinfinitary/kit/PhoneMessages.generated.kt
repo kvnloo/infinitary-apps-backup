@@ -1880,6 +1880,8 @@ object PhoneMessages {
     fun `composerFolderNotProject`(): String = PhoneWords.format("composerFolderNotProject", listOf())
     fun `composerFolderProject`(): String = PhoneWords.format("composerFolderProject", listOf())
     fun `composerHintFeedback`(`command`: String): String = PhoneWords.format("composerHintFeedback", listOf(`command`))
+    fun `composerHintQueued`(`key`: String): String = PhoneWords.format("composerHintQueued", listOf(`key`))
+    fun `composerHintQueuedShort`(): String = PhoneWords.format("composerHintQueuedShort", listOf())
     fun `composerHintReplaces`(): String = PhoneWords.format("composerHintReplaces", listOf())
     fun `composerHintSendsAsNew`(): String = PhoneWords.format("composerHintSendsAsNew", listOf())
     fun `composerLines`(`count`: Int): String = PhoneWords.format("composerLines", listOf(`count`), count = `count`)

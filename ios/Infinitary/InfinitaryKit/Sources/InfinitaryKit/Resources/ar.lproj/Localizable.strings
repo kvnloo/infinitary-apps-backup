@@ -1782,6 +1782,8 @@
 "composerFolderNotProject" = "تعذّرت إضافة هذا المجلد كمشروع.";
 "composerFolderProject" = "هذا المجلد من مشاريعك بالفعل.";
 "composerHintFeedback" = "%1$@: أخبر صانع Infinitary بمشكلة أو فكرة";
+"composerHintQueued" = "يُرسل بعد التحويل إلى نص · %1$@ يبقيه هنا";
+"composerHintQueuedShort" = "يُرسل بعد التحويل إلى نص";
 "composerHintReplaces" = "يستبدل ·";
 "composerHintSendsAsNew" = "يرسل كرسالة جديدة";
 "composerPictureOpen" = "فتح %1$@";

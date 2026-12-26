@@ -2157,6 +2157,8 @@
     <string name="composerFolderNotProject">Dieser Ordner konnte nicht als Projekt hinzugefügt werden.</string>
     <string name="composerFolderProject">Dieser Ordner ist schon eines deiner Projekte.</string>
     <string name="composerHintFeedback">%1$s: dem Macher von Infinitary ein Problem oder eine Idee mitteilen</string>
+    <string name="composerHintQueued">wird nach dem Umwandeln gesendet · %1$s lässt den Text hier</string>
+    <string name="composerHintQueuedShort">sendet nach Umwandlung</string>
     <string name="composerHintReplaces">ersetzt ·</string>
     <string name="composerHintSendsAsNew">sendet als neue</string>
     <plurals name="composerLines">
