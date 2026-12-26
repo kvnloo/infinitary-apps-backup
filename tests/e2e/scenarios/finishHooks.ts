@@ -48,7 +48,7 @@ export function finishHooks(sealed: string): Scenario {
         ],
       },
     },
-    { name: "progress", args: { text: PROGRESS_TEXT } },
+    { name: "note_progress", args: { text: PROGRESS_TEXT } },
     {
       name: "report",
       args: {
