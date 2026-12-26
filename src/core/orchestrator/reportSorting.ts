@@ -4,6 +4,7 @@ import { recoveryWay, waitStall } from "@shared/recovery";
 import { finishRuns, reportFinishes } from "../hooks/finishHooks";
 import { capWithOverflow } from "../overflow";
 import { startedProgramBranches } from "../program/programRunner";
+import type { TaskRecord } from "../storage/taskRecords";
 import { builtOnRows } from "../tasks/taskQuery";
 import { TaskService } from "../tasks/taskService";
 import { boundedRecoveryOf, type ReportDeclaration } from "../tasks/taskTurns";
