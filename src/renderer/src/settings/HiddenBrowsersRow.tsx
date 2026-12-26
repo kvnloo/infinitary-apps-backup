@@ -1,4 +1,4 @@
-import { m } from "@shared/i18n";
+import * as m from "@shared/i18n/messages.generated";
 import { useEffect } from "react";
 import { useShellStore } from "../app/store";
 import { Switch } from "../design";

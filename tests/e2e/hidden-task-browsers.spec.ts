@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { m } from "../../src/shared/i18n";
+import * as m from "../../src/shared/i18n/messages.generated";
 import { launchApp } from "./launch";
 import { settingRow } from "./settings";
 import { focusOn, pressKey, pressWindowKey } from "./windowKeys";

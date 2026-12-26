@@ -25,6 +25,7 @@ import {
 } from "../../../../tests/helpers/chromeEngineSite";
 import { writeNodeStandIn } from "../../../../tests/helpers/nodeStandIn";
 import { scratchDir } from "../../../../tests/helpers/scratchDirs";
+import type { HostBrowserPage } from "../../../core/host";
 import { type ChromeEngine, ChromeUnavailable, createChromeEngine } from "./chromeEngine";
 import type { InstalledBrowserPolicy } from "./chromePolicy";
 
