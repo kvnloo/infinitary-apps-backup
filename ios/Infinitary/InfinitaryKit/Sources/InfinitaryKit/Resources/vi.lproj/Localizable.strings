@@ -385,6 +385,7 @@
 "accountsMacAsksAny" = "macOS trên %1$@ xin một quyền cho %2$@.";
 "accountsMacPromptFailed" = "Kiểm tra yêu cầu trên %1$@ rồi thử lại.";
 "accountsOpenScreenSharing" = "Mở Chia sẻ màn hình";
+"accountsPanelComputerPlace" = "Máy tính %1$@";
 "accountsPanelPlace" = "Tài khoản %1$@";
 "accountsQuotaOpenCodeGoNoPlan" = "OpenCode Go không tìm thấy gói Go nào đang hoạt động cho khóa này.";
 "accountsSavedResetBusy" = "Infinitary đang dùng một lượt đặt lại đã lưu trên %1$@. Hãy chờ quá trình hoàn tất.";

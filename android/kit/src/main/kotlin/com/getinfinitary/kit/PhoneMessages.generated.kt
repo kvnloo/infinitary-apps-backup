@@ -396,6 +396,7 @@ object PhoneMessages {
     fun `accountsMacAsksAny`(`computer`: String, `program`: String): String = PhoneWords.format("accountsMacAsksAny", listOf(`computer`, `program`))
     fun `accountsMacPromptFailed`(`computer`: String): String = PhoneWords.format("accountsMacPromptFailed", listOf(`computer`))
     fun `accountsOpenScreenSharing`(): String = PhoneWords.format("accountsOpenScreenSharing", listOf())
+    fun `accountsPanelComputerPlace`(`number`: String): String = PhoneWords.format("accountsPanelComputerPlace", listOf(`number`))
     fun `accountsPanelPlace`(`number`: String): String = PhoneWords.format("accountsPanelPlace", listOf(`number`))
     fun `accountsQuotaOpenCodeGoNoPlan`(): String = PhoneWords.format("accountsQuotaOpenCodeGoNoPlan", listOf())
     fun `accountsSavedResetBusy`(`account`: String): String = PhoneWords.format("accountsSavedResetBusy", listOf(`account`))

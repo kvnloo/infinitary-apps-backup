@@ -412,6 +412,7 @@
     <string name="accountsMacAsksAny">macOS fragt auf %1$s nach einer Berechtigung für %2$s.</string>
     <string name="accountsMacPromptFailed">Prüfe die Anfrage auf %1$s und versuche es erneut.</string>
     <string name="accountsOpenScreenSharing">Bildschirmfreigabe öffnen</string>
+    <string name="accountsPanelComputerPlace">Computer %1$s</string>
     <string name="accountsPanelPlace">Konto %1$s</string>
     <string name="accountsQuotaOpenCodeGoNoPlan">OpenCode Go hat für diesen Schlüssel kein aktives Go-Abo gefunden.</string>
     <string name="accountsSavedResetBusy">Infinitary löst bereits einen gespeicherten Reset für %1$s ein. Warte, bis es fertig ist.</string>

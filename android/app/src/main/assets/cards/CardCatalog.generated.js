@@ -14551,6 +14551,42 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `Open Screen Sharing`;
   }
+  function accountsPanelComputerPlace(input) {
+    const number = input.number;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الحاسوب ${number}`;
+      case "cs":
+        return `Počítač ${number}`;
+      case "de":
+        return `Computer ${number}`;
+      case "es":
+        return `Computadora ${number}`;
+      case "fr":
+        return `Ordinateur ${number}`;
+      case "ja":
+        return `コンピューター ${number}`;
+      case "ko":
+        return `컴퓨터 ${number}`;
+      case "pl":
+        return `Komputer ${number}`;
+      case "pt-BR":
+        return `Computador ${number}`;
+      case "ru":
+        return `Компьютер ${number}`;
+      case "vi":
+        return `Máy tính ${number}`;
+      case "zh-Hans":
+        return `电脑 ${number}`;
+      case "zh-Hant":
+        return `電腦 ${number}`;
+      case "en-XA":
+        return `[Çöɱþûţéŕ ${number} ~~~]`;
+      case "ar-XB":
+        return `‮Computer ‬${number}`;
+    }
+    return `Computer ${number}`;
+  }
   function accountsPanelPlace(input) {
     const number = input.number;
     switch (currentLanguage()) {
@@ -365215,6 +365251,7 @@ var PhoneCardCatalog = (function(exports) {
     accountsMacAsksAny,
     accountsMacPromptFailed,
     accountsOpenScreenSharing,
+    accountsPanelComputerPlace,
     accountsPanelPlace,
     accountsQuotaOpenCodeGoNoPlan,
     accountsSavedResetBusy,
@@ -374706,6 +374743,7 @@ var PhoneCardCatalog = (function(exports) {
     "accountsMacAsksAny": ["computer", "program"],
     "accountsMacPromptFailed": ["computer"],
     "accountsOpenScreenSharing": [],
+    "accountsPanelComputerPlace": ["number"],
     "accountsPanelPlace": ["number"],
     "accountsQuotaOpenCodeGoNoPlan": [],
     "accountsSavedResetBusy": ["account"],
@@ -384202,6 +384240,7 @@ var PhoneCardCatalog = (function(exports) {
     accountsMacAsksAny,
     accountsMacPromptFailed,
     accountsOpenScreenSharing,
+    accountsPanelComputerPlace,
     accountsPanelPlace,
     accountsQuotaOpenCodeGoNoPlan,
     accountsSavedResetBusy,

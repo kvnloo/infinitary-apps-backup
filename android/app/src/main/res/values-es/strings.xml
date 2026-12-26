@@ -418,6 +418,7 @@
     <string name="accountsMacAsksAny">macOS pide un permiso en %1$s, para %2$s.</string>
     <string name="accountsMacPromptFailed">Revisa la pregunta en %1$s e inténtalo de nuevo.</string>
     <string name="accountsOpenScreenSharing">Abrir Compartir Pantalla</string>
+    <string name="accountsPanelComputerPlace">Computadora %1$s</string>
     <string name="accountsPanelPlace">Cuenta %1$s</string>
     <string name="accountsQuotaOpenCodeGoNoPlan">OpenCode Go no encontró un plan Go activo para esta clave.</string>
     <string name="accountsSavedResetBusy">Infinitary ya está usando un restablecimiento guardado en %1$s. Espera a que termine.</string>

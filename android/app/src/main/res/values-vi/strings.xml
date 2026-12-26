@@ -406,6 +406,7 @@
     <string name="accountsMacAsksAny">macOS trên %1$s xin một quyền cho %2$s.</string>
     <string name="accountsMacPromptFailed">Kiểm tra yêu cầu trên %1$s rồi thử lại.</string>
     <string name="accountsOpenScreenSharing">Mở Chia sẻ màn hình</string>
+    <string name="accountsPanelComputerPlace">Máy tính %1$s</string>
     <string name="accountsPanelPlace">Tài khoản %1$s</string>
     <string name="accountsQuotaOpenCodeGoNoPlan">OpenCode Go không tìm thấy gói Go nào đang hoạt động cho khóa này.</string>
     <string name="accountsSavedResetBusy">Infinitary đang dùng một lượt đặt lại đã lưu trên %1$s. Hãy chờ quá trình hoàn tất.</string>

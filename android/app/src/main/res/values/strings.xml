@@ -412,6 +412,7 @@
     <string name="accountsMacAsksAny">macOS asks on %1$s for a permission, for %2$s.</string>
     <string name="accountsMacPromptFailed">Check the question on %1$s and try again.</string>
     <string name="accountsOpenScreenSharing">Open Screen Sharing</string>
+    <string name="accountsPanelComputerPlace">Computer %1$s</string>
     <string name="accountsPanelPlace">Account %1$s</string>
     <string name="accountsQuotaOpenCodeGoNoPlan">OpenCode Go found no active Go plan for this key.</string>
     <string name="accountsSavedResetBusy">Infinitary is already using a saved reset on %1$s. Wait for it to finish.</string>

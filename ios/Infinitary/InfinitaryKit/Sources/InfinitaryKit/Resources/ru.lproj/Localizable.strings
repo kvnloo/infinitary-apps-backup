@@ -385,6 +385,7 @@
 "accountsMacAsksAny" = "macOS запрашивает разрешение на компьютере %1$@ для программы %2$@.";
 "accountsMacPromptFailed" = "Проверьте запрос на %1$@ и повторите попытку.";
 "accountsOpenScreenSharing" = "Открыть «Общий экран»";
+"accountsPanelComputerPlace" = "Компьютер %1$@";
 "accountsPanelPlace" = "Аккаунт %1$@";
 "accountsQuotaOpenCodeGoNoPlan" = "OpenCode Go не нашёл активного тарифа Go для этого ключа.";
 "accountsSavedResetBusy" = "Infinitary уже использует сохранённый сброс для аккаунта %1$@. Дождитесь завершения.";

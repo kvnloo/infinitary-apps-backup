@@ -424,6 +424,7 @@
     <string name="accountsMacAsksAny">macOS запрашивает разрешение на компьютере %1$s для программы %2$s.</string>
     <string name="accountsMacPromptFailed">Проверьте запрос на %1$s и повторите попытку.</string>
     <string name="accountsOpenScreenSharing">Открыть «Общий экран»</string>
+    <string name="accountsPanelComputerPlace">Компьютер %1$s</string>
     <string name="accountsPanelPlace">Аккаунт %1$s</string>
     <string name="accountsQuotaOpenCodeGoNoPlan">OpenCode Go не нашёл активного тарифа Go для этого ключа.</string>
     <string name="accountsSavedResetBusy">Infinitary уже использует сохранённый сброс для аккаунта %1$s. Дождитесь завершения.</string>

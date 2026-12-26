@@ -390,6 +390,7 @@ accountsMacAsks	computer,place,program
 accountsMacAsksAny	computer,program	
 accountsMacPromptFailed	computer	
 accountsOpenScreenSharing		
+accountsPanelComputerPlace	number	
 accountsPanelPlace	number	
 accountsQuotaOpenCodeGoNoPlan		
 accountsSavedResetBusy	account	

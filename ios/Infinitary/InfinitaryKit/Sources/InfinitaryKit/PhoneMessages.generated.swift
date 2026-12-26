@@ -396,6 +396,7 @@ public enum PhoneMessages {
     public static func `accountsMacAsksAny`(`computer`: String, `program`: String) -> String { PhoneWords.format("accountsMacAsksAny", [`computer`, `program`]) }
     public static func `accountsMacPromptFailed`(`computer`: String) -> String { PhoneWords.format("accountsMacPromptFailed", [`computer`]) }
     public static func `accountsOpenScreenSharing`() -> String { PhoneWords.format("accountsOpenScreenSharing", []) }
+    public static func `accountsPanelComputerPlace`(`number`: String) -> String { PhoneWords.format("accountsPanelComputerPlace", [`number`]) }
     public static func `accountsPanelPlace`(`number`: String) -> String { PhoneWords.format("accountsPanelPlace", [`number`]) }
     public static func `accountsQuotaOpenCodeGoNoPlan`() -> String { PhoneWords.format("accountsQuotaOpenCodeGoNoPlan", []) }
     public static func `accountsSavedResetBusy`(`account`: String) -> String { PhoneWords.format("accountsSavedResetBusy", [`account`]) }
@@ -11288,6 +11289,7 @@ extension PhoneWords {
         "accountsMacAsksAny": ["computer", "program"],
         "accountsMacPromptFailed": ["computer"],
         "accountsOpenScreenSharing": [],
+        "accountsPanelComputerPlace": ["number"],
         "accountsPanelPlace": ["number"],
         "accountsQuotaOpenCodeGoNoPlan": [],
         "accountsSavedResetBusy": ["account"],

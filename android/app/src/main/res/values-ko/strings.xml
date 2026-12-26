@@ -406,6 +406,7 @@
     <string name="accountsMacAsksAny">%1$s에서 macOS가 %2$s 실행을 위한 권한을 요청하고 있습니다.</string>
     <string name="accountsMacPromptFailed">%1$s에서 요청을 확인하고 다시 시도하세요.</string>
     <string name="accountsOpenScreenSharing">화면 공유 열기</string>
+    <string name="accountsPanelComputerPlace">컴퓨터 %1$s</string>
     <string name="accountsPanelPlace">계정 %1$s</string>
     <string name="accountsQuotaOpenCodeGoNoPlan">OpenCode Go에서 이 키에 활성 Go 요금제를 찾지 못했어요.</string>
     <string name="accountsSavedResetBusy">Infinitary가 이미 %1$s에서 저장된 재설정을 사용하고 있어요. 끝날 때까지 기다리세요.</string>

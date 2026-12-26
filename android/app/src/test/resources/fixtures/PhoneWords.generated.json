@@ -409,6 +409,7 @@
   {"said":{"m":"accountsMacAsksAny","a":{"computer":"‹computer›","program":"‹program›"}},"words":"macOS asks on ‹computer› for a permission, for ‹program›."},
   {"said":{"m":"accountsMacPromptFailed","a":{"computer":"‹computer›"}},"words":"Check the question on ‹computer› and try again."},
   {"said":{"m":"accountsOpenScreenSharing"},"words":"Open Screen Sharing"},
+  {"said":{"m":"accountsPanelComputerPlace","a":{"number":"‹number›"}},"words":"Computer ‹number›"},
   {"said":{"m":"accountsPanelPlace","a":{"number":"‹number›"}},"words":"Account ‹number›"},
   {"said":{"m":"accountsQuotaOpenCodeGoNoPlan"},"words":"OpenCode Go found no active Go plan for this key."},
   {"said":{"m":"accountsSavedResetBusy","a":{"account":"‹account›"}},"words":"Infinitary is already using a saved reset on ‹account›. Wait for it to finish."},

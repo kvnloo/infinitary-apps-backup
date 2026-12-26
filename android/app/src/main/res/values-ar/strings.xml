@@ -436,6 +436,7 @@
     <string name="accountsMacAsksAny">يطلب macOS على %1$s إذنًا من أجل %2$s.</string>
     <string name="accountsMacPromptFailed">راجع الطلب على %1$s وحاول مجددًا.</string>
     <string name="accountsOpenScreenSharing">فتح مشاركة الشاشة</string>
+    <string name="accountsPanelComputerPlace">الحاسوب %1$s</string>
     <string name="accountsPanelPlace">الحساب %1$s</string>
     <string name="accountsQuotaOpenCodeGoNoPlan">لم يجد OpenCode Go خطة Go نشطة لهذا المفتاح.</string>
     <string name="accountsSavedResetBusy">يستخدم Infinitary إعادة تعيين محفوظة على %1$s بالفعل. انتظر حتى ينتهي.</string>

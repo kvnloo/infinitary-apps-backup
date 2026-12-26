@@ -385,6 +385,7 @@
 "accountsMacAsksAny" = "macOS na počítači %1$@ žádá o oprávnění pro program %2$@.";
 "accountsMacPromptFailed" = "Zkontrolujte dotaz na počítači %1$@ a zkuste to znovu.";
 "accountsOpenScreenSharing" = "Otevřít Sdílení obrazovky";
+"accountsPanelComputerPlace" = "Počítač %1$@";
 "accountsPanelPlace" = "Účet %1$@";
 "accountsQuotaOpenCodeGoNoPlan" = "OpenCode Go pro tento klíč nenašel žádný aktivní tarif Go.";
 "accountsSavedResetBusy" = "Aplikace Infinitary už uplatňuje uložený reset u účtu %1$@. Počkejte, až skončí.";

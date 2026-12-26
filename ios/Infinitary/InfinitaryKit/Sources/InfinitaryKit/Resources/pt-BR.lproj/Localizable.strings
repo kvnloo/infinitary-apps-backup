@@ -385,6 +385,7 @@
 "accountsMacAsksAny" = "O macOS pede uma permissão em %1$@, para %2$@.";
 "accountsMacPromptFailed" = "Confira a solicitação em %1$@ e tente de novo.";
 "accountsOpenScreenSharing" = "Abrir Compartilhamento de Tela";
+"accountsPanelComputerPlace" = "Computador %1$@";
 "accountsPanelPlace" = "Conta %1$@";
 "accountsQuotaOpenCodeGoNoPlan" = "O OpenCode Go não encontrou um plano Go ativo para esta chave.";
 "accountsSavedResetBusy" = "O Infinitary já está usando uma redefinição salva em %1$@. Espere terminar.";

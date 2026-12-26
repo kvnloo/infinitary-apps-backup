@@ -406,6 +406,7 @@
     <string name="accountsMacAsksAny">macOS 正在 %1$s 上為 %2$s 要求一項權限。</string>
     <string name="accountsMacPromptFailed">請查看 %1$s 上的提示後再試一次。</string>
     <string name="accountsOpenScreenSharing">打開螢幕共享</string>
+    <string name="accountsPanelComputerPlace">電腦 %1$s</string>
     <string name="accountsPanelPlace">帳號 %1$s</string>
     <string name="accountsQuotaOpenCodeGoNoPlan">OpenCode Go 找不到這個金鑰的有效 Go 方案。</string>
     <string name="accountsSavedResetBusy">Infinitary 已在 %1$s 上使用已儲存的重設。請等待它完成。</string>

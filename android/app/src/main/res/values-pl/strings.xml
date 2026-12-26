@@ -424,6 +424,7 @@
     <string name="accountsMacAsksAny">macOS prosi na komputerze %1$s o uprawnienie dla programu %2$s.</string>
     <string name="accountsMacPromptFailed">Sprawdź prośbę na komputerze %1$s i spróbuj ponownie.</string>
     <string name="accountsOpenScreenSharing">Otwórz Udostępnianie ekranu</string>
+    <string name="accountsPanelComputerPlace">Komputer %1$s</string>
     <string name="accountsPanelPlace">Konto %1$s</string>
     <string name="accountsQuotaOpenCodeGoNoPlan">OpenCode Go nie znalazło aktywnego planu Go dla tego klucza.</string>
     <string name="accountsSavedResetBusy">Infinitary już wykorzystuje zapisany reset na koncie %1$s. Poczekaj, aż skończy.</string>

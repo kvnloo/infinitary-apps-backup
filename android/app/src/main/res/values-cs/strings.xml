@@ -424,6 +424,7 @@
     <string name="accountsMacAsksAny">macOS na počítači %1$s žádá o oprávnění pro program %2$s.</string>
     <string name="accountsMacPromptFailed">Zkontrolujte dotaz na počítači %1$s a zkuste to znovu.</string>
     <string name="accountsOpenScreenSharing">Otevřít Sdílení obrazovky</string>
+    <string name="accountsPanelComputerPlace">Počítač %1$s</string>
     <string name="accountsPanelPlace">Účet %1$s</string>
     <string name="accountsQuotaOpenCodeGoNoPlan">OpenCode Go pro tento klíč nenašel žádný aktivní tarif Go.</string>
     <string name="accountsSavedResetBusy">Aplikace Infinitary už uplatňuje uložený reset u účtu %1$s. Počkejte, až skončí.</string>

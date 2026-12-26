@@ -385,6 +385,7 @@
 "accountsMacAsksAny" = "macOS 正在 %1$@ 上為 %2$@ 要求一項權限。";
 "accountsMacPromptFailed" = "請查看 %1$@ 上的提示後再試一次。";
 "accountsOpenScreenSharing" = "打開螢幕共享";
+"accountsPanelComputerPlace" = "電腦 %1$@";
 "accountsPanelPlace" = "帳號 %1$@";
 "accountsQuotaOpenCodeGoNoPlan" = "OpenCode Go 找不到這個金鑰的有效 Go 方案。";
 "accountsSavedResetBusy" = "Infinitary 已在 %1$@ 上使用已儲存的重設。請等待它完成。";
