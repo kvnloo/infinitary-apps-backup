@@ -40,6 +40,7 @@ import com.getinfinitary.kit.PhoneSettings
 import com.getinfinitary.kit.SettingsHome
 import com.getinfinitary.kit.SecretsHome
 import com.getinfinitary.kit.StandInComputer
+import com.getinfinitary.kit.text
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonElement
 import org.junit.Assert.assertEquals
