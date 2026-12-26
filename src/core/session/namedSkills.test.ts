@@ -83,6 +83,7 @@ describe("skill names in typed words (issue 1387)", () => {
       { name: "deploy", arguments: "staging" },
     ]);
     expect(namedInBoth("$deploy the app", ["deploy the app"])).toEqual([]);
+    expect(namedInBoth("deploy the app", ["$deploy the app"])).toEqual([]);
   });
 });
 
