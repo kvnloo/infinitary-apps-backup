@@ -499,8 +499,24 @@ Development and e2e runs stand in for macOS's answer with `INFINITARY_MIC_ACCESS
 - The field reports its caret (`onSelect`, blur) into `inputCaret`.
   `insertVoiceTranscript(draft, caret, transcript)` puts the transcript there, with a space before it only when the character before is not a space, an opening bracket or the start, and a space after it only when the next character is not a space or closing punctuation.
   The caret lands after it through `focusCaret`, a caret position tied to one focus request (a card closing keeps the selection instead).
-  A submit from the recording inserts the same way, then sends.
+  A submit from the recording inserts the same way, then sends ("Enter while the words come back").
 - Typing still holds the listening state; Esc abandons a recording and never clears a draft.
+
+### Enter while the words come back
+
+Enter or Submit while the main message's words are still being transcribed sends the message by itself once they are in (#1129): hold the key, talk, let go, press Enter.
+Submit pressed on the recording itself waits the same way.
+The waiting send is `queuedSend` in `src/renderer/src/app/composer.ts`; it lives only as long as that transcription.
+
+- The message box takes focus when its recording ends, not only when its words arrive, so an Enter pressed in between reaches the box and never a card's button that held focus.
+- Submit shows while the words come back even with nothing typed, and dims once the send waits.
+  An empty box says "sends once transcribed · Esc keeps it here" as its hint, or "sends once transcribed" where it is narrow; a box with a draft says it in the foot row.
+- One message goes, once: the draft with the words at the caret, after any file still being prepared.
+  It points at the card, task and project filter that were shown when it was sent off, so paging to another card meanwhile does not change what it is about.
+- Esc in the box takes the send back, before it drops a replacing draft's mark; so does editing the draft, recalling the last message or starting a draft with words.
+  The dictated words still land and wait for Enter, and Enter before they land sends it off again.
+- A message never leaves without its words: a transcription or a piece of one that fails, a newer recording and dictation turned off each drop the waiting send and keep the draft.
+- A card's reply, a note's comment and the crewmate's message box wait for their words as before.
 
 ### Talking for a long time
 
@@ -677,7 +693,71 @@ Thread messages render with `white-space: pre-wrap`, so a multi-line reply keeps
   a mid-turn message receiving its own reply,
   and both bubbles reachable below a tallest card at the minimum window).
 - Unit: `composerKeys.test.ts` (the whole Enter table, composing with every modifier; the shell keys, their ranges and joined kills; fence edge cases; the undo keys), `composerHistory.test.ts` (runs, lines, steps, redo, the smallest change), `src/shared/composer.test.ts` (trim, chip boundaries, line endings, the limit band at both limits, words, the hint form that fits), `dictation.test.ts` (each hint's forms), `voiceInput.test.ts` (transcript at the caret; chips inside the shell), `composer.test.ts` ("the multi-line composer") and `stackActions.test.ts` (a reply's lines and its limit), `CardThread.test.tsx` (a message keeps its line breaks), `promptGeometry.test.ts`.
-- E2E: `tests/e2e/multiline-composer.spec.ts` (application lane: the long paste's chip and its file, and the shell keys with undo and Ctrl+P), `tests/browser/waiting-pastes.test.tsx` (a long paste's and a text file's chip open whole, what Remove from message takes, and the exact text sent, in the main box, a card's reply and the Crewmate tab), `tests/e2e/waiting-pastes-keys.spec.ts` (the same reader by keys in the real window), `tests/browser/multiline-composer.test.tsx` (keys, fence, a short paste inline, recall, and undo and redo by the run and by the line while something else leaves the page, read from the turns the window sends), `tests/browser/multiline-composer-smallest.test.tsx` (at the smallest window a tall draft stays in view and clear of the card, as order between measured boxes), `tests/browser/voice-prompt-focus.test.tsx` (a click on send leaves the prompt focused for the next turn), `tests/browser/composer-safety.test.tsx` (PR 1's never-lose-a-draft, and an input method's Enter that never sends, read from the turns the window sends), `tests/e2e/now-panel.spec.ts` (at the narrowest stage the empty hint stays on its one line), `tests/browser/return-hint-narrow.test.tsx` (at the narrowest box, every language's return hint names Emacs's Ctrl+X m whole on its one line), `tests/e2e/card-threads.spec.ts` (a reply past the limit sends nothing; the reply field keeps its empty height on the first character and grows one line at a time; a reply typed over two lines with Shift+Enter keeps them in the thread; a reply's typing undoes and redoes as one run), `tests/browser/card-threads.test.tsx` (a reply takes a whole set of pictures and refuses one past the shared size with the shared notice, and a reply typed over two lines with Shift+Enter shows both), the desktop lane's `voice-prompt-focus.spec.ts` (a transcript at the caret mid-draft, the draft visible while recording), the desktop lane's `voice-fields.spec.ts` (the dictation key writes into a card's reply by a hold and a note's comment by taps, at their caret with the focus kept, and Esc while the reply records abandons it and keeps the draft; both voice journeys supply their speech through `tests/e2e/speech.ts`), `src/renderer/src/app/store.voice.test.ts` (a recording into the focused field never touches the main message, and a field that leaves first hands its words to the main message), `tests/browser/stage-reveals-reply-focus.test.tsx` (after a reply by Enter or by Chat, the next reply is typed straight into the field), `tests/browser/waiting-pictures.test.tsx` (a waiting picture's thumbnail at its shape, its peek on a mouse rest and on Tab and gone on leaving and Esc, the second of two opening at 2 / 2, Esc back to the thumbnail, Remove from message, and the same chip in a card's reply and the Crewmate tab), `tests/e2e/waiting-pictures-keys.spec.ts` (Tab, Enter, the arrows, Esc and Space on a waiting picture in the real window), and `tests/browser/crewmate-tab-files.test.tsx` (the Crewmate tab's box sends chosen pictures and files with nothing typed, keeps them on a refusal, and takes a whole set of pictures beside marked ones, or, on a view of a home that takes no whole set, only the pictures the marks leave room for).
+- E2E:
+  `tests/e2e/multiline-composer.spec.ts` (application lane:
+  the long paste's chip and its file,
+  and the shell keys with undo and Ctrl+P),
+  `tests/browser/waiting-pastes.test.tsx` (a long paste's and a text file's chip open whole,
+  what Remove from message takes,
+  and the exact text sent,
+  in the main box,
+  a card's reply and the Crewmate tab),
+  `tests/e2e/waiting-pastes-keys.spec.ts` (the same reader by keys in the real window),
+  `tests/browser/multiline-composer.test.tsx` (keys,
+  fence,
+  a short paste inline,
+  recall,
+  and undo and redo by the run and by the line while something else leaves the page,
+  read from the turns the window sends),
+  `tests/browser/multiline-composer-smallest.test.tsx` (at the smallest window a tall draft stays in view and clear of the card,
+  as order between measured boxes),
+  `tests/browser/voice-prompt-focus.test.tsx` (a click on send leaves the prompt focused for the next turn),
+  `tests/browser/composer-safety.test.tsx` (PR 1's never-lose-a-draft,
+  and an input method's Enter that never sends,
+  read from the turns the window sends),
+  `tests/e2e/now-panel.spec.ts` (at the narrowest stage the empty hint stays on its one line),
+  `tests/browser/return-hint-narrow.test.tsx` (at the narrowest box,
+  every language's return hint names Emacs's Ctrl+X m,
+  and its waiting send's hint reads,
+  whole on its one line),
+  `tests/e2e/card-threads.spec.ts` (a reply past the limit sends nothing;
+  the reply field keeps its empty height on the first character and grows one line at a time;
+  a reply typed over two lines with Shift+Enter keeps them in the thread;
+  a reply's typing undoes and redoes as one run),
+  `tests/browser/card-threads.test.tsx` (a reply takes a whole set of pictures and refuses one past the shared size with the shared notice,
+  and a reply typed over two lines with Shift+Enter shows both),
+  the desktop lane's `voice-prompt-focus.spec.ts` (a transcript at the caret mid-draft,
+  the draft visible while recording),
+  the desktop lane's `voice-send-after-words.spec.ts` (Enter while the words come back:
+  from an empty box and with a draft,
+  Esc taking it back,
+  words left waiting without Enter,
+  and focus leaving a card's button),
+  the desktop lane's `voice-fields.spec.ts` (the dictation key writes into a card's reply by a hold and a note's comment by taps,
+  at their caret with the focus kept,
+  and Esc while the reply records abandons it and keeps the draft;
+  the voice journeys supply their speech through `tests/e2e/speech.ts`),
+  `src/renderer/src/app/store.voice.test.ts` (a recording into the focused field never touches the main message,
+  a field that leaves first hands its words to the main message,
+  and what drops a send waiting for its words),
+  `tests/browser/stage-reveals-reply-focus.test.tsx` (after a reply by Enter or by Chat,
+  the next reply is typed straight into the field),
+  `tests/browser/waiting-pictures.test.tsx` (a waiting picture's thumbnail at its shape,
+  its peek on a mouse rest and on Tab and gone on leaving and Esc,
+  the second of two opening at 2 / 2,
+  Esc back to the thumbnail,
+  Remove from message,
+  and the same chip in a card's reply and the Crewmate tab),
+  `tests/e2e/waiting-pictures-keys.spec.ts` (Tab,
+  Enter,
+  the arrows,
+  Esc and Space on a waiting picture in the real window),
+  and `tests/browser/crewmate-tab-files.test.tsx` (the Crewmate tab's box sends chosen pictures and files with nothing typed,
+  keeps them on a refusal,
+  and takes a whole set of pictures beside marked ones,
+  or,
+  on a view of a home that takes no whole set,
+  only the pictures the marks leave room for).
 - Not automated: a real input method.
   The synthetic e2e proves the handler's branch, not an IME; a manual pass with Japanese (Kotoeri), Chinese (Pinyin) and Korean (2-Set) on the built app is the check.
   The Korean expectation: Enter commits the syllable and does not send; a second Enter sends.
