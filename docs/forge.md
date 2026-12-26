@@ -178,9 +178,14 @@ GitHub and Bitbucket compare a fork's owner and name without case (`contribution
 Branch-head and open-change reads retain that source identity rather than confusing an identically named upstream branch.
 When the person asks for a draft,
 `open_change` `draft` opens the contribution's new request as one (GitHub's draft, GitLab's `Draft:` title, Bitbucket's draft) through the same saved-story publisher.
-The task keeps that draft's number (`delivery.askedDraft`) as soon as the host answers the opening, before the story is read back.
-No check reading, republication or prerequisite readiness marks that draft ready, so it leaves draft only when a person marks it ready on the host.
-`draft` sends nothing outside an upstream contribution or onto its request already open and ready, and its answer says when it applies.
+The app never marks a contribution's request ready on its own:
+no check reading, republication or prerequisite readiness does.
+It leaves draft when a person marks it ready on the host,
+or when the crewmate calls `open_change` with `ready` once the person authorizes that, even in advance.
+Whether the person authorized it is the crewmate's reading, as with any of their words;
+the code holds `ready` to the task's own open draft and changes none of its words.
+A lost answer keeps nothing: calling again reads the request first and sends nothing once it is ready.
+`draft` and `ready` send nothing where they do not apply, and the answer says when they do.
 When GitHub refuses to open a pull request with a 403, 404 or 422, `GitHubForge.openChange` reads what it holds before it answers, and carries the facts typed on the `ForgeWriteError` (`OpenRefusalFacts`, `providers/github/openRefusal.ts`): whether the branch is on the repository the pull request reads it from, whether the sign-in can push to the project, and when it cannot, the sign-in's open pull requests there, drafts counted apart, through two search counts.
 GitHub can limit how many open pull requests an account without write access may have in a repository, answers a refused open without naming that limit, and lets only the repository's admins read it, so the count is the fact a crewmate can act on (#1989).
 `open_change` then names the count and the ways out (one closed or merged, one made a draft where drafts do not count, or a maintainer's exemption), or else a blocker, ahead of the write-access words a 403 otherwise gets; it tells the crewmate to push only when GitHub does not have the branch, or did not say, and says a branch already pushed is there (`orchestrator/openRefusalWords.ts`).
@@ -209,8 +214,9 @@ It is not recovery from a failed or uncertain native upload, and ordinary story 
 The provider tests, `projectContributions.test.ts`, and the `fork-contribution.spec.ts` journey own these boundaries.
 `changePublication.askedDraft.test.ts` holds the asked draft's opening,
 its refusals,
-its number past a failed read-back and the prerequisite readiness that leaves it a draft;
-the journey runs the draft through the app.
+its one ready request past a lost answer and the prerequisite readiness that leaves it a draft;
+the provider tests hold each host's draft and ready requests from a fork,
+and the journey runs both through the app.
 
 ## The kinds
 
@@ -3736,7 +3742,7 @@ On a saved-story host it uses the existing publisher and attachment barrier, car
 The publisher rechecks and consumes that authority after its preflight and before any upload; a failed preflight leaves the permission unused.
 Ordinary Careful publication likewise rechecks the current proof and code clearance after that asynchronous preflight.
 Once current proof and independent review pass, the host-owned `markReady` operation uses GitHub GraphQL, removes GitLab's `Draft: ` prefix or sends Bitbucket's `draft: false`; the agent-facing REST-only gateway never gains GraphQL access.
-A contribution's request the crewmate opened as a draft on the person's ask (`delivery.askedDraft`, "Contributing through an owned fork") is never marked ready this way.
+An upstream contribution's request is never marked ready this way ("Contributing through an owned fork").
 The host persists an unknown readiness outcome before sending and reconciles a later ready reading without another write.
 A later still-draft reading settles that readiness attempt as not applied and permits another idempotent request, never concurrently with an outstanding attempt.
 Readiness failures remain on the task record and in tool feedback without preventing check readings.

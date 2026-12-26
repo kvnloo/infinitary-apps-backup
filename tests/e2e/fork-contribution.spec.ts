@@ -14,6 +14,7 @@ import {
   DRAFT_CONTRIBUTION_TASK,
   draftForkContribution,
   forkContribution,
+  MARK_CONTRIBUTION_READY,
   READ_CONTRIBUTION_STATUS,
 } from "./scenarios/forkContribution";
 import { showCard, shownCard } from "./stack";
@@ -95,8 +96,9 @@ test("a contribution asks once for its fork, publishes text upstream and waits w
   }
 });
 
-// The ask: a contribution opens its upstream pull request as a draft when asked, and stays one.
-test("a contribution asked for as a draft opens upstream as a draft and stays one", async () => {
+// The ask: a contribution opens its upstream pull request as a draft when asked, and stays one
+// until the person authorizes the crewmate to mark it ready.
+test("a contribution asked for as a draft stays one until the person has it marked ready", async () => {
   const world = await startContributionWorld(false, [draftForkContribution]);
   try {
     const { page } = world.app;
@@ -125,6 +127,14 @@ test("a contribution asked for as a draft opens upstream as a draft and stays on
     expect(openings[0]?.body.body).toContain(CARD_ONLY_MEDIA_WORDS);
     expect(world.forge.base.pulls()).toEqual([expect.objectContaining({ draft: true })]);
     expect(world.forge.base.readied()).toEqual([]);
+    await prompt.fill(
+      `${STEER_PROMPT_MARKER} ${DRAFT_CONTRIBUTION_TASK}: ${MARK_CONTRIBUTION_READY}`,
+    );
+    await prompt.press("Enter");
+    await expect
+      .poll(() => world.forge.base.readied(), { timeout: 60_000 })
+      .toEqual([world.forge.openedNumber()]);
+    expect(world.forge.base.pulls()).toEqual([expect.objectContaining({ draft: false })]);
     expect(world.forge.base.merges()).toEqual([]);
   } finally {
     await world.close();

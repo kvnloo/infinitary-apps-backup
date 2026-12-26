@@ -1,3 +1,4 @@
+import { contributesUpstream } from "@shared/contributions";
 import { type Said, said, saidLine } from "@shared/i18n/said";
 import { acceptedValidation, runWithCarried } from "@shared/liveValidation";
 import { type Forge, type ForgeChange, ForgeError, whichIs } from "../forge";
@@ -25,13 +26,14 @@ export class DraftReadiness {
 
   /**
    * Only a task-owned prerequisite draft graduates automatically after final
-   * proof and review, and never one the crewmate opened as a draft on request.
+   * proof and review, and never an upstream contribution's: the captain
+   * authorizes that one, and the crewmate marks it (open_change `ready`).
    */
   async readyPrerequisite(taskId: string, forge: Forge, change: ForgeChange): Promise<ForgeChange> {
     if (
       change.number === undefined ||
       this.readinessInFlight.has(taskId) ||
-      this.options.tasks.get(taskId)?.delivery?.askedDraft === change.number
+      contributesUpstream(this.options.tasks.get(taskId)?.delivery?.contribution)
     )
       return change;
     this.readinessInFlight.add(taskId);

@@ -137,18 +137,31 @@ export const LOCAL_BRANCH_WORDS = {
     `No merge card was shown${passed ? ", and the story words you passed were not saved" : ""}. ${LOCAL_BRANCH_WORDS.elsewhere(own, checkedOut)}`,
 } as const;
 
-/** What open_change answers about draft, which opens an upstream contribution's new pull request as a draft. */
+/** What open_change answers about draft and ready, which an upstream contribution's own pull request takes. */
 export const DRAFT_OPEN_WORDS = {
   // i18n-exempt: served to the crewmate in open_change's answer, never shown to a person
   contributionOnly:
-    "Nothing was sent: draft applies only to a new pull request that this task's upstream contribution opens from its fork. In the task's own project, the app opens a draft when the project's merges need a review.",
+    "Nothing was sent: draft and ready apply only to the pull request that this task's upstream contribution opens from its fork. In the task's own project, the app opens a draft when the project's merges need a review.",
   // i18n-exempt: served to the crewmate in open_change's answer, never shown to a person
   alreadyReady: (label: string) =>
     `Nothing was sent: ${label} is already open and ready for review, and draft applies only when a pull request opens. Call again without draft to update it.`,
   // i18n-exempt: served to the crewmate in open_change's answer, never shown to a person
-  kept: "It is a draft, and the app never marks it ready.",
+  kept: "It is a draft, and the app never marks it ready on its own. Once the captain authorizes that, call again with title and ready only.",
   // i18n-exempt: served to the crewmate in open_change's answer, never shown to a person
   hostReady: "The host reports it ready for review, not a draft.",
+  // i18n-exempt: served to the crewmate in open_change's answer, never shown to a person
+  readyAlone:
+    "Nothing was sent: ready only marks this task's own open draft ready for review, so pass title and ready alone. Update the pull request in a call of its own first.",
+  // i18n-exempt: served to the crewmate in open_change's answer, never shown to a person
+  nothingOpen: (branch: string) =>
+    `Nothing was sent: ${branch} has no open pull request to mark ready.`,
+  // i18n-exempt: served to the crewmate in open_change's answer, never shown to a person
+  readyAlready: (label: string) => `Nothing was sent: ${label} is already ready for review.`,
+  // i18n-exempt: served to the crewmate in open_change's answer, never shown to a person
+  markedReady: (label: string) => `Marked ${label} ready for review.`,
+  // i18n-exempt: served to the crewmate in open_change's answer, never shown to a person
+  readyUnconfirmed: (label: string, message: string) =>
+    `The host did not confirm ${label} as ready for review: ${asSentence(message)} Calling again with ready is safe: it reads the pull request first and sends nothing once it is ready. If the host refused it, report that as a blocker instead.`,
 } as const;
 
 function reconciledMessage(forge: Forge, change: ForgeChange): string {
@@ -596,7 +609,7 @@ export class ChangePublication {
       input.repository === undefined &&
       (input.branch === undefined || input.branch === selected.branch)
     ) {
-      if (input.draft) return DRAFT_OPEN_WORDS.contributionOnly;
+      if (input.draft || input.ready) return DRAFT_OPEN_WORDS.contributionOnly;
       const located = this.context.locate(taskId, "open");
       if ("said" in located) return located.said;
       noteStep(OPEN_STEPS.publishing);
@@ -636,8 +649,11 @@ export class ChangePublication {
     const located = this.context.locate(taskId, "open", "own");
     if ("said" in located) return located.said;
     const { record, forge } = located;
-    if (input.draft && !contributesUpstream(record.delivery?.contribution))
+    if ((input.draft || input.ready) && !contributesUpstream(record.delivery?.contribution))
       return DRAFT_OPEN_WORDS.contributionOnly;
+    const { title: _title, ready, ...rest } = input;
+    if (ready && Object.values(rest).some((value) => value !== undefined))
+      return DRAFT_OPEN_WORDS.readyAlone;
     if (input.repository !== undefined) {
       const named = this.projectNamed(record, input.repository);
       if ("said" in named) return named.said;
@@ -694,6 +710,7 @@ export class ChangePublication {
       if (selectedRequest !== undefined && existing?.number !== selectedRequest)
         // i18n-exempt: a tool refusal served to the crewmate
         return `The selected ${numberLabel(forge, selectedRequest)} is not the open request for ${branch}. No replacement will be opened.`;
+      if (ready) return await this.markReady(record, forge, located.repo, branch, existing);
       if (input.draft && existing && !existing.draft)
         return DRAFT_OPEN_WORDS.alreadyReady(forge.label(existing));
       const onto = base ? { base } : await this.openRequestBase(record, forge, branch, existing);
@@ -969,10 +986,6 @@ export class ChangePublication {
             reviewDraft: { number: opened.number, draft: opened.draft === true },
           });
       };
-      const keepAskedDraft = (opened: ForgeChange) => {
-        if (opened.draft && opened.number !== undefined)
-          this.options.tasks.delivery.recordChangeEvidence(taskId, { askedDraft: opened.number });
-      };
       let change: ForgeChange;
       let described = "";
       noteStep(usesStory ? OPEN_STEPS.publishing : OPEN_STEPS.opening);
@@ -997,7 +1010,7 @@ export class ChangePublication {
                 }
               : {}),
             ...(reviewDraft ? { draft: true, opened: keepReviewDraft } : {}),
-            ...(input.draft ? { draft: true, opened: keepAskedDraft } : {}),
+            ...(input.draft ? { draft: true } : {}),
             ...(selectedRequest !== undefined ? { selectedRequest } : {}),
             ...(base ? { onto: { base, number: existing?.number } } : {}),
             ...(known ? { known: known.number } : {}),
@@ -1060,7 +1073,6 @@ export class ChangePublication {
           },
           { head: validationHead ?? "" },
         );
-      if (input.draft) keepAskedDraft(change);
       change = await this.readiness.readyPrerequisite(record.id, forge, change);
       if (reviewDraft) keepReviewDraft(change);
       const origin = this.context.approvedOrigin(taskId);
@@ -1372,6 +1384,30 @@ export class ChangePublication {
       );
     }
     await git(dir, ["merge-base", head, `refs/remotes/origin/${name}`]);
+  }
+
+  /** open_change `ready`: a lost answer needs no saved attempt, since a repeat reads the draft first. */
+  private async markReady(
+    record: TaskRecord,
+    forge: Forge,
+    repo: RepoView | undefined,
+    branch: string,
+    existing: ForgeChange | null,
+  ): Promise<string> {
+    if (!existing || !forge.markReady) return DRAFT_OPEN_WORDS.nothingOpen(branch);
+    const label = forge.label(existing);
+    if (!existing.draft) return DRAFT_OPEN_WORDS.readyAlready(label);
+    try {
+      await forge.markReady(existing, () => {});
+      return DRAFT_OPEN_WORDS.markedReady(label);
+    } catch (caught) {
+      return isSignInForgeFailure(caught)
+        ? this.openFailure(record, forge, repo, caught)
+        : DRAFT_OPEN_WORDS.readyUnconfirmed(
+            label,
+            caught instanceof Error ? caught.message : String(caught),
+          );
+    }
   }
 
   /** What open_change says when the host or the checks refused the change, in either project. */

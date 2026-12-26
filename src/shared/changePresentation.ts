@@ -353,10 +353,11 @@ export const openChangeInputSchema = z.object({
   record: z.literal(true).optional(),
   /**
    * Open an upstream contribution's new pull request as a draft, as the
-   * person asked (docs/forge.md, "Contributing through an owned fork"); the
-   * app never marks that draft ready.
+   * person asked (docs/forge.md, "Contributing through an owned fork").
    */
   draft: z.literal(true).optional(),
+  /** Mark that contribution's open draft ready for review, once the person authorized it. */
+  ready: z.literal(true).optional(),
 });
 export type OpenChangeInput = z.infer<typeof openChangeInputSchema>;
 

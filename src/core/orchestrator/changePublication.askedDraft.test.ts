@@ -1,9 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
-import { noSurfaceProof } from "../../../tests/helpers/liveValidation";
+import {
+  approvePrerequisitePublication,
+  noSurfaceProof,
+} from "../../../tests/helpers/liveValidation";
 import { FakeForge, insertDirectPrTask, setup } from "../../../tests/helpers/prCiHarness";
-import { storyFixture } from "../../../tests/helpers/savedStory";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
-import { type ForgeChange, ForgeError } from "../forge";
+import { type ForgeChange, ForgeError, ForgeWriteError } from "../forge";
 import { git } from "../workspace/git";
 import { DRAFT_OPEN_WORDS } from "./changePublication";
 
@@ -13,7 +15,8 @@ vi.mock("../utilityQos", async (importOriginal) =>
 );
 
 // The ask: a contribution task opens its upstream pull request from the fork
-// as a draft when the person asks for one, and the app leaves it a draft.
+// as a draft when the person asks for one, the app never marks it ready on
+// its own, and the crewmate marks it ready once the person authorizes that.
 describe("an upstream contribution asked for as a draft", () => {
   class DraftForge extends FakeForge {
     override async openChange(input: Parameters<FakeForge["openChange"]>[0]) {
@@ -35,6 +38,17 @@ describe("an upstream contribution asked for as a draft", () => {
     },
     destination: "upstream" as const,
   };
+  const openDraft: ForgeChange = {
+    number: 23,
+    url: "https://github.com/examples/project/pull/23",
+    branch: "fm/task-ab12cd34",
+    headSha: "feedbeef",
+    title: "fix: keep the prompt open",
+    draft: true,
+  };
+  const words = { title: "fix: keep the prompt open", body: "The story." };
+  const ready = { title: words.title, ready: true as const };
+
   async function contribution(opened: ForgeChange | null, routed = true) {
     const forge = new DraftForge();
     forge.change = opened;
@@ -43,87 +57,80 @@ describe("an upstream contribution asked for as a draft", () => {
       shape: { kind: "fix", rigor: "reviewed", rigor_ask: "reviewed" },
     });
     if (routed) seedDelivery(harness.tasks, "ab12cd34", { contribution: route });
-    return { ...harness, forge };
+    return {
+      ...harness,
+      forge,
+      open: (input: Parameters<typeof harness.service.publication.open>[1]) =>
+        harness.service.publication.open("ab12cd34", input),
+    };
   }
   const writes = (forge: FakeForge) =>
     forge.calls.filter((call) => /^(openChange|updateChangeBody|markReady)/.test(call));
 
-  it("opens the contribution's new pull request as a draft and says the app keeps it one", async () => {
-    const { forge, tasks, service } = await contribution(null);
-    const said = await service.publication.open("ab12cd34", {
-      title: "fix: keep the prompt open",
-      body: "The story.",
-      draft: true,
-    });
+  it("opens the contribution's new pull request as a draft and says who marks it ready", async () => {
+    const { forge, open } = await contribution(null);
+    const said = await open({ ...words, draft: true });
     expect(said).toContain("Opened pull request #42");
     expect(said).toContain(DRAFT_OPEN_WORDS.kept);
     expect(forge.drafts).toEqual([true]);
-    expect(tasks.get("ab12cd34")?.delivery?.askedDraft).toBe(42);
   });
 
-  it("sends nothing for a task that is no contribution, or onto a pull request already open and ready", async () => {
-    const own = await contribution(null, false);
-    expect(
-      await own.service.publication.open("ab12cd34", { title: "fix: t", body: "b", draft: true }),
-    ).toBe(DRAFT_OPEN_WORDS.contributionOnly);
-    expect(writes(own.forge)).toEqual([]);
+  it("sends nothing for draft or ready where neither applies", async () => {
+    const own = await contribution(openDraft, false);
+    expect(await own.open({ ...words, draft: true })).toBe(DRAFT_OPEN_WORDS.contributionOnly);
+    expect(await own.open(ready)).toBe(DRAFT_OPEN_WORDS.contributionOnly);
 
-    const ready = await contribution({
-      number: 23,
-      url: "https://github.com/examples/project/pull/23",
-      branch: "fm/task-ab12cd34",
-      headSha: "feedbeef",
-      title: "fix: t",
-    });
-    expect(
-      await ready.service.publication.open("ab12cd34", { title: "fix: t", body: "b", draft: true }),
-    ).toBe(DRAFT_OPEN_WORDS.alreadyReady("#23"));
-    expect(writes(ready.forge)).toEqual([]);
+    const alreadyReady = await contribution({ ...openDraft, draft: false });
+    expect(await alreadyReady.open({ ...words, draft: true })).toBe(
+      DRAFT_OPEN_WORDS.alreadyReady("#23"),
+    );
+    expect(await alreadyReady.open(ready)).toBe(DRAFT_OPEN_WORDS.readyAlready("#23"));
+
+    const none = await contribution(null);
+    expect(await none.open(ready)).toBe(DRAFT_OPEN_WORDS.nothingOpen("fm/task-ab12cd34"));
+
+    const draft = await contribution(openDraft);
+    expect(await draft.open({ ...ready, draft: true })).toBe(DRAFT_OPEN_WORDS.readyAlone);
+    expect(await draft.open({ ...ready, body: "New words." })).toBe(DRAFT_OPEN_WORDS.readyAlone);
+    expect(await draft.open({ ...ready, branch: "fm/another-task" })).toBe(
+      DRAFT_OPEN_WORDS.readyAlone,
+    );
+
+    for (const { forge } of [own, alreadyReady, none, draft]) expect(writes(forge)).toEqual([]);
   });
 
-  it("keeps the asked draft's number when the saved story's read-back fails after it opened", async () => {
-    const { forge, tasks, service, readHead } = await contribution(null);
-    const story = storyFixture();
-    Object.assign(forge, {
-      attachments: {
-        destination: async () => story.destination,
-        upload: async () => {
-          throw new Error("No upload expected");
-        },
-      },
-      branchHead: async () => story.head,
-    });
-    forge.opened = { ...forge.opened, headSha: story.head };
-    readHead.mockResolvedValue(story.head);
-    tasks.delivery.updateChangePresentation("ab12cd34", () => ({
-      revisions: [story],
-      receipts: [],
-    }));
-    const opening = forge.openChange.bind(forge);
-    forge.openChange = async (input) => {
-      const opened = await opening(input);
-      forge.fail.changeFor = new ForgeError(
-        "transient",
-        "GitHub answered 502 to GET /repos/examples/project/pulls/42",
-      );
-      forge.failChangeForTimes = 1;
-      return opened;
+  it("marks the open draft ready when asked, leaving its words as they are", async () => {
+    const { forge, open } = await contribution(openDraft);
+    expect(await open(ready)).toBe(DRAFT_OPEN_WORDS.markedReady("#23"));
+    expect(writes(forge)).toEqual(["markReady feedbeef"]);
+    expect(forge.change?.draft).toBe(false);
+  });
+
+  // The person's standing direction: reconcile an unknown outcome before a retry, with no second effect.
+  it("sends one ready request when its answer is lost, and says why when the host refuses it", async () => {
+    const lost = await contribution(openDraft);
+    const marking = lost.forge.markReady.bind(lost.forge);
+    lost.forge.markReady = async (change, beforeSend) => {
+      await marking(change, beforeSend);
+      throw new ForgeError("transient", "socket hang up");
     };
-    const said = await service.publication.open("ab12cd34", {
-      title: "fix: ship it",
-      presentation: 1,
-      draft: true,
-    });
-    expect(said).not.toContain(DRAFT_OPEN_WORDS.kept);
-    expect(forge.drafts).toEqual([true]);
-    expect(tasks.get("ab12cd34")?.delivery?.askedDraft).toBe(42);
+    expect(await lost.open(ready)).toBe(DRAFT_OPEN_WORDS.readyUnconfirmed("#23", "socket hang up"));
+    expect(await lost.open(ready)).toBe(DRAFT_OPEN_WORDS.readyAlready("#23"));
+    expect(writes(lost.forge)).toEqual(["markReady feedbeef"]);
+
+    const refused = await contribution(openDraft);
+    const refusal = "GitHub refused permission to send the draft for review.";
+    refused.forge.failReady = new ForgeWriteError("failed", "permission", refusal);
+    expect(await refused.open(ready)).toBe(DRAFT_OPEN_WORDS.readyUnconfirmed("#23", refusal));
+    expect(refused.forge.change?.draft).toBe(true);
   });
 
-  it("stays a draft once a prerequisite publication's proof and review would mark it ready", async () => {
-    const { forge, tasks, service } = await contribution(null);
+  // The reported failure: the opening's answer is lost, the repeat leaves draft
+  // out, and an approved prerequisite publication's proof then passes.
+  it("stays a draft once a prerequisite publication's proof passes, even when its opening answer was lost", async () => {
+    const { forge, tasks, service, open } = await contribution(null);
     const task = tasks.get("ab12cd34");
-    if (!task?.branch || !task.repoId) throw new Error("The seeded task has no branch or project.");
-    const { branch, repoId } = task;
+    if (!task?.branch) throw new Error("The seeded task has no branch.");
     await git(task.repoDir, [
       "-c",
       "user.name=Test",
@@ -134,97 +141,25 @@ describe("an upstream contribution asked for as a draft", () => {
       "-m",
       "fix: keep the prompt open",
     ]);
-    await git(task.repoDir, ["branch", branch]);
-    const head = await git(task.repoDir, ["rev-parse", branch]);
+    await git(task.repoDir, ["branch", task.branch]);
+    const head = await git(task.repoDir, ["rev-parse", task.branch]);
     forge.opened = { ...forge.opened, headSha: head };
     seedDelivery(tasks, task.id, { reviewVerdict: "pass", reviewSha: head });
-    const scenario = {
-      id: "draft",
-      source: "Validate the contribution through its draft pull request.",
-      importance: "required" as const,
-      action: "Publish the prerequisite draft",
-      expected: "The draft pull request opens upstream.",
-      adverse: "A lost response is not sent twice.",
-      environment: "Disposable project",
-      signal: "The host confirms the draft.",
-      boundary: "Actual forge publication",
+    approvePrerequisitePublication(tasks, task.id, head);
+    const opening = forge.openChange.bind(forge);
+    forge.openChange = async (input) => {
+      await opening(input);
+      throw new ForgeError("transient", "socket hang up");
     };
-    tasks.delivery.recordLiveValidation(
-      task.id,
-      {
-        kind: "plan",
-        previousRevision: 0,
-        reason: "This scenario needs an approved draft.",
-        scenarios: [scenario],
-      },
-      { head },
-    );
-    tasks.delivery.recordLiveValidation(
-      task.id,
-      {
-        kind: "request",
-        request: {
-          kind: "effect",
-          id: "draft-once",
-          head,
-          scenario: scenario.id,
-          action: scenario.action,
-          destination: "Disposable project",
-          audience: "Project collaborators",
-          visibility: "others",
-          persistent: true,
-          purpose: "Obtain the draft for validation",
-          lastingEffects: "One draft and its history",
-          cleanup: "Close the draft; history remains",
-          access: "Disposable account",
-          preChange: false,
-          prerequisitePublication: true,
-          publication: { repoId, branch },
-        },
-      },
-      { head },
-    );
-    tasks.delivery.recordLiveValidation(
-      task.id,
-      {
-        kind: "review",
-        head,
-        revision: 0,
-        code: "clear",
-        coverage: "complete",
-        coverageReason: "The requested publication is the necessary boundary.",
-        effects: ["draft-once"],
-        omitted: [],
-        verdict: "inconclusive",
-        reason: "Code cleared; the draft is still unpublished.",
-      },
-      {
-        head,
-        reviewer: "reviewer",
-        assignment: { head, revision: 0, scenarioRevision: 1, effects: ["draft-once"] },
-      },
-    );
-    tasks.delivery.recordLiveValidation(
-      task.id,
-      { kind: "decision", request: "draft-once", card: "approve-draft", action: "approve" },
-      { head, decision: { offer: "shown" } },
-    );
-    tasks.delivery.decideLiveValidation(task.id, {
-      card: "approve-draft",
-      offer: "shown",
-      action: "approve",
-      label: "Approve the draft",
-      head,
-    });
-    const input = { title: "fix: keep the prompt open", body: "The story.", draft: true as const };
-    expect(await service.publication.open(task.id, input)).toContain(DRAFT_OPEN_WORDS.kept);
-    const published = tasks.get(task.id)?.delivery?.liveValidation?.permissions ?? [];
-    expect(published[0]).toMatchObject({ state: "succeeded", request: { head } });
+    expect(await open({ ...words, draft: true })).toContain("socket hang up");
+    expect(await open(words)).toContain("already open");
+    const permissions = tasks.get(task.id)?.delivery?.liveValidation?.permissions ?? [];
+    expect(permissions).toMatchObject([{ state: "succeeded", request: { head } }]);
     seedDelivery(tasks, task.id, {
-      liveValidation: { ...noSurfaceProof(head), permissions: published },
+      liveValidation: { ...noSurfaceProof(head), permissions },
     });
     await service.checkTool.checkForCrew(task.id);
-    expect(await service.publication.open(task.id, input)).toContain("already open");
+    expect(await open(words)).toContain("already open");
     expect(forge.calls.filter((call) => call.startsWith("markReady"))).toEqual([]);
     expect(forge.change?.draft).toBe(true);
   });

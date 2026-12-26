@@ -257,7 +257,13 @@ export function openChangeToolFor(mode?: AppToolWordsMode) {
       draft: Type.Optional(
         Type.Literal(true, {
           description:
-            "Open an upstream contribution's new PR/MR as a draft when the captain asked for one; the app never marks it ready.",
+            "Open an upstream contribution's new PR/MR as a draft, when the captain asked.",
+        }),
+      ),
+      ready: Type.Optional(
+        Type.Literal(true, {
+          description:
+            "Mark that draft ready, once the captain authorized it, even in advance. Pass only title.",
         }),
       ),
     }),

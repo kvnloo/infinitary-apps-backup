@@ -277,8 +277,9 @@ describe("toolCallbacks", () => {
   });
 
   // open-change-draft.md: an older home would drop draft and open the
-  // contribution's pull request ready for review, which the person did not ask.
-  it("sends a draft opening only to a home that opens drafts, and refuses it to an older one", async () => {
+  // contribution's pull request ready for review, which the person did not ask,
+  // and would drop ready without marking anything.
+  it("sends a draft opening only to a home that opens drafts, and refuses draft and ready to an older one", async () => {
     const tasks = new PlacedTasks(scratchDir("infinitary-tool-callbacks-"));
     const folders = tasks.ensure(TASK);
     const asked: Record<string, unknown>[] = [];
@@ -300,6 +301,9 @@ describe("toolCallbacks", () => {
 
     const older = toolCallbacks(asks, folders, { tasks, homeChanges: () => ["story-squash-text"] });
     expect(await older.onOpenChange?.(input)).toContain("not as a draft. Nothing was sent");
+    expect(await older.onOpenChange?.({ title: input.title, ready: true })).toContain(
+      "cannot mark a draft ready",
+    );
     expect(asked).toEqual([]);
 
     const newer = toolCallbacks(asks, folders, { tasks, homeChanges: () => ["open-change-draft"] });

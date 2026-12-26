@@ -8,6 +8,7 @@ export const CONTRIBUTION_TASK = "contribute through sample-project fork";
 export const DRAFT_CONTRIBUTION_TASK = "contribute a draft through sample-project fork";
 export const CONTRIBUTION_TITLE = "docs: update the contribution example";
 export const READ_CONTRIBUTION_STATUS = "read the maintainers' latest status";
+export const MARK_CONTRIBUTION_READY = "mark the contribution ready for review";
 const low = { level: "low" as const, why: "A disposable example with no external dependencies" };
 const risk = {
   blast: low,
@@ -21,7 +22,10 @@ const risk = {
 
 /** Approved D: a scripted contributor uses the real commit, publication, checks and card boundaries. */
 export const forkContribution: Scenario = () => answers(CONTRIBUTION_TASK, false);
-/** Asked for a draft, it opens with draft, then publishes the same story again on the open draft. */
+/**
+ * Asked for a draft, it opens with draft, publishes the same story again on the open draft, and
+ * marks it ready once the person's message says to.
+ */
 export const draftForkContribution: Scenario = () => answers(DRAFT_CONTRIBUTION_TASK, true);
 
 function answers(task: string, draft: boolean): ReturnType<Scenario> {
@@ -33,6 +37,12 @@ function answers(task: string, draft: boolean): ReturnType<Scenario> {
     if (isFirstmate || !wantsStream || !isTaskRequest(body, task)) return undefined;
     const results = sinceLastUser(body).results;
     const last = results.at(-1) ?? "";
+    if (stage >= 6 && latestUserTail.includes(MARK_CONTRIBUTION_READY))
+      return results.length === 0
+        ? {
+            calls: [{ name: "open_change", args: { title: CONTRIBUTION_TITLE, ready: true } }],
+          }
+        : { text: last };
     if (stage >= 6 && latestUserTail.includes(READ_CONTRIBUTION_STATUS))
       return results.length === 0
         ? { calls: [{ name: "check_change", args: {} }] }

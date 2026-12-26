@@ -179482,6 +179482,10 @@
                   "draft": {
                     "type": "boolean",
                     "const": true
+                  },
+                  "ready": {
+                    "type": "boolean",
+                    "const": true
                   }
                 },
                 "required": [
