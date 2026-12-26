@@ -790,6 +790,7 @@ and the file kept before stays until another is taken.
 The chip's notice also offers Remove client file,
 which forgets that file and its secret (`inf:integrations:forget-client`,
 the binding's `forgetClient`) and opens the setup;
+while Secrets cannot open, it refuses and keeps the file;
 it reaches only the next account's client,
 never a connected one's,
 whose removal is its row's own.

@@ -759,8 +759,14 @@ export function googleAccount(shared: GoogleShared, place: GoogleAccountFolder) 
 
   const forgetClient = async () => {
     const own = clients.read();
+    // The file goes last: it alone names the secret.
+    if (
+      own &&
+      !shared.secretKept(own.secret, self) &&
+      !(await options.keys.forgetHidden(own.secret))
+    )
+      throw new Error(SECRETS_LOCKED);
     clients.remove();
-    if (own && !shared.secretKept(own.secret, self)) await options.keys.forgetHidden(own.secret);
   };
 
   /**

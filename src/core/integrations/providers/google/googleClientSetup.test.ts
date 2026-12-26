@@ -277,6 +277,35 @@ describe("setting up the person's own Google client", () => {
     expect(integrations.view().integrations[0]?.health).toBe("ok");
   });
 
+  // Issue 2439's Remove deletes the secret too, so a store locked as the app starts, as on Linux, refuses it.
+  it("keeps the client file while Secrets is locked, and forgets both once it opens", async () => {
+    let unlock = () => {};
+    const { dir, integrations, keys } = await released(async (dir, _google, keys) => {
+      const secret = await keys.keys.keepHidden({
+        label: "Google client",
+        value: Buffer.from(OWN_CLIENT_SECRET, "utf8"),
+      });
+      if (!secret) throw new Error("Secrets keeps the client's secret");
+      new GoogleClientStore(dir).write({ id: OWN_CLIENT_ID, secret });
+      keys.custody.state = "locked";
+      keys.restart();
+      unlock = () => {
+        keys.custody.state = "open";
+      };
+    });
+
+    await expect(integrations.forgetClient("google")).rejects.toThrow(
+      "Google waits for Secrets, which is locked",
+    );
+    expect(new GoogleClientStore(dir).read()?.id).toBe(OWN_CLIENT_ID);
+
+    unlock();
+    expect(await keys.entries()).toHaveLength(1);
+    await integrations.forgetClient("google");
+    expect(new GoogleClientStore(dir).present()).toBe(false);
+    expect(await keys.entries()).toEqual([]);
+  });
+
   it("names the refused client on the row", async () => {
     const { google, clock, integrations } = await released();
     await integrations.keepClient("google", desktopFile());

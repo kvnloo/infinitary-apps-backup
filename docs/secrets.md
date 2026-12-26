@@ -1002,7 +1002,7 @@ A hidden entry is written with `discoverable: false`: Settings → Secrets lists
 A fresh reference, from `keepHidden` or `reference`, stays reserved until its entry is written, and its write lands only where no entry stands, so two keeps under one label at the same moment get two references, and a secret saved meanwhile under the picked one sends the keep to the next.
 With `forProgram` it marks a key the service hands a program it starts ("Programs that keep running"), and `programKeys` lists those references, so the service can forget one no saved setting names.
 It forgets one only after reading every saved setting whole: a damaged file, or one a newer build wrote, names nothing the service can see, so it forgets nothing.
-`forgetHidden` forgets only a hidden entry.
+`forgetHidden` forgets only a hidden entry, and answers whether it is gone: never while the store cannot open.
 `use` runs through the service's own registered broker and waits for the use to end with the broker's private result.
 The Google integration's sign-in, MCP servers' keys, the sign-ins of MCP servers at an address ([Integrations](integrations.md#keys)), the sign-ins where projects live ([The forge seam](forge.md#where-a-sign-in-is-kept)), the reporting connection's headers ([The usage report](usage-report.md#the-persons-reporting-connection)), the keys of the search services a person adds ([Web search](web-search.md#services-you-add)) and the keys a person gives native decision models ([Decision models](decision-models.md#egress-and-opt-in)) are such services today.
 

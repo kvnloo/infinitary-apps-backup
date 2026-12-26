@@ -255,7 +255,8 @@ export class SecretAppServices {
       const owner = await this.host.ready();
       if (!owner) return false;
       const current = (await owner.protected.metadata()).find((entry) => entry.ref === ref);
-      if (!current) return true;
+      // A store that is not open lists no entries.
+      if (!current) return (await owner.protected.status()) === "available";
       if (current.discoverable) return false;
       return await owner.protected.forgetSecret(ref, current.version, current.revision);
     } catch {
