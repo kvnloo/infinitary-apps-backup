@@ -23,6 +23,7 @@ import {
 import type { DropEffects } from "@shared/tasks";
 import type { TaskTime } from "@shared/taskTime";
 import { savedShortTitle, savedTaskTitle, shortTitleRefusal } from "@shared/taskTitle";
+import { THROUGH_THE_COMMAND } from "@shared/through";
 import type { RepetitionNotice, ToolObservation } from "@shared/toolCompletion";
 import { recordsCopy } from "../computers/recordsCopy";
 import type { BriefPart, SpawnIntent } from "../orchestrator/intentBrief";
@@ -1510,6 +1511,8 @@ export class TaskService {
   crewmateTabWords(id: string): string[] {
     return this.writer.events.listOfKinds(id, ["steered"]).flatMap((event) => {
       if (event.actor !== "captain" || event.data?.via !== CREWMATE_TAB_VIA) return [];
+      // A line the captain's own command sent names no skill (issue 1387).
+      if (event.data?.through === THROUGH_THE_COMMAND) return [];
       const words = this.writer.events.captainText(id, event.id) ?? spanWords(event);
       return words ? [words] : [];
     });

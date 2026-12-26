@@ -966,6 +966,7 @@ export class TaskTurns {
           : {}),
         ...(head !== undefined ? { filesAt: head.length } : {}),
         ...(input.handoff ? { handoff: input.handoff } : {}),
+        ...(input.through ? { through: input.through } : {}),
         ...(typeof input.inboxId === "number" ? { prompts: [] } : {}),
         ...(input.actor === "captain" && input.files?.length
           ? {

@@ -4,8 +4,9 @@ import { captainTypedWords, withTypedSkills } from "./typedSkills";
 
 // Intent: issue 1387. A task the first mate starts from the captain's
 // message `/name ...` carries that skill; a name the captain never typed -
-// the first mate's own words, a call's speech, a message taken back - carries
-// nothing, so it never unlocks a skill kept for the user alone.
+// the first mate's own words, a call's speech, words sent through their own
+// command, a message taken back - carries nothing, so it never unlocks a
+// skill kept for the user alone.
 
 const ASK = "Use /deploy staging once the tests pass";
 const intent = { goal: ASK, userWords: ASK };
@@ -41,6 +42,14 @@ describe("skills a started task carries (issue 1387)", () => {
       () => "/deploy staging",
     );
     expect(withTypedSkills(intent, takenBack).skills).toBeUndefined();
+    // The captain's choice: words sent through their own command, which a
+    // script or an agent may run, name no skill.
+    const fromCommand = captainTypedWords(
+      () => messageAuthority(["/deploy staging"]),
+      [{ id: "turn-1", through: "command" }],
+      () => "/deploy staging",
+    );
+    expect(withTypedSkills(intent, fromCommand).skills).toBeUndefined();
     const otherWords = captainTypedWords(
       () => messageAuthority(["ship it to staging"]),
       [{ id: "turn-1" }],

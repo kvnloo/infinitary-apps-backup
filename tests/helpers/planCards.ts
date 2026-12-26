@@ -4,6 +4,7 @@
  */
 import type { RequiredAction } from "@shared/requiredActions";
 import type { CrewmateSpec } from "../../src/core/orchestrator/crewSession";
+import type { SpawnIntent } from "../../src/core/orchestrator/intentBrief";
 import { EMIT_CARD_TOOL } from "../../src/core/pi/cardTool";
 import { bindTool } from "../../src/core/session/tools";
 import type { StartedPlan } from "../../src/core/tasks/planChain";
@@ -105,6 +106,8 @@ export async function plannerWithPlanCard(
   prepare?: (
     h: ReturnType<typeof setup>,
   ) => Record<string, unknown> | undefined | Promise<Record<string, unknown> | undefined>,
+  /** What the planning task's intent holds beyond its words, such as the skills its ask named. */
+  more: Pick<SpawnIntent, "skills"> = {},
 ) {
   const crewmate = fakeCrewmate();
   const h = setup(crewmate, {
@@ -119,6 +122,7 @@ export async function plannerWithPlanCard(
     intent: {
       ...intentOf("plan a Google sign-in for Gemini plans"),
       constraints: [{ kind: "read-only" }],
+      ...more,
     },
   });
   await tick();

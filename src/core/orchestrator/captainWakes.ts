@@ -24,7 +24,7 @@ import {
 import { COMPUTER, HERE } from "@shared/deviceNames";
 import type { ProjectSetupOutcome, ProjectSetupRowOutcome } from "@shared/projectSetup";
 import { SAVED_SIGN_IN_FAILED_WORDS, UNKNOWN_OUTCOME_WORDS } from "@shared/taskBrowser";
-import type { MarkedThrough } from "@shared/through";
+import type { MarkedThrough, Through } from "@shared/through";
 import type { WriteAskOutcome } from "@shared/writeAsk";
 import { browserCommand } from "../browser/commandWords";
 import type { CaptainInputPlace } from "../devices/captainPlaces";
@@ -354,6 +354,11 @@ export type CaptainFacts =
        * the record cite as theirs, so a file's content is never quoted as something they typed.
        */
       files?: string;
+      /**
+       * The captain's own command sent the line (`askedFromTheCommand.ts`), which a script or an
+       * agent of theirs may run, so its words name no skill (issue 1387; the captain's choice).
+       */
+      through?: Through;
       /**
        * The text of the skills the line names (`namedSkills.ts`), read as the turn serving this
        * row is composed (`CrewSessions.withStandingNow`); never queued or saved.

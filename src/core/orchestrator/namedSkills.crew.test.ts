@@ -10,7 +10,9 @@ import {
   setup,
   tick,
 } from "../../../tests/helpers/crewHarness";
+import { GUARD, PRIVACY, plannerWithPlanCard } from "../../../tests/helpers/planCards";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { asTheCommand } from "../askedFromTheCommand";
 import { seedTask } from "../tasks/seedTask";
 import { parseSpawnIntent } from "./intentBrief";
 import { conversationRestartWake } from "./turnWakes";
@@ -285,5 +287,50 @@ describe("skills the captain names reach the crewmate (issue 1387)", () => {
     } finally {
       vi.unstubAllEnvs();
     }
+  });
+
+  // The captain's choice on the review: words sent through their own command, which a script
+  // or an agent may run, name no skill, on the line or on a later restart.
+  it("serves nothing for a Crewmate tab line sent through the person's own command", async () => {
+    const { crewmate, h } = withSkills();
+    const { taskId } = await h.supervisor.intake.commission({
+      title: "Ship the release",
+      intent: intentOf("Ship the release"),
+    });
+    await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(1));
+    expect(
+      await asTheCommand(() => h.supervisor.steer.steerFromCrewmateTab(taskId, "/deploy staging")),
+    ).toEqual({ ok: true });
+    await vi.waitFor(() => expect(served(crewmate)).toContain("/deploy staging"));
+    expect(served(crewmate)).not.toContain("<named_skill");
+    expect(served(crewmate)).not.toContain("which is not served");
+    const restart = conversationRestartWake({
+      restart: { from: "earlier-conversation", changed: "context" },
+      taskKey: "INF-1",
+    });
+    await vi.waitFor(() =>
+      expect(h.tasks.timeline(taskId).some((event) => event.kind === "steered")).toBe(true),
+    );
+    const [row] = h.supervisor.sessions.withStandingNow(taskId, [restart]);
+    expect(row ? renderWake(row) : "").not.toContain("<named_skill");
+    await h.supervisor.sessions.interruptCrewmate(taskId, "cancel");
+    await tick();
+  });
+
+  // The captain's choice on the review: every part filed from an approved plan gets every skill
+  // the plan's ask named.
+  it("gives every part filed from an approved plan the skills the plan's ask named", async () => {
+    const skills = [{ name: "deploy", arguments: "staging" }];
+    const h = await plannerWithPlanCard(
+      { parts: [PRIVACY, GUARD], required_actions: [] },
+      undefined,
+      { skills },
+    );
+    h.supervisor.cardActions.act(h.plan.id, "build", "chrome", { answers: [] });
+    await tick();
+    const started = h.supervisor.startPlan(h.taskId);
+    if ("refused" in started) throw new Error(started.refused);
+    for (const title of [PRIVACY.title, GUARD.title])
+      expect(h.tasks.list().find((row) => row.title === title)?.intent?.skills).toEqual(skills);
   });
 });

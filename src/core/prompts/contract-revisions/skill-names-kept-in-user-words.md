@@ -8,7 +8,7 @@ That only works when the first mate keeps the names in the ask, so it is told so
 
 What the first mate is now told:
 
-- A captain-turn wake whose typed words name a skill as a leading `/name` or as `$name` carries a `[skill names]` note: if it starts or files work from the message, keep each of those names in `user_words` exactly as the captain typed it, since the app serves the skills the ask names that the captain typed too, and no others. A message spoken on a call carries no note, since spoken words never name a skill.
+- A captain-turn wake whose typed words name a skill as a leading `/name` or as `$name` carries a `[skill names]` note: if it starts or files work from the message, keep each of those names in `user_words` exactly as the captain typed it, since the app serves the skills the ask names that the captain typed too, and no others. A message spoken on a call or sent through the person's own command carries no note, since only words typed in a window name a skill.
 
 Home: the captain-turn wake (`SKILL_NAMES_NOTE`, `src/core/orchestrator/wakes.ts`).
 The fixed context does not grow: the note rides only a wake whose message names a skill, at about sixty tokens.

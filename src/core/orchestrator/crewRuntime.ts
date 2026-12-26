@@ -93,6 +93,8 @@ export type SteerSource = {
   captainWords?: boolean;
   /** Private original input for its task record, never part of public steer data. */
   captainText?: string;
+  /** The captain's own command sent the Crewmate tab line it carries. */
+  through?: SteerEventData["through"];
   /** The kept copies of the pictures it carries, which its timeline event names. */
   pictures?: readonly AttachmentRef[];
   /**

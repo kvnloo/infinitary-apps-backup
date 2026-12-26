@@ -690,6 +690,9 @@ export function startPlan(
             intent: {
               goal: part.goal,
               userWords: plan.intent?.userWords ?? "",
+              // Each part is served every skill the plan's ask named (issue 1387), the captain's
+              // choice over assigning skills to parts; the part follows those its goal calls for.
+              ...(plan.intent?.skills?.length ? { skills: plan.intent.skills } : {}),
               constraints: [
                 ...(isAnswerPart(part) ? [{ kind: "read-only" as const }] : []),
                 {

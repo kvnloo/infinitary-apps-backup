@@ -38,8 +38,12 @@ export function briefSkillsText(
 }
 
 /** The skills a Crewmate tab line's typed words name. */
-export function tabLineSkills(facts: { words: string; captainText?: string }): NamedSkill[] {
-  return skillNamesIn(facts.captainText ?? facts.words);
+export function tabLineSkills(facts: {
+  words: string;
+  captainText?: string;
+  through?: string;
+}): NamedSkill[] {
+  return facts.through ? [] : skillNamesIn(facts.captainText ?? facts.words);
 }
 
 /** The Crewmate tab line a lane row carries, beneath its pictures, files or guidance mark. */

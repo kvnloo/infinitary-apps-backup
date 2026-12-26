@@ -398,7 +398,9 @@ const CARRIER_WORDS: KindWords<CarrierFacts> = {
     `[user]\n${typedWords(facts.words)}${facts.imagesDropped ? `\n\n${ATTACHMENTS_DROPPED_NOTE}` : ""}${
       facts.through ? `\n\n(${CAPTAIN_WORDS_FROM_THE_COMMAND})` : ""
     }${facts.spoken ? `\n\n(${spokenOnACallNote()})` : ""}${isFeedbackRequest(facts.words) ? `\n\n${FEEDBACK_REQUEST_NOTE}` : ""}${
-      !facts.spoken && skillNamesIn(facts.words).length > 0 ? `\n\n${SKILL_NAMES_NOTE}` : ""
+      !facts.spoken && !facts.through && skillNamesIn(facts.words).length > 0
+        ? `\n\n${SKILL_NAMES_NOTE}`
+        : ""
     }${facts.tagSuggestion ? `\n\n${tagSuggestionNote(facts.tagSuggestion)}` : ""}${
       (facts.attachments?.length ?? 0) > TURN_IMAGES_MAX
         ? `\n\n${morePicturesFirstmateHint((facts.attachments?.length ?? 0) - TURN_IMAGES_MAX)}`

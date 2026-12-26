@@ -9,6 +9,8 @@ import { said, saidLine } from "@shared/i18n/said";
 import { isTurnReferencedFile, ridingAndMore, type TurnFile } from "@shared/pictureSets";
 import { CREWMATE_TAB_VIA, type TASK_CARD_VIA } from "@shared/provenance";
 import type { CrewStop } from "@shared/tasks";
+import { THROUGH_THE_COMMAND } from "@shared/through";
+import { askedFromTheCommand } from "../askedFromTheCommand";
 import { keepFiles, keepImages } from "../attachments";
 import { seatTool } from "../axi/appToolWords";
 import { OrderTooLongError } from "../connection/orderFrame";
@@ -947,6 +949,12 @@ export class CrewSteer {
       ...(words ? { words } : {}),
       ...(handoff ? { handoff } : {}),
       ...(captainText !== undefined ? { captainText } : {}),
+      ...(captainText !== undefined &&
+      typeof body !== "string" &&
+      body.facts.kind === "crewmate-tab-line" &&
+      body.facts.through
+        ? { through: body.facts.through }
+        : {}),
       ...(attachments?.length ? { pictures: attachments } : {}),
       ...(filesBlock ? { filesBlock } : {}),
     };
@@ -1543,6 +1551,7 @@ export class CrewSteer {
         ...(source.panel ? { panel: source.panel } : {}),
         ...(source.words ? { words: source.words } : {}),
         ...(source.captainText !== undefined ? { captainText: source.captainText } : {}),
+        ...(source.through ? { through: source.through } : {}),
         ...(source.pictures?.length ? { pictures: [...source.pictures] } : {}),
         ...(source.files?.length ? { files: [...source.files] } : {}),
         ...(source.handoff ? { handoff: source.handoff } : {}),
@@ -1716,6 +1725,7 @@ export class CrewSteer {
             kind: "crewmate-tab-line",
             words: text,
             captainText: words,
+            ...(askedFromTheCommand() ? { through: THROUGH_THE_COMMAND } : {}),
             ...(notes ? { notes } : {}),
             ...(given ? { files: given } : {}),
           },

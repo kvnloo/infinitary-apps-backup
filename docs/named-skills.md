@@ -11,7 +11,7 @@ The owner is `src/core/session/namedSkills.ts`; where the text rides is `src/cor
 - Code never counts: fenced blocks and inline code spans are read past.
 - `/feedback` stays the app's own command (`src/shared/feedback.ts`).
 
-Only words the person typed count: a message box's own words, never words spoken on a call, a message taken back, a pasted text or a file that rode the message.
+Only words the person typed in an Infinitary window count: a message box's own words, never words spoken on a call, words sent through the person's own command (`infinitary-axi`, which a script or an agent of theirs may run), a message taken back, a pasted text or a file that rode the message.
 
 ## Where the words come from
 
@@ -22,6 +22,7 @@ Only words the person typed count: a message box's own words, never words spoken
 - **The message that starts or files a task.**
   The first mate's turn on a message naming skills carries a note asking it to keep each name in `user_words` as typed (`SKILL_NAMES_NOTE`, `wakes.ts`).
   When it starts or plans the task, the host keeps on the intent each name that `user_words` holds and the person's typed words of that turn hold too (`typedSkills.ts`); the first mate's own words can never name a skill on their own.
+  When the first mate plans first, every part filed from the approved plan carries every skill the plan's ask kept, and follows those its goal calls for.
   Those skills ride the task's brief, which a restarted conversation reads again, and a retry of the task on a stronger model keeps them.
   A review started from the task's merge card reads the task's intent without them, since nobody named them for the review.
 
