@@ -869,6 +869,10 @@ A new board fact the scene draws belongs in the `Cast`, never in the frame's own
 The clock advances by elapsed time, excludes hidden/background time and stops callbacks while hidden, inactive or under Reduce Motion, which shows a settled pose without emotes.
 The character's own clock (`CharacterDisplayClock`) ticks with the display its window is on, read from the window's scene, and moves to the other display when an iPhone Duo folds or opens; it never reads the main screen, which on a Duo is the outer display even while the inner one is lit.
 `scripts/generate-phone-scene.ts` generates native geometry, targets, timing and reply comparison traces from the desktop owners; the phone gate checks that they are current.
+The script refuses to run under Electron's Node (`ELECTRON_RUN_AS_NODE`):
+its math library differs from plain Node's in the last bit,
+and the desktop picks among equal gaps on an orbit by that bit,
+so the recorded seats would differ with nothing out of date.
 Simulator callback timings measure that run, not physical ProMotion delivery, battery use or thermal behavior.
 The DEBUG-only cadence observer identifies its target drawing and records its mode, warmed heat and rotation so another window cannot contaminate a sample.
 The same display-tick sample measures the isolated first mate and the production crowded scene with its real task roster, retaining drawing work, interval tails and the delivered display intervals separately.
