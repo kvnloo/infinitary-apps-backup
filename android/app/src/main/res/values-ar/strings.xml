@@ -3565,6 +3565,8 @@
     <string name="integrationsGoogleClientFileIncomplete">ملف العميل هذا لا يحتوي على معرّف العميل أو سرّه. نزّله من صفحة Google مجددًا.</string>
     <string name="integrationsGoogleClientFileNotJson">هذا ليس ملف عميل Google. نزّل ملف العميل من صفحة Google بزر Download JSON، ثم أفلته هنا.</string>
     <string name="integrationsGoogleClientFileWeb">هذا الملف لعميل تطبيق ويب. أنشئ عميل Desktop app في صفحة Google، ثم أفلت ملفه هنا.</string>
+    <string name="integrationsGoogleClientRemove">إزالة ملف العميل</string>
+    <string name="integrationsGoogleClientReplace">استبدال ملف العميل</string>
     <string name="integrationsGoogleExchangeOperation">إكمال تسجيل الدخول إلى Google باستخدام عميل Google الخاص بك</string>
     <string name="integrationsGoogleExchangeReason">يكمل Infinitary تسجيل دخولك إلى Google باستخدام عميل Google الخاص بك.</string>
     <string name="integrationsGoogleExchangeResult">تسجيل دخول جديد إلى Google، محفوظ في الأسرار وذاكرة التطبيق</string>

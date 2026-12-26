@@ -83,7 +83,13 @@ import { KEYS_NOT_READY_WORDS } from "./keysReady";
 import { mcpRefusal, mcpToolDenied } from "./mcpLimits";
 import { assertNameFree, CONNECTION_REF, unknownName } from "./nameRefusals";
 import { keptOutsideKinds, legacyOutsideCalls } from "./outsideDataInventory";
-import { answerOtherAccount, keepClientFile, otherAccountOf, signInRow } from "./ownAccounts";
+import {
+  answerOtherAccount,
+  forgetClient,
+  keepClientFile,
+  otherAccountOf,
+  signInRow,
+} from "./ownAccounts";
 import { PanelGrants } from "./panelGrants";
 import { panelReach } from "./panelReach";
 import { chooseAsks, placeAsks, placeAsksWords, reasonRefusal } from "./placeAsks";
@@ -1304,6 +1310,12 @@ Do not repeat this call; read ${name} to check what happened first.`
     target?: IntegrationSignInTarget,
   ): Promise<IntegrationsView> {
     await keepClientFile(this.options.bindings, kind, file, target);
+    return this.changed();
+  }
+
+  /** Forget the client file kept for the next account (`forgetClient`, `ownAccounts.ts`). */
+  async forgetClient(kind: IntegrationKind): Promise<IntegrationsView> {
+    await forgetClient(this.options.bindings, kind);
     return this.changed();
   }
 

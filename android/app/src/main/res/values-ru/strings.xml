@@ -3357,6 +3357,8 @@
     <string name="integrationsGoogleClientFileIncomplete">В этом файле клиента нет идентификатора клиента или секрета. Скачайте его заново на странице Google.</string>
     <string name="integrationsGoogleClientFileNotJson">Это не файл клиента Google. На странице Google скачайте файл своего клиента кнопкой «Скачать JSON», затем перетащите его сюда.</string>
     <string name="integrationsGoogleClientFileWeb">Этот файл относится к клиенту для веб-приложения. Создайте на странице Google клиент для настольного приложения, затем перетащите сюда его файл.</string>
+    <string name="integrationsGoogleClientRemove">Удалить файл клиента</string>
+    <string name="integrationsGoogleClientReplace">Заменить файл клиента</string>
     <string name="integrationsGoogleExchangeOperation">Завершить вход в Google через ваш собственный клиент Google</string>
     <string name="integrationsGoogleExchangeReason">Infinitary завершает ваш вход в Google через ваш собственный клиент Google.</string>
     <string name="integrationsGoogleExchangeResult">Новый вход в Google, сохранённый в Секретах и в памяти приложения</string>

@@ -1195,6 +1195,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         target
           ? invoke("inf:integrations:client", kind, file, target)
           : invoke("inf:integrations:client", kind, file),
+      forgetClient: (kind) => invoke("inf:integrations:forget-client", kind),
       onChange: (listener) => subscribe("inf:integrations", listener),
     },
     observe: {

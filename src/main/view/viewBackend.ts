@@ -1,6 +1,7 @@
 import type { BrowserViewer } from "@core/browser/browserViews";
 import { previewArgsFor } from "@core/connection/automationCompatibility";
 import {
+  FORGET_CLIENT,
   HOME_ADDED_ADDRESSES,
   MCP_OWN_APPS,
   SIGN_IN_ATTEMPTS,
@@ -867,6 +868,7 @@ export class ViewBackend {
         : {}),
       ...(listsChange(state.homeChanges, MCP_OWN_APPS) ? { mcpOwnApps: true as const } : {}),
       ...(listsChange(state.homeChanges, X_INTEGRATION) ? { xIntegration: true as const } : {}),
+      ...(listsChange(state.homeChanges, FORGET_CLIENT) ? { forgetClient: true as const } : {}),
       ...(listsChange(state.homeChanges, USAGE_TASK_SORT)
         ? { homeUsageTaskSort: true as const }
         : {}),

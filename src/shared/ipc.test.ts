@@ -740,6 +740,8 @@ describe("ipc contract", () => {
       "inf:integrations:client",
       "inf:integrations:configure",
       "inf:integrations:discord",
+      // Issue 2439: the client file is removed from a window on another computer too.
+      "inf:integrations:forget-client",
       "inf:integrations:forget-place",
       "inf:integrations:group-rule",
       "inf:integrations:inbox-link",

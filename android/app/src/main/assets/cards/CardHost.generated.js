@@ -108807,6 +108807,76 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `That file is for a web application client. Make a Desktop app client on Google's page, then drop its file here.`;
   }
+  function integrationsGoogleClientRemove() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إزالة ملف العميل`;
+      case "cs":
+        return `Odebrat soubor klienta`;
+      case "de":
+        return `Client-Datei entfernen`;
+      case "es":
+        return `Quitar archivo de cliente`;
+      case "fr":
+        return `Retirer le fichier de client`;
+      case "ja":
+        return `クライアント ファイルを削除`;
+      case "ko":
+        return `클라이언트 파일 제거`;
+      case "pl":
+        return `Usuń plik klienta`;
+      case "pt-BR":
+        return `Remover arquivo de cliente`;
+      case "ru":
+        return `Удалить файл клиента`;
+      case "vi":
+        return `Gỡ bỏ tệp ứng dụng khách`;
+      case "zh-Hans":
+        return `移除客户端文件`;
+      case "zh-Hant":
+        return `移除用戶端檔案`;
+      case "en-XA":
+        return `[Ŕéɱöṽé çļîéñţ ƒîļé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Remove client file‬`;
+    }
+    return `Remove client file`;
+  }
+  function integrationsGoogleClientReplace() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استبدال ملف العميل`;
+      case "cs":
+        return `Nahradit soubor klienta`;
+      case "de":
+        return `Client-Datei ersetzen`;
+      case "es":
+        return `Reemplazar archivo de cliente`;
+      case "fr":
+        return `Remplacer le fichier de client`;
+      case "ja":
+        return `クライアント ファイルを置き換え`;
+      case "ko":
+        return `클라이언트 파일 바꾸기`;
+      case "pl":
+        return `Zastąp plik klienta`;
+      case "pt-BR":
+        return `Substituir arquivo de cliente`;
+      case "ru":
+        return `Заменить файл клиента`;
+      case "vi":
+        return `Thay tệp ứng dụng khách`;
+      case "zh-Hans":
+        return `替换客户端文件`;
+      case "zh-Hant":
+        return `取代用戶端檔案`;
+      case "en-XA":
+        return `[Ŕéþļáçé çļîéñţ ƒîļé ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Replace client file‬`;
+    }
+    return `Replace client file`;
+  }
   function integrationsGoogleExchangeOperation() {
     switch (currentLanguage()) {
       case "ar":
@@ -353713,6 +353783,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsGoogleClientFileIncomplete,
     integrationsGoogleClientFileNotJson,
     integrationsGoogleClientFileWeb,
+    integrationsGoogleClientRemove,
+    integrationsGoogleClientReplace,
     integrationsGoogleExchangeOperation,
     integrationsGoogleExchangeReason,
     integrationsGoogleExchangeResult,
@@ -362657,6 +362729,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsGoogleClientFileIncomplete": [],
     "integrationsGoogleClientFileNotJson": [],
     "integrationsGoogleClientFileWeb": [],
+    "integrationsGoogleClientRemove": [],
+    "integrationsGoogleClientReplace": [],
     "integrationsGoogleExchangeOperation": [],
     "integrationsGoogleExchangeReason": [],
     "integrationsGoogleExchangeResult": [],
@@ -385581,6 +385655,12 @@ ${startersHtml()}`;
        * (docs/integrations.md, "X").
        */
       xIntegration: literal(true).optional(),
+      /**
+       * The first mate's computer forgets a client file kept before its sign-in
+       * (the `integration-forget-client` contract change), so Settings →
+       * Integrations offers to remove one (docs/integrations.md, "Google").
+       */
+      forgetClient: literal(true).optional(),
       homeUsageTaskSort: literal(true).optional(),
       /**
        * What this Mac's cards ask of the first mate there, read from its latest

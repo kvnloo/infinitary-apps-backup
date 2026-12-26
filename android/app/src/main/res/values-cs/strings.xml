@@ -3357,6 +3357,8 @@
     <string name="integrationsGoogleClientFileIncomplete">V tomto souboru klienta chybí ID klienta nebo tajný klíč klienta. Stáhněte ho znovu ze stránky Google.</string>
     <string name="integrationsGoogleClientFileNotJson">Tohle není soubor klienta Google. Na stránce Google stáhněte soubor svého klienta tlačítkem „Download JSON“ a pak ho přetáhněte sem.</string>
     <string name="integrationsGoogleClientFileWeb">Tento soubor patří klientovi webové aplikace. Na stránce Google vytvořte klienta typu „Desktop app“ a pak sem přetáhněte jeho soubor.</string>
+    <string name="integrationsGoogleClientRemove">Odebrat soubor klienta</string>
+    <string name="integrationsGoogleClientReplace">Nahradit soubor klienta</string>
     <string name="integrationsGoogleExchangeOperation">Dokončit přihlášení Google pomocí vašeho vlastního klienta Google</string>
     <string name="integrationsGoogleExchangeReason">Aplikace Infinitary dokončí vaše přihlášení Google pomocí vašeho vlastního klienta Google.</string>
     <string name="integrationsGoogleExchangeResult">Nové přihlášení Google, uložené v Tajných údajích a v paměti aplikace</string>

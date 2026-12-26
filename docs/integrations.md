@@ -782,6 +782,18 @@ Without a kept client, the Google chip in Settings → Integrations opens the se
 Its first step opens Google's page for a Desktop app client in Personal mode (`GOOGLE_CLIENT_SETUP_PAGE`); its second takes the client file Google gives for it, dropped, chosen or pasted into a masked field, and hands it whole to the home through `inf:integrations:client`.
 The first step lists the three things to do on that page, which Google fills in from the link: type any name, tick Google's user data policy box, and press Continue, then Download JSON; it ends "Leave everything else as it is."
 The home reads the file's `installed` fields (`clientFile.ts`), refusing a Web application file, one that is not Google's, or one missing its id or secret, and keeps nothing it refused; a file it takes becomes the kept client through `keepClientFile`, and the setup goes on to Google's notice and consent page for that client, reminding the person to sign in with the Google account that made it.
+While a client file is kept and its account is not connected,
+Google's notice offers Replace client file beside its accept and Cancel,
+on the chip's notice and on that of a row that asks to sign in again:
+it opens the setup,
+and the file kept before stays until another is taken.
+The chip's notice also offers Remove client file,
+which forgets that file and its secret (`inf:integrations:forget-client`,
+the binding's `forgetClient`) and opens the setup;
+it reaches only the next account's client,
+never a connected one's,
+whose removal is its row's own.
+A window on another computer offers Remove client file only when its home lists the `integration-forget-client` change (`thisMac.forgetClient`).
 The row's typed client facts (`client` on the row and the addable entry: `kept`, `refused`, `endsAt`, and `runClient` for a run that names its own client) give its states: Set up with no client kept; Sign in with one kept and no sign-in; Connected; Sign in again for a refused sign-in, or one made with Infinitary's retired client, which nothing renews and whose button opens the setup; Your Google client stopped, offering Set up again, when Google refused the client; Stops on a date, offering Set up again, when the sign-in records when it ends, since a client still in Testing ends each sign-in after seven days.
 The contract still lists `retiring`, which only a home from before Infinitary's own client retired sends and no view reads, because a desktop view reads that shape strictly; the contract's next major removes it.
 With an own client, the consent page names its id, and the code exchange and every renewal go through the same broker, which puts the secret in the form's `client_secret` field beside the code or the lasting key, so the binding never holds it.

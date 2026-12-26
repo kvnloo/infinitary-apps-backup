@@ -57,6 +57,19 @@ export async function keepClientFile(
   await refusedAs(() => keep(file, target));
 }
 
+/** Forget the client kept for the kind's next account, which has not signed in yet. */
+export async function forgetClient(
+  bindings: readonly IntegrationBinding[],
+  kind: IntegrationKind,
+): Promise<void> {
+  const forget = bindings.find((entry) => entry.kind === kind)?.forgetClient;
+  if (!forget)
+    throw new IntegrationRefusal(
+      m.integrationsClientFileNotTaken({ name: INTEGRATION_KIND_NAMES[kind] }),
+    );
+  await refusedAs(forget);
+}
+
 /**
  * The person's answer to a sign-in that came back as another account than
  * its row (`IntegrationsView.otherAccount`): Add keeps it as a row of its

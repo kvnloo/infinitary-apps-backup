@@ -37,6 +37,7 @@ import { focusWithRing } from "../design/focus";
 import { useFirstMateName } from "../devices/useFirstMatePlace";
 import { googleUpdateThereWords, isView } from "../devices/viewWords";
 import { AccountRemoval, projectsUsing } from "./AccountRemoval";
+import { messageOf } from "./automationParts";
 import { CommitsAs } from "./CommitsAs";
 import { ComputerGroup } from "./ComputerGroup";
 import { landOnForge } from "./forgeLanding";
@@ -329,12 +330,12 @@ export function IntegrationsTab() {
     setNotice(null);
     signInInBrowser(kind, NOTICE_ACCEPTED);
   };
-  const cancelNotice = () => {
-    setNotice(null);
-    // Keeping a client replaces the control that opened its setup: the Set up
-    // Google chip by the sign-in chip, a row's Set up again by its next step.
+  const focusOpener = (kind: IntegrationKind) => {
+    // Keeping or removing a client replaces the control that opened its setup:
+    // the Set up Google chip and the sign-in chip by each other, a row's Set up
+    // again by its next step.
     const row = view.integrations.find((integration) =>
-      notice === "google" ? integration.id === aimedGoogle().place : integration.kind === notice,
+      kind === "google" ? integration.id === aimedGoogle().place : integration.kind === kind,
     );
     const back = noticeFrom.current?.isConnected
       ? noticeFrom.current
@@ -343,14 +344,20 @@ export function IntegrationsTab() {
             `[data-integration-row="${CSS.escape(row.id)}"] .fm-forges-action button`,
           ) ??
           document.querySelector<HTMLElement>(`[data-integration-toggle="${CSS.escape(row.id)}"]`))
-        : document.querySelector<HTMLElement>(`[data-forge-chip="${notice}"]`);
+        : document.querySelector<HTMLElement>(`[data-forge-chip="${kind}"]`);
     back?.focus();
   };
-  const openSetup = useCallback(() => {
+  const cancelNotice = (kind: IntegrationKind) => {
+    setNotice(null);
+    focusOpener(kind);
+  };
+  // `fromNotice` keeps the control that opened the notice as the one Cancel returns to.
+  const openSetup = useCallback((fromNotice = false) => {
     setError(null);
     setNotice(null);
-    noticeFrom.current =
-      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    if (!fromNotice)
+      noticeFrom.current =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setSetup(true);
   }, []);
   const beginSignIn = useCallback(
@@ -368,7 +375,17 @@ export function IntegrationsTab() {
   );
   const cancelSetup = () => {
     setSetup(false);
-    noticeFrom.current?.focus();
+    focusOpener("google");
+  };
+  const removeClient = () => {
+    setError(null);
+    window.infinitary.integrations
+      .forgetClient("google")
+      .then((next) => {
+        setView(next);
+        openSetup(true);
+      })
+      .catch((caught: unknown) => setError(messageOf(caught)));
   };
   const setupKept = (next: IntegrationsView) => {
     setView(next);
@@ -691,6 +708,9 @@ export function IntegrationsTab() {
       </div>
     </div>
   );
+  const noticeRow = view.integrations.find((row) => row.id === googleAt.place);
+  const clientChangeable =
+    googleClient?.kept === true && (!noticeRow || noticeRow.health === "needs_reauth");
   const noticeWords = notice && INTEGRATION_NOTICES[notice];
   const noticeAside = notice && noticeWords && (
     <IntegrationNoticeAside
@@ -700,7 +720,15 @@ export function IntegrationsTab() {
         ? { there: googleUpdateThereWords(thisMac) }
         : {})}
       onAccept={() => acceptNotice(notice)}
-      onCancel={cancelNotice}
+      onCancel={() => cancelNotice(notice)}
+      {...(notice === "google" && clientChangeable
+        ? {
+            onReplaceClient: () => openSetup(true),
+            ...(googleAt.place === null && (!isView(thisMac) || thisMac.forgetClient === true)
+              ? { onRemoveClient: removeClient }
+              : {}),
+          }
+        : {})}
     />
   );
 

@@ -2900,6 +2900,8 @@
   {"said":{"m":"integrationsGoogleClientFileIncomplete"},"words":"That client file has no client ID or secret. Download it again from Google's page."},
   {"said":{"m":"integrationsGoogleClientFileNotJson"},"words":"That isn't a Google client file. On Google's page, download your client's file with Download JSON, then drop it here."},
   {"said":{"m":"integrationsGoogleClientFileWeb"},"words":"That file is for a web application client. Make a Desktop app client on Google's page, then drop its file here."},
+  {"said":{"m":"integrationsGoogleClientRemove"},"words":"Remove client file"},
+  {"said":{"m":"integrationsGoogleClientReplace"},"words":"Replace client file"},
   {"said":{"m":"integrationsGoogleExchangeOperation"},"words":"Finish the Google sign-in with your own Google client"},
   {"said":{"m":"integrationsGoogleExchangeReason"},"words":"Infinitary finishes your Google sign-in with your own Google client."},
   {"said":{"m":"integrationsGoogleExchangeResult"},"words":"A new Google sign-in, kept in Secrets and the app's memory"},

@@ -2839,6 +2839,8 @@ object PhoneMessages {
     fun `integrationsGoogleClientFileIncomplete`(): String = PhoneWords.format("integrationsGoogleClientFileIncomplete", listOf())
     fun `integrationsGoogleClientFileNotJson`(): String = PhoneWords.format("integrationsGoogleClientFileNotJson", listOf())
     fun `integrationsGoogleClientFileWeb`(): String = PhoneWords.format("integrationsGoogleClientFileWeb", listOf())
+    fun `integrationsGoogleClientRemove`(): String = PhoneWords.format("integrationsGoogleClientRemove", listOf())
+    fun `integrationsGoogleClientReplace`(): String = PhoneWords.format("integrationsGoogleClientReplace", listOf())
     fun `integrationsGoogleExchangeOperation`(): String = PhoneWords.format("integrationsGoogleExchangeOperation", listOf())
     fun `integrationsGoogleExchangeReason`(): String = PhoneWords.format("integrationsGoogleExchangeReason", listOf())
     fun `integrationsGoogleExchangeResult`(): String = PhoneWords.format("integrationsGoogleExchangeResult", listOf())

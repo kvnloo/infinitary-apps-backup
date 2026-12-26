@@ -3357,6 +3357,8 @@
     <string name="integrationsGoogleClientFileIncomplete">W tym pliku klienta nie ma identyfikatora ani sekretu klienta. Pobierz go ponownie ze strony Google.</string>
     <string name="integrationsGoogleClientFileNotJson">To nie jest plik klienta Google. Na stronie Google pobierz plik swojego klienta przyciskiem „Download JSON”, a potem upuść go tutaj.</string>
     <string name="integrationsGoogleClientFileWeb">Ten plik jest dla klienta typu „aplikacja internetowa”. Utwórz na stronie Google klienta typu „Desktop app”, a potem upuść jego plik tutaj.</string>
+    <string name="integrationsGoogleClientRemove">Usuń plik klienta</string>
+    <string name="integrationsGoogleClientReplace">Zastąp plik klienta</string>
     <string name="integrationsGoogleExchangeOperation">Dokończenie logowania do Google przy użyciu twojego własnego klienta Google</string>
     <string name="integrationsGoogleExchangeReason">Infinitary kończy twoje logowanie do Google przy użyciu twojego własnego klienta Google.</string>
     <string name="integrationsGoogleExchangeResult">Nowe logowanie do Google, przechowywane w Sekretach i w pamięci aplikacji</string>

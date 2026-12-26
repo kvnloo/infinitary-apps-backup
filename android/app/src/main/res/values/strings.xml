@@ -3149,6 +3149,8 @@
     <string name="integrationsGoogleClientFileIncomplete">That client file has no client ID or secret. Download it again from Google\'s page.</string>
     <string name="integrationsGoogleClientFileNotJson">That isn\'t a Google client file. On Google\'s page, download your client\'s file with Download JSON, then drop it here.</string>
     <string name="integrationsGoogleClientFileWeb">That file is for a web application client. Make a Desktop app client on Google\'s page, then drop its file here.</string>
+    <string name="integrationsGoogleClientRemove">Remove client file</string>
+    <string name="integrationsGoogleClientReplace">Replace client file</string>
     <string name="integrationsGoogleExchangeOperation">Finish the Google sign-in with your own Google client</string>
     <string name="integrationsGoogleExchangeReason">Infinitary finishes your Google sign-in with your own Google client.</string>
     <string name="integrationsGoogleExchangeResult">A new Google sign-in, kept in Secrets and the app\'s memory</string>

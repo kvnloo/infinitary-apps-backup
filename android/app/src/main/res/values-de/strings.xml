@@ -3149,6 +3149,8 @@
     <string name="integrationsGoogleClientFileIncomplete">In dieser Client-Datei fehlen Client-ID oder Geheimnis. Lade sie auf Googles Seite erneut herunter.</string>
     <string name="integrationsGoogleClientFileNotJson">Das ist keine Google-Client-Datei. Lade auf Googles Seite die Datei deines Clients mit Download JSON herunter und lege sie dann hier ab.</string>
     <string name="integrationsGoogleClientFileWeb">Diese Datei gehört zu einem Client für eine Webanwendung. Erstelle auf Googles Seite einen Desktop-App-Client und lege dann dessen Datei hier ab.</string>
+    <string name="integrationsGoogleClientRemove">Client-Datei entfernen</string>
+    <string name="integrationsGoogleClientReplace">Client-Datei ersetzen</string>
     <string name="integrationsGoogleExchangeOperation">Die Anmeldung bei Google mit deinem eigenen Google-Client abschließen</string>
     <string name="integrationsGoogleExchangeReason">Infinitary schließt deine Anmeldung bei Google mit deinem eigenen Google-Client ab.</string>
     <string name="integrationsGoogleExchangeResult">Eine neue Anmeldung bei Google, in Geheimnisse und im Speicher der App</string>

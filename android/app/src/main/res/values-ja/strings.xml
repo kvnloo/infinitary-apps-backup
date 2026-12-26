@@ -3045,6 +3045,8 @@
     <string name="integrationsGoogleClientFileIncomplete">このクライアント ファイルにはクライアント ID かシークレットがありません。Google のページからもう一度ダウンロードしてください。</string>
     <string name="integrationsGoogleClientFileNotJson">これは Google のクライアント ファイルではありません。Google のページで Download JSON からクライアントのファイルをダウンロードし、ここにドロップしてください。</string>
     <string name="integrationsGoogleClientFileWeb">このファイルはウェブ アプリケーション用のクライアントのものです。Google のページでデスクトップ アプリのクライアントを作成し、そのファイルをここにドロップしてください。</string>
+    <string name="integrationsGoogleClientRemove">クライアント ファイルを削除</string>
+    <string name="integrationsGoogleClientReplace">クライアント ファイルを置き換え</string>
     <string name="integrationsGoogleExchangeOperation">自分の Google クライアントで Google へのサインインを完了する</string>
     <string name="integrationsGoogleExchangeReason">Infinitary が自分の Google クライアントで Google へのサインインを完了します。</string>
     <string name="integrationsGoogleExchangeResult">Google への新しいサインイン。シークレットとアプリのメモリに保持します</string>

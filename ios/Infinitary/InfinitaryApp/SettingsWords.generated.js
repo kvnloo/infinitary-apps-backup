@@ -27707,6 +27707,12 @@ ${events}` : prompt;
        * (docs/integrations.md, "X").
        */
       xIntegration: literal(true).optional(),
+      /**
+       * The first mate's computer forgets a client file kept before its sign-in
+       * (the `integration-forget-client` contract change), so Settings →
+       * Integrations offers to remove one (docs/integrations.md, "Google").
+       */
+      forgetClient: literal(true).optional(),
       homeUsageTaskSort: literal(true).optional(),
       /**
        * What this Mac's cards ask of the first mate there, read from its latest

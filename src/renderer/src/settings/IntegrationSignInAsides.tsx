@@ -1,3 +1,4 @@
+import * as m from "@shared/i18n/messages.generated";
 import type { IntegrationKind, IntegrationNotice } from "@shared/integrations";
 import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 import { Button, Input } from "../design";
@@ -16,6 +17,8 @@ export function IntegrationNoticeAside({
   there,
   onAccept,
   onCancel,
+  onReplaceClient,
+  onRemoveClient,
 }: {
   kind: IntegrationKind;
   notice: IntegrationNotice;
@@ -26,6 +29,9 @@ export function IntegrationNoticeAside({
   there?: string;
   onAccept: () => void;
   onCancel: () => void;
+  /** Given while a client file is kept and its account is not connected. */
+  onReplaceClient?: (() => void) | undefined;
+  onRemoveClient?: (() => void) | undefined;
 }) {
   const ids = useId();
   const box = useRef<HTMLElement>(null);
@@ -73,6 +79,16 @@ export function IntegrationNoticeAside({
           <Button variant="ghost" size="sm" onClick={onCancel}>
             {notice.cancel}
           </Button>
+          {onReplaceClient && (
+            <Button variant="ghost" size="sm" onClick={onReplaceClient}>
+              {m.integrationsGoogleClientReplace()}
+            </Button>
+          )}
+          {onRemoveClient && (
+            <Button variant="ghost" size="sm" onClick={onRemoveClient}>
+              {m.integrationsGoogleClientRemove()}
+            </Button>
+          )}
         </div>
       </section>
     </div>

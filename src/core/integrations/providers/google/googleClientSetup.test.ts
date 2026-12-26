@@ -5,6 +5,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   OWN_CLIENT_ID,
   OWN_CLIENT_SECRET,
+  SECOND_CLIENT_ID,
+  SECOND_CLIENT_SECRET,
   STAND_IN_ACCOUNT,
   STAND_IN_CLIENT_ID,
   STAND_IN_CLIENT_SECRET,
@@ -233,6 +235,46 @@ describe("setting up the person's own Google client", () => {
       ),
     );
     expect(integrations.view().integrations[0]?.health).toBe("needs_reauth");
+  });
+
+  // Issue 2439: "A control to replace or remove the added file while the integration is not connected".
+  it("forgets the client file and its secret before any sign-in", async () => {
+    const { dir, integrations, keys } = await released();
+    await integrations.keepClient("google", desktopFile());
+
+    const view = await integrations.forgetClient("google");
+    expect(view.addable.find((entry) => entry.kind === "google")?.client).toEqual({ kept: false });
+    expect(new GoogleClientStore(dir).present()).toBe(false);
+    expect(await keys.entries()).toEqual([]);
+    await expect(integrations.signIn("google", NOTICE_ACCEPTED)).rejects.toThrow(
+      "Set up your own Google client first",
+    );
+  });
+
+  // Issue 2439 asks this only "while the integration is not connected".
+  it("forgets only the file kept for the next account while one is connected", async () => {
+    const { dir, google, clock, integrations, keys } = await released();
+    await integrations.keepClient("google", desktopFile());
+    await integrations.signIn("google", NOTICE_ACCEPTED);
+    const connected = (await keys.entries()).map((entry) => entry.ref).sort();
+    await integrations.keepClient("google", desktopFile(SECOND_CLIENT_ID, SECOND_CLIENT_SECRET), {
+      add: true,
+    });
+
+    await integrations.forgetClient("google");
+    expect(integrations.view().addable.find((entry) => entry.kind === "google")?.client).toEqual({
+      kept: false,
+    });
+    expect((await keys.entries()).map((entry) => entry.ref).sort()).toEqual(connected);
+    expect(new GoogleClientStore(dir).read()?.id).toBe(OWN_CLIENT_ID);
+
+    clock.now += 3_600_000;
+    await integrations.check("google");
+    expect(google.tokens.at(-1)).toMatchObject({
+      grant_type: "refresh_token",
+      client_id: OWN_CLIENT_ID,
+    });
+    expect(integrations.view().integrations[0]?.health).toBe("ok");
   });
 
   it("names the refused client on the row", async () => {

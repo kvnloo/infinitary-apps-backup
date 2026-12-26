@@ -757,6 +757,12 @@ export function googleAccount(shared: GoogleShared, place: GoogleAccountFolder) 
     options.changed();
   };
 
+  const forgetClient = async () => {
+    const own = clients.read();
+    clients.remove();
+    if (own && !shared.secretKept(own.secret, self)) await options.keys.forgetHidden(own.secret);
+  };
+
   /**
    * Write `other`, a sign-in Google issued as another account, as this
    * account's own, with the client it was made with: the person's Add on
@@ -973,6 +979,7 @@ export function googleAccount(shared: GoogleShared, place: GoogleAccountFolder) 
       return record?.key === ref ? renewingClient(record) : undefined;
     },
     keepClient,
+    forgetClient,
     signIn,
     adopt,
     /** Everything the policy refuses, before a sign-in opens the browser. */

@@ -539,6 +539,8 @@ export type IntegrationBinding = {
    * it is not such a file.
    */
   keepClientFile?: (text: string, target?: IntegrationSignInTarget) => Promise<void>;
+  /** Forget the client kept for the next account, which has not signed in yet. */
+  forgetClient?: () => Promise<void>;
   /** Ask the place who the person is now, and keep its answer as the health. */
   check: (id: string) => Promise<void>;
   /** Discover the replacement before handing its synchronous publish to the service. */
