@@ -387,7 +387,8 @@ describe("a builder's no-commit answer to its review's findings (INF-9867)", () 
       const text = "14 checks passed on the temporary branch.";
       const pictures = crewmateCardPicturesDir(env.paths, env.taskId);
       mkdirSync(pictures, { recursive: true });
-      writeFileSync(join(pictures, "checks.txt"), text);
+      const file = `${env.taskId}-checks.txt`;
+      writeFileSync(join(pictures, file), text);
       await report?.("The repair set passes; the release waits on its window.", undefined, {
         validation: {
           kind: "run",
@@ -415,7 +416,7 @@ describe("a builder's no-commit answer to its review's findings (INF-9867)", () 
               description: "The temporary branch's checks",
               digest: createHash("sha256").update(text).digest("hex"),
               bytes: Buffer.byteLength(text),
-              file: "checks.txt",
+              file,
               text,
             },
           ],
