@@ -14,6 +14,7 @@ import {
   finishHooks,
   finishResults,
   OUTCOME_TITLE,
+  PROGRESS_TEXT,
   QUESTION_TITLE,
 } from "./scenarios/finishHooks";
 
@@ -53,7 +54,7 @@ async function commission(page: Page): Promise<string> {
   return id;
 }
 
-test("a Stop hook holds a Pi crewmate's outcome card until it passes, and never its question or blocker", async () => {
+test("a Stop hook holds a Pi crewmate's outcome card and finished report until it passes, and never its question, progress note or blocker", async () => {
   test.setTimeout(180_000);
   const scratch = scratchDir("infinitary-hooks-finish-");
   const sealed = join(scratch, "sealed");
@@ -80,22 +81,26 @@ test("a Stop hook holds a Pi crewmate's outcome card until it passes, and never 
   });
 
   const taskId = await commission(page);
-  await expect.poll(() => finishResults.length, { timeout: 90_000 }).toBe(6);
+  await expect.poll(() => finishResults.length, { timeout: 90_000 }).toBe(8);
   writeFileSync(
     test.info().outputPath("finish-results.json"),
     JSON.stringify(finishResults, null, 2),
   );
-  const [held, question, blocker, , shown, finished] = finishResults;
+  const [heldCard, heldReport, question, progress, blocker, , shown, finished] = finishResults;
 
-  await test.step("the outcome card is held and the crewmate reads the hook's words", () => {
-    expect(held).toContain(HOOK_WORDS);
-    expect(held).toContain("Nothing was sent");
+  await test.step("the outcome card and the finished report are held and the crewmate reads the hook's words", () => {
+    for (const held of [heldCard, heldReport]) {
+      expect(held).toContain(HOOK_WORDS);
+      expect(held).toContain("Nothing was sent");
+    }
   });
 
-  await test.step("the question and the blocker leave, the outcome and the finished report once the hook passes", async () => {
-    for (const sent of [question, blocker, shown, finished]) expect(sent).not.toContain(HOOK_WORDS);
+  await test.step("the question, progress note and blocker leave, the outcome and the finished report once the hook passes", async () => {
+    for (const sent of [question, progress, blocker, shown, finished])
+      expect(sent).not.toContain(HOOK_WORDS);
     const detail = await page.evaluate((id) => window.infinitary.tasks.detail(id), taskId);
     const said = JSON.stringify(detail?.events ?? []);
+    expect(said).toContain(PROGRESS_TEXT);
     expect(said).toContain(BLOCKER_TEXT);
     expect(said).toContain(FINISHED_TEXT);
     const cards = await page.evaluate(() => window.infinitary.cards.list());
@@ -104,11 +109,13 @@ test("a Stop hook holds a Pi crewmate's outcome card until it passes, and never 
     const stops = (detail?.events ?? []).flatMap((event) =>
       event.data?.actionGate ? [event.data.actionGate as GateRecord] : [],
     );
-    expect(stops).toHaveLength(1);
-    expect(stops[0]).toMatchObject({ run: false, step: "hook" });
+    expect(stops.map(({ run, step }) => [run, step])).toEqual([
+      [false, "hook"],
+      [false, "hook"],
+    ]);
   });
 
-  await test.step("the hook ran on those three steps alone, and read that the second repeats a refusal", () => {
+  await test.step("the hook ran on those four steps alone, and read which ones follow a refusal", () => {
     expect(existsSync(inputs)).toBe(true);
     const read = readFileSync(inputs, "utf8")
       .split("\n")
@@ -117,8 +124,9 @@ test("a Stop hook holds a Pi crewmate's outcome card until it passes, and never 
     expect(read.map((input) => [input.hook_event_name, input.stop_hook_active])).toEqual([
       ["Stop", false],
       ["Stop", true],
+      ["Stop", true],
       ["Stop", false],
     ]);
-    expect(read[2]?.last_assistant_message).toBe(FINISHED_TEXT);
+    expect(read[3]?.last_assistant_message).toBe(FINISHED_TEXT);
   });
 });

@@ -5,14 +5,16 @@ import { sinceLastUser } from "../providerRequest";
 /**
  * A Pi crewmate under a person's Stop hook that refuses until a file exists
  * (docs/hooks.md, "Before a crewmate finishes"): it shows its outcome card
- * and is refused, asks a question, reports a blocker, makes the file the
- * hook looks for, and shows the outcome card and reports finished.
+ * and reports finished and is refused both, asks a question, notes progress,
+ * reports a blocker, makes the file the hook looks for, and shows the outcome
+ * card and reports finished.
  */
 
 /** The crewmate's marker, in its task's ask. */
 export const FINISH_MARKER = "sound the hull behind the person's Stop hook";
 export const OUTCOME_TITLE = "The hull is sounded";
 export const QUESTION_TITLE = "Which plank first?";
+export const PROGRESS_TEXT = "Tarring the last seam.";
 export const BLOCKER_TEXT = "The hull check fails and I cannot fix it alone.";
 export const FINISHED_TEXT = "The hull is sounded and sealed.";
 
@@ -26,8 +28,10 @@ export function finishHooks(sealed: string): Scenario {
     name: "emit_card",
     args: { id: "hull-outcome", title: OUTCOME_TITLE, body: "<p>Every plank rings true.</p>" },
   };
+  const finished: ScriptedCall = { name: "report", args: { text: FINISHED_TEXT } };
   const steps: ScriptedCall[] = [
     outcome,
+    finished,
     {
       name: "emit_card",
       args: {
@@ -41,6 +45,7 @@ export function finishHooks(sealed: string): Scenario {
         ],
       },
     },
+    { name: "progress", args: { text: PROGRESS_TEXT } },
     {
       name: "report",
       args: {
@@ -53,7 +58,7 @@ export function finishHooks(sealed: string): Scenario {
     },
     { name: "bash", args: { command: `touch '${sealed}'` } },
     outcome,
-    { name: "report", args: { text: FINISHED_TEXT } },
+    finished,
   ];
   return () =>
     ({ body, isFirstmate, wantsStream }) => {
