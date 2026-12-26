@@ -259,7 +259,15 @@ export class SessionHost {
     this.record(held, {
       type: "background_work_changed",
       count,
-      ...(oldest ? { job: { id: oldest.jobId, command: oldest.command } } : {}),
+      ...(oldest
+        ? {
+            job: {
+              id: oldest.jobId,
+              command: oldest.command,
+              ...(oldest.selfWaking ? { selfWaking: true } : {}),
+            },
+          }
+        : {}),
     });
   }
 

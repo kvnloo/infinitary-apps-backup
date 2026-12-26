@@ -62,7 +62,9 @@ export type SessionHostOptions = {
   /** This computer's own Pi shell jobs; Claude reports its own background work. */
   runningJobCount?: (task: string) => number;
   /** The task's longest-running Pi shell job, which the count names to the home. */
-  oldestRunningJob?: (task: string) => { jobId: string; command: string } | undefined;
+  oldestRunningJob?: (
+    task: string,
+  ) => { jobId: string; command: string; selfWaking?: boolean } | undefined;
   /** What the task's shell commands still running have printed (`JobManager.runningOutputs`). */
   runningOutputs?: (task: string) => readonly RunningOutput[];
   /** Ends what a task's shell left running, when its conversation closes. */
