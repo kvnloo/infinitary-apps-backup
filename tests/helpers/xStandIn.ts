@@ -14,9 +14,10 @@ import { type SignInStandIn, type SignInStandInOptions, serveSignIn } from "./mc
  * as X's does.
  *
  * It lists tools under the names X gives its API's operations: the reads
- * and sends an X row offers, and three it leaves off (publishing an
- * article, deleting a post, liking one). `get_users_me` answers who the
- * key is, as X's JSON does, from `me`.
+ * and sends an X row offers, and five it leaves off (creating an article
+ * draft, creating or deleting a bookmark, and sending or reading X Chat
+ * messages). `get_users_me` answers who the key is, as X's JSON does, from
+ * `me`.
  *
  * Beside the MCP server, at `/2/`, it answers the two calls of X's API v2
  * a mention look makes, in the shapes X's documents give: `users/me`, and

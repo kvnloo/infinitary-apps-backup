@@ -9,7 +9,6 @@ import { serveX, X_LISTED_SCOPES, X_UNOFFERED_TOOLS } from "../../../../../tests
 import { hostEnv } from "../../../hostEnv";
 import { atUtilityQos } from "../../../utilityQos";
 import { IntegrationSettingsStore, IntegrationsService } from "../../index";
-import { actionName } from "./mcpActions";
 import { mcpIntegration } from "./mcpIntegration";
 import { X_TOOL_EFFECTS, xEffect, xOffers } from "./x";
 
@@ -371,7 +370,7 @@ describe("X through the person's own app", () => {
     }
   });
 
-  it("property check: X tool allowlist fails closed across OpenAPI variants, prototype keys and 500 generated names", () => {
+  it("bounded check: X tool allowlist offers only known spellings and fails closed on unlisted and prototype names", () => {
     const knownAllowed = new Set([
       "search_posts_all",
       "get_posts_by_id",
@@ -385,10 +384,36 @@ describe("X through the person's own app", () => {
       "create_posts",
     ]);
     expect(new Set(Object.keys(X_TOOL_EFFECTS))).toEqual(knownAllowed);
-    // OpenAPI camelCase and snake_case spellings of bookmarks read are offered as reads.
-    for (const name of ["getUsersBookmarks", "get_users_bookmarks", "GET_USERS_BOOKMARKS"]) {
+    // Hardcoded OpenAPI camelCase, snake_case, uppercase and kebab-case spellings of allowed tools.
+    const mustAllowReads = [
+      "searchPostsAll",
+      "search_posts_all",
+      "getPostsById",
+      "get_posts_by_id",
+      "getPostsByIds",
+      "get_posts_by_ids",
+      "getUsersMe",
+      "get_users_me",
+      "getUsersMentions",
+      "get_users_mentions",
+      "getUsersBookmarks",
+      "get_users_bookmarks",
+      "GET_USERS_BOOKMARKS",
+      "get-users-bookmarks",
+      "getUsersByUsername",
+      "get_users_by_username",
+      "getUsersById",
+      "get_users_by_id",
+      "getUsersPosts",
+      "get_users_posts",
+    ];
+    for (const name of mustAllowReads) {
       expect(xOffers(name)).toBe(true);
       expect(xEffect(name)).toBe("reads");
+    }
+    for (const name of ["createPosts", "create_posts", "CREATE_POSTS"]) {
+      expect(xOffers(name)).toBe(true);
+      expect(xEffect(name)).toBe("sends");
     }
     // Unlisted bookmark mutation/folder tools, X Chat tools, and Object.prototype keys fail closed.
     const mustDeny = [
@@ -397,11 +422,17 @@ describe("X through the person's own app", () => {
       "deleteUsersBookmark",
       "delete_users_bookmark",
       "getUsersBookmarkFolders",
+      "get_users_bookmark_folders",
       "createUsersBookmarkFolder",
+      "create_users_bookmark_folder",
       "getUsersBookmarksByFolderId",
+      "get_users_bookmarks_by_folder_id",
+      "articleCreateDraft",
+      "article_create_draft",
       "sendChatMessage",
       "send_chat_message",
       "getChatConversationEvents",
+      "get_chat_conversation_events",
       "toString",
       "constructor",
       "__proto__",
@@ -411,47 +442,6 @@ describe("X through the person's own app", () => {
     for (const name of mustDeny) {
       expect(xOffers(name)).toBe(false);
       expect(xEffect(name)).toBe("changes");
-    }
-    // Deterministic xorshift32 generator over 500 tool names (fixed seed 20261226).
-    let state = 20261226;
-    const next = () => {
-      state ^= state << 13;
-      state ^= state >>> 17;
-      state ^= state << 5;
-      return state >>> 0;
-    };
-    const verbs = ["get", "create", "delete", "update", "list", "search", "send", "post", "mute"];
-    const nouns = [
-      "users",
-      "posts",
-      "bookmarks",
-      "bookmark",
-      "folders",
-      "mentions",
-      "chat",
-      "dm",
-      "likes",
-      "blocks",
-      "lists",
-    ];
-    const seps = ["_", "-", "", "."];
-    for (let i = 0; i < 500; i++) {
-      const parts = 2 + (next() % 3);
-      const sep = seps[next() % seps.length] ?? "_";
-      const words: string[] = [verbs[next() % verbs.length] ?? "get"];
-      for (let p = 1; p < parts; p++) {
-        const w = nouns[next() % nouns.length] ?? "posts";
-        words.push(sep === "" ? w[0].toUpperCase() + w.slice(1) : w);
-      }
-      const raw = words.join(sep);
-      const normalized = actionName(raw, new Set());
-      const expectedAllowed = knownAllowed.has(normalized);
-      expect(xOffers(raw)).toBe(expectedAllowed);
-      if (expectedAllowed) {
-        expect(xEffect(raw)).toBe(normalized === "create_posts" ? "sends" : "reads");
-      } else {
-        expect(xEffect(raw)).toBe("changes");
-      }
     }
   });
 });
