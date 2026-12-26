@@ -10518,6 +10518,9 @@
     <string name="settingsTakeOverSay">Este computador pode executar seu imediato e mantém uma cópia do registro dele, de %2$s. Ele pode assumir enquanto %1$s estiver fora de alcance.</string>
     <string name="settingsTakeOverSlept">%1$s avisou que ia entrar em repouso e está fora de alcance.</string>
     <string name="settingsTakeOverTaking">Assumindo...</string>
+    <string name="settingsTaskBrowsersHiddenLead">Os navegadores das tarefas no Chrome e no Edge funcionam sem janela em todos os seus computadores.</string>
+    <string name="settingsTaskBrowsersHiddenNote">Uma mudança vale na próxima vez que o navegador iniciar. Enquanto ele está oculto, o Google recusa um novo login, outros sites podem recusar o navegador e as chaves de acesso não ficam disponíveis.</string>
+    <string name="settingsTaskBrowsersHiddenTitle">Ocultar os navegadores das tarefas</string>
     <string name="settingsTwoHomes">Outro computador também diz que executa seu imediato, depois de assumir por conta própria.</string>
     <string name="settingsTwoHomesNamed">%1$s também diz que executa seu imediato, depois de assumir por conta própria.</string>
     <string name="settingsTwoHomesStay">Este computador fica com %1$s. Mantenha um em Ajustes → Dispositivos em qualquer um dos dois; o outro então deixa de executar seu imediato e mantém uma cópia.</string>

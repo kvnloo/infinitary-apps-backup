@@ -47,6 +47,8 @@ type HomeBrowserOptions = {
   broadcastEvent: (event: FmEvent) => void;
   /** This computer's own managed policy, with what an organization set (docs/managed-policy.md). */
   policy: () => ManagedPolicy["effective"];
+  /** The person's Hide task browsers (docs/task-browser.md, "Hidden task browsers"). */
+  hidden: () => boolean;
   taskDisabled?: (task: string) => boolean;
   computerDisabled?: (device: string) => boolean | undefined;
   browserPolicyReported?: PlacedBrowsersOptions["browserPolicyReported"];
@@ -82,6 +84,7 @@ export function createHomeBrowserStores(options: HomeBrowserOptions): HomeBrowse
     ),
     disabled: () => options.policy().disableBrowser === true,
     installedOnly: () => options.policy().disableBuiltInBrowserEngine === true,
+    hidden: options.hidden,
     rules: () => browserRulesOf(options.policy()),
     ...browserLookup(host.app.packaged),
     evidenceDir: (taskId) => crewmateEvidenceDir(paths, taskId),
@@ -147,6 +150,7 @@ export function createHomeBrowserStores(options: HomeBrowserOptions): HomeBrowse
         .map((device) => device.id),
     privateSites,
     installedOnly: () => options.policy().disableBuiltInBrowserEngine === true,
+    hidden: options.hidden,
     browserRules: () => browserRuleValues(options.policy()),
     note: (taskId, text) => tasks.note(taskId, text, { news: true }),
     onChange: (taskId) => broadcastEvent({ type: "task_browser", taskId }),

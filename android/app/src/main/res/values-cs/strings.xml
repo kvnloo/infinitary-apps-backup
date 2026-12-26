@@ -10826,6 +10826,9 @@
     <string name="settingsTakeOverSay">Tento počítač může spouštět vašeho prvního důstojníka a uchovává kopii jeho záznamu (stav: %2$s). Dokud je počítač %1$s mimo dosah, může převzít jeho roli.</string>
     <string name="settingsTakeOverSlept">Počítač %1$s oznámil, že přejde do režimu spánku, a je mimo dosah.</string>
     <string name="settingsTakeOverTaking">Přebírání…</string>
+    <string name="settingsTaskBrowsersHiddenLead">Prohlížeče úkolů v Chromu a Edgi běží bez okna na všech vašich počítačích.</string>
+    <string name="settingsTaskBrowsersHiddenNote">Změna se projeví při příštím spuštění prohlížeče. Když je prohlížeč skrytý, Google odmítne nové přihlášení, další weby ho mohou odmítnout také a přístupové klíče nejsou dostupné.</string>
+    <string name="settingsTaskBrowsersHiddenTitle">Skrýt prohlížeče úkolů</string>
     <string name="settingsTwoHomes">Jiný počítač po vlastním převzetí také tvrdí, že spouští vašeho prvního důstojníka.</string>
     <string name="settingsTwoHomesNamed">Počítač %1$s po vlastním převzetí také tvrdí, že spouští vašeho prvního důstojníka.</string>
     <string name="settingsTwoHomesStay">Tento počítač se drží počítače %1$s. Na kterémkoli z nich ponechte jeden v Nastavení → Zařízení; druhý pak přestane spouštět vašeho prvního důstojníka a ponechá si kopii.</string>

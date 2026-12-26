@@ -10210,6 +10210,9 @@
     <string name="settingsTakeOverSay">This computer can run your first mate and keeps a copy of its record, from %2$s. It can take over while %1$s is out of reach.</string>
     <string name="settingsTakeOverSlept">%1$s said it was going to sleep, and is out of reach.</string>
     <string name="settingsTakeOverTaking">Taking over...</string>
+    <string name="settingsTaskBrowsersHiddenLead">Task browsers in Chrome and Edge run without a window, on all your computers.</string>
+    <string name="settingsTaskBrowsersHiddenNote">A change applies when the browser next starts. While it is hidden, Google refuses a new sign-in, other sites may refuse the browser, and passkeys are unavailable.</string>
+    <string name="settingsTaskBrowsersHiddenTitle">Hide task browsers</string>
     <string name="settingsTwoHomes">Another computer also says it runs your first mate, after a takeover of its own.</string>
     <string name="settingsTwoHomesNamed">%1$s also says it runs your first mate, after a takeover of its own.</string>
     <string name="settingsTwoHomesStay">This computer stays with %1$s. Keep one in Settings → Devices on either of them; the other then stops running your first mate and keeps a copy.</string>

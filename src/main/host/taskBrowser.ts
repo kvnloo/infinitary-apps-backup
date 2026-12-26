@@ -1088,9 +1088,9 @@ export function createTaskBrowserHost(
     ...(openApp ? { openApp } : {}),
     kept: {
       // Each engine keeps separate sign-ins, even after the preferred engine changes.
-      forget: async (pick, origins) => {
+      forget: async (pick, origins, hidden) => {
         await forgetInKeptProfile(pick, origins);
-        for (const { kept } of installed) await kept.forget?.(pick, origins);
+        for (const { kept } of installed) await kept.forget?.(pick, origins, hidden);
       },
       forgetAll: async () => {
         await forgetAllInKeptProfile();

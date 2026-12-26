@@ -47,6 +47,17 @@ describe("installed browser compatibility", () => {
       ]),
     );
   });
+
+  // Outside issue #2122: Hide task browsers starts either browser with no window; off is the default.
+  it.each(["chrome", "edge"] as const)(
+    "starts %s with no window only while task browsers are hidden",
+    (browser) => {
+      const args = (hidden?: boolean) =>
+        chromeArguments("/scratch/task-browser", "darwin", undefined, browser, hidden);
+      expect(args(true)).toContain("--headless=new");
+      expect(args().filter((arg) => arg.startsWith("--headless"))).toEqual([]);
+    },
+  );
 });
 
 // INF-16035: on a Mac, and on Linux under ~/.config, Chrome kept a profile's

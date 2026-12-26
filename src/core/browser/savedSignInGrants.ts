@@ -607,6 +607,7 @@ export class SavedSignInGrants {
       await this.core.options.host.kept?.forget(
         (cookies) => sites.flatMap((one) => cookiesOfSite(cookies, one)),
         sites.flatMap(siteOrigins),
+        this.core.options.hidden?.() === true,
       );
     } catch {
       failed = true;

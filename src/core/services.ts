@@ -799,6 +799,7 @@ async function buildServices(
     saidPolicies,
     placed,
     emit,
+    settings,
     audit: org.telemetry,
   });
   browsersThere = browserData?.there;

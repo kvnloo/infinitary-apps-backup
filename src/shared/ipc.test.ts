@@ -901,6 +901,8 @@ describe("ipc contract", () => {
       "inf:settings:own-list:remove",
       "inf:settings:own-themes:get",
       "inf:settings:panels:set",
+      "inf:settings:hidden-browsers:get",
+      "inf:settings:hidden-browsers:set",
       "inf:settings:personal-resources:get",
       "inf:settings:personal-resources:set",
       "inf:settings:project-panels:apply",

@@ -10518,6 +10518,9 @@
     <string name="settingsTakeOverSay">Esta computadora puede ejecutar a tu primer oficial y guarda una copia de su registro, de %2$s. Puede tomar el relevo mientras %1$s esté fuera de alcance.</string>
     <string name="settingsTakeOverSlept">%1$s avisó que iba a entrar en reposo y está fuera de alcance.</string>
     <string name="settingsTakeOverTaking">Tomando el relevo...</string>
+    <string name="settingsTaskBrowsersHiddenLead">Los navegadores de tareas en Chrome y Edge funcionan sin ventana en todas tus computadoras.</string>
+    <string name="settingsTaskBrowsersHiddenNote">Un cambio se aplica la próxima vez que se inicia el navegador. Mientras está oculto, Google rechaza un nuevo inicio de sesión, otros sitios pueden rechazar el navegador y las llaves de acceso no están disponibles.</string>
+    <string name="settingsTaskBrowsersHiddenTitle">Ocultar los navegadores de tareas</string>
     <string name="settingsTwoHomes">Otra computadora también dice que ejecuta a tu primer oficial, después de tomar el relevo por su cuenta.</string>
     <string name="settingsTwoHomesNamed">%1$s también dice que ejecuta a tu primer oficial, después de tomar el relevo por su cuenta.</string>
     <string name="settingsTwoHomesStay">Esta computadora se queda con %1$s. Conserva uno en Configuración → Dispositivos en cualquiera de los dos; el otro deja entonces de ejecutar a tu primer oficial y guarda una copia.</string>

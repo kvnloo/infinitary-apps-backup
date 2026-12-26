@@ -9902,6 +9902,9 @@
     <string name="settingsTakeOverSay">Máy tính này có thể chạy thuyền phó của bạn và giữ một bản sao hồ sơ của thuyền phó, từ %2$s. Máy có thể tiếp quản trong khi %1$s đang ngoài tầm với.</string>
     <string name="settingsTakeOverSlept">%1$s báo sắp ngủ và đang ngoài tầm với.</string>
     <string name="settingsTakeOverTaking">Đang tiếp quản...</string>
+    <string name="settingsTaskBrowsersHiddenLead">Trình duyệt tác vụ trong Chrome và Edge chạy không có cửa sổ trên tất cả máy tính của bạn.</string>
+    <string name="settingsTaskBrowsersHiddenNote">Thay đổi áp dụng khi trình duyệt khởi động lần tới. Khi trình duyệt bị ẩn, Google từ chối lần đăng nhập mới, các trang khác có thể từ chối trình duyệt và không dùng được passkey.</string>
+    <string name="settingsTaskBrowsersHiddenTitle">Ẩn trình duyệt tác vụ</string>
     <string name="settingsTwoHomes">Một máy tính khác cũng nói rằng nó đang chạy thuyền phó của bạn sau một lần tiếp quản riêng.</string>
     <string name="settingsTwoHomesNamed">%1$s cũng nói rằng nó đang chạy thuyền phó của bạn sau một lần tiếp quản riêng.</string>
     <string name="settingsTwoHomesStay">Máy tính này vẫn đi theo %1$s. Hãy chọn giữ một máy trong Cài đặt → Thiết bị trên một trong hai máy; máy còn lại sẽ ngừng chạy thuyền phó và giữ một bản sao.</string>

@@ -10826,6 +10826,9 @@
     <string name="settingsTakeOverSay">Ten komputer może uruchamiać twojego pierwszego oficera i przechowuje kopię jego dziennika (%2$s). Może przejąć pracę, gdy komputer %1$s jest poza zasięgiem.</string>
     <string name="settingsTakeOverSlept">Komputer %1$s zgłosił, że przechodzi w stan uśpienia, i jest poza zasięgiem.</string>
     <string name="settingsTakeOverTaking">Przejmowanie roli...</string>
+    <string name="settingsTaskBrowsersHiddenLead">Przeglądarki zadań w Chrome i Edge działają bez okna na wszystkich twoich komputerach.</string>
+    <string name="settingsTaskBrowsersHiddenNote">Zmiana zadziała przy następnym uruchomieniu przeglądarki. Gdy jest ukryta, Google odrzuca nowe logowanie, inne strony mogą odrzucić przeglądarkę, a klucze dostępu są niedostępne.</string>
+    <string name="settingsTaskBrowsersHiddenTitle">Ukryj przeglądarki zadań</string>
     <string name="settingsTwoHomes">Inny komputer też twierdzi, że działa na nim twój pierwszy oficer, po własnym przejęciu pracy.</string>
     <string name="settingsTwoHomesNamed">Komputer %1$s też twierdzi, że działa na nim twój pierwszy oficer, po własnym przejęciu pracy.</string>
     <string name="settingsTwoHomesStay">Ten komputer pozostaje przy komputerze %1$s. Zostaw jeden z nich w sekcji Ustawienia → Urządzenia na dowolnym z tych komputerów; drugi przestanie wtedy uruchamiać twojego pierwszego oficera i będzie przechowywać kopię.</string>

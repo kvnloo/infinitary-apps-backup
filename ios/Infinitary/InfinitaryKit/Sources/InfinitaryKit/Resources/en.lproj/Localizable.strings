@@ -8975,6 +8975,9 @@
 "settingsTakeOverSay" = "This computer can run your first mate and keeps a copy of its record, from %2$@. It can take over while %1$@ is out of reach.";
 "settingsTakeOverSlept" = "%1$@ said it was going to sleep, and is out of reach.";
 "settingsTakeOverTaking" = "Taking over...";
+"settingsTaskBrowsersHiddenLead" = "Task browsers in Chrome and Edge run without a window, on all your computers.";
+"settingsTaskBrowsersHiddenNote" = "A change applies when the browser next starts. While it is hidden, Google refuses a new sign-in, other sites may refuse the browser, and passkeys are unavailable.";
+"settingsTaskBrowsersHiddenTitle" = "Hide task browsers";
 "settingsTwoHomes" = "Another computer also says it runs your first mate, after a takeover of its own.";
 "settingsTwoHomesNamed" = "%1$@ also says it runs your first mate, after a takeover of its own.";
 "settingsTwoHomesStay" = "This computer stays with %1$@. Keep one in Settings → Devices on either of them; the other then stops running your first mate and keeps a copy.";

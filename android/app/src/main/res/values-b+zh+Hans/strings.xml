@@ -9902,6 +9902,9 @@
     <string name="settingsTakeOverSay">这台电脑可以运行你的大副，并保留着大副记录的副本，时间为 %2$s。%1$s 无法联系时，它可以接手。</string>
     <string name="settingsTakeOverSlept">%1$s 说它要进入睡眠，现在无法联系。</string>
     <string name="settingsTakeOverTaking">正在接手...</string>
+    <string name="settingsTaskBrowsersHiddenLead">Chrome 和 Edge 中的任务浏览器在你的所有电脑上运行时都不显示窗口。</string>
+    <string name="settingsTaskBrowsersHiddenNote">更改会在浏览器下次启动时生效。隐藏期间，Google 会拒绝新的登录，其他网站也可能拒绝该浏览器，并且无法使用通行密钥。</string>
+    <string name="settingsTaskBrowsersHiddenTitle">隐藏任务浏览器</string>
     <string name="settingsTwoHomes">另一台电脑在自己接手后，也说它在运行你的大副。</string>
     <string name="settingsTwoHomesNamed">%1$s 在自己接手后，也说它在运行你的大副。</string>
     <string name="settingsTwoHomesStay">这台电脑继续跟随 %1$s。请在任意一台的 设置 → 设备 中保留一个；另一个随后会停止运行你的大副并保留一份副本。</string>

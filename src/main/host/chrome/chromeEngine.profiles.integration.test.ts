@@ -12,11 +12,13 @@ import { afterAll, describe, expect, it, vi } from "vitest";
 import { chromiumTempEnv } from "../../../../tests/helpers/browserChromiumTemp";
 import {
   chrome,
+  engine,
   engines,
   local,
   NO_CLIPBOARD,
   opening,
   press,
+  secondPages,
   serveChromeEngineSite,
   textOf,
   until,
@@ -401,5 +403,62 @@ describe.skipIf(!chrome)("the disk cache of a profile under the app data folder"
     expect(existsSync(profileDir)).toBe(false);
     expect(existsSync(join(caches, "task-browser-profiles", "chrome-1"))).toBe(false);
     expect(filesUnder(caches)).toEqual([]);
+  });
+});
+
+/**
+ * Outside issue #2122: with Hide task browsers on, Chrome starts with no
+ * window and a task's browser works as before (docs/task-browser.md, "Hidden
+ * task browsers"). Chrome itself says which way it started, in its user agent.
+ */
+describe.skipIf(!chrome)("a hidden task browser", () => {
+  const started = async (page: HostBrowserPage): Promise<"hidden" | "with a window"> => {
+    await page.load(local("/facts"));
+    const facts = JSON.parse((await until(() => textOf(page, "webdriver"))) ?? "{}");
+    return String(facts.ua).includes("HeadlessChrome/") ? "hidden" : "with a window";
+  };
+
+  it("draws its pictures and its live view, opens a site's second page and offers no passkey", async () => {
+    secondPages.length = 0;
+    const { open } = await opening({ popups: true });
+    const page = await engine().open({ ...open, hidden: true });
+    expect(await started(page)).toBe("hidden");
+    // With no window to bring forward, the core answers that no passkey is available.
+    expect(page.showWindow).toBeUndefined();
+    expect(await page.capture({ fullPage: false })).toMatchObject({ width: 1280, height: 800 });
+    await page.load(local("/ticking"));
+    const frames: { width: number; height: number }[] = [];
+    const stop = page.watch((frame) => frames.push({ width: frame.width, height: frame.height }));
+    await until(() => frames[2]);
+    stop();
+    expect(frames[2]).toEqual({ width: 1280, height: 800 });
+    await page.load(local("/opens"));
+    await press(page, "Open");
+    const second = await until(() => secondPages[0]);
+    await until(() => second.title() === "Second" || undefined);
+    page.close();
+  });
+
+  it("keeps a sign-in as the kept profile's Chrome starts again each time the setting changes, once no page is open", async () => {
+    const kept = engine(undefined, { kept: true });
+    const { open } = await opening();
+    const shown = await kept.open(open);
+    expect(await started(shown)).toBe("with a window");
+    await shown.load(local("/kept-sign-in"));
+    // Hidden while a page is open: the page stays, and the next browser joins its Chrome.
+    const beside = await kept.open({ ...open, hidden: true });
+    expect(await started(beside)).toBe("with a window");
+    beside.close();
+    shown.close();
+    const signedIn = async (page: HostBrowserPage) =>
+      (await page.cookies.all()).map((cookie) => cookie.name);
+    const hidden = await kept.open({ ...open, hidden: true });
+    expect(await started(hidden)).toBe("hidden");
+    expect(await signedIn(hidden)).toContain("member");
+    hidden.close();
+    const again = await kept.open(open);
+    expect(await started(again)).toBe("with a window");
+    expect(await signedIn(again)).toContain("member");
+    again.close();
   });
 });

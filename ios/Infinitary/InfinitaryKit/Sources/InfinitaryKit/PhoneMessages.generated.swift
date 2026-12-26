@@ -9288,6 +9288,9 @@ public enum PhoneMessages {
     public static func `settingsTakeOverSay`(`name`: String, `when`: String) -> String { PhoneWords.format("settingsTakeOverSay", [`name`, `when`]) }
     public static func `settingsTakeOverSlept`(`name`: String) -> String { PhoneWords.format("settingsTakeOverSlept", [`name`]) }
     public static func `settingsTakeOverTaking`() -> String { PhoneWords.format("settingsTakeOverTaking", []) }
+    public static func `settingsTaskBrowsersHiddenLead`() -> String { PhoneWords.format("settingsTaskBrowsersHiddenLead", []) }
+    public static func `settingsTaskBrowsersHiddenNote`() -> String { PhoneWords.format("settingsTaskBrowsersHiddenNote", []) }
+    public static func `settingsTaskBrowsersHiddenTitle`() -> String { PhoneWords.format("settingsTaskBrowsersHiddenTitle", []) }
     public static func `settingsTwoHomes`() -> String { PhoneWords.format("settingsTwoHomes", []) }
     public static func `settingsTwoHomesNamed`(`other`: String) -> String { PhoneWords.format("settingsTwoHomesNamed", [`other`]) }
     public static func `settingsTwoHomesStay`(`name`: String) -> String { PhoneWords.format("settingsTwoHomesStay", [`name`]) }
@@ -20139,6 +20142,9 @@ extension PhoneWords {
         "settingsTakeOverSay": ["name", "when"],
         "settingsTakeOverSlept": ["name"],
         "settingsTakeOverTaking": [],
+        "settingsTaskBrowsersHiddenLead": [],
+        "settingsTaskBrowsersHiddenNote": [],
+        "settingsTaskBrowsersHiddenTitle": [],
         "settingsTwoHomes": [],
         "settingsTwoHomesNamed": ["other"],
         "settingsTwoHomesStay": ["name"],

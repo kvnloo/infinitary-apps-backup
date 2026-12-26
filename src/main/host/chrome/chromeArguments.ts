@@ -43,8 +43,12 @@ export function chromeArguments(
   platform: NodeJS.Platform,
   proxy?: string,
   browser: InstalledBrowser = "chrome",
+  hidden = false,
 ): string[] {
   return [
+    // The person's Hide task browsers (docs/task-browser.md, "Hidden task
+    // browsers"): the same browser with no window at all.
+    ...(hidden ? ["--headless=new"] : []),
     // The kept profile's own pages use its default context, whose one proxy
     // is the kept guard, loopback included, as an empty context's is.
     ...(proxy ? [`--proxy-server=${proxy}`, "--proxy-bypass-list=<-loopback>"] : []),
