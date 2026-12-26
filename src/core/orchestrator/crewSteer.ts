@@ -51,7 +51,7 @@ import { markNoticesRead } from "./priorityNotice";
 import { foldersBlock } from "./promptContext";
 import { noteSend } from "./repairConversations";
 import { reviewHandoffOf } from "./reportWakes";
-import { tabLineSkills, tabLineSkillsText } from "./servedSkills";
+import { tabLineSkillsText } from "./servedSkills";
 import { describeStatus } from "./settleService";
 import { toldInCrewmateTabLine } from "./threadWords";
 import { moveWaitingCommands } from "./waitingCommands";
@@ -1200,9 +1200,7 @@ export class CrewSteer {
         // The lane serves a row through `withStandingNow`; this native steer
         // skips the lane, so the skills a Crewmate tab line names ride here.
         const skills =
-          typeof body !== "string" && body.facts.kind === "crewmate-tab-line"
-            ? tabLineSkillsText(body.facts, task.skillPlace)
-            : undefined;
+          typeof body !== "string" ? tabLineSkillsText(body.facts, task.skillPlace) : undefined;
         const served = skills ? `${message}\n\n${skills}` : message;
         // Handled when the turn it landed in ends: ack rides turnComplete.
         const steered = this.steerIntoTurn(task, task.session, served + notice, [id], liveImages)
@@ -1734,8 +1732,6 @@ export class CrewSteer {
     } catch (caught) {
       return { ok: false, text: caught instanceof Error ? caught.message : String(caught) };
     }
-    const named = tabLineSkills({ words: text, captainText: words });
-    if (named.length > 0) this.core.options.tasks.keepTabSkills(taskId, named);
     const crewmate = this.core.tasks.get(taskId)?.crewmate ?? record.assignee ?? "the crewmate";
     this.core.options.broadcastEvent({
       type: "firstmate_note",

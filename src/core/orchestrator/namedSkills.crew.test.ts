@@ -1,13 +1,18 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import type { Card } from "@shared/cards";
 import { describe, expect, it, vi } from "vitest";
 import {
+  endTurn,
   fakeCrewmate,
   fakeCrewTimersEachTest,
   intentOf,
   setup,
   tick,
 } from "../../../tests/helpers/crewHarness";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { seedTask } from "../tasks/seedTask";
+import { parseSpawnIntent } from "./intentBrief";
 import { conversationRestartWake } from "./turnWakes";
 import { renderWake } from "./wakes";
 
@@ -15,7 +20,9 @@ import { renderWake } from "./wakes";
 // the captain names it: a Crewmate tab line `/deploy staging` or
 // `$deploy $release-notes` carries each SKILL.md whole into the crewmate's
 // next turn, a task started from their typed `/deploy` carries it in its
-// first prompt, and a rebuilt conversation is served those skills again.
+// first prompt (and its retry too, never a review of it), a rebuilt
+// conversation is served those skills again, and the person's own skills
+// count while Global instructions and skills is on.
 
 fakeCrewTimersEachTest();
 
@@ -40,6 +47,19 @@ disable-model-invocation: true
 
 Read the branch's commits and write one release note in release-notes/changes/.
 `;
+
+// A user-only skill in the person's own skill folder.
+const SHIP_NOTES = `---
+name: ship-notes
+description: Write the notes for a release
+disable-model-invocation: true
+---
+
+Write the notes for release $ARGUMENTS.
+`;
+
+const ONE_PIXEL_PNG =
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HJ3AAAAAC0lEQVR42mNkAAIAAAoAAv/lxKUAAAAASUVORK5CYII=";
 
 /** A harness whose task working copies hold the deploy and release-notes skills. */
 function withSkills() {
@@ -120,29 +140,150 @@ describe("skills the captain names reach the crewmate (issue 1387)", () => {
     expect(crewmate.promptCalls[0]).toContain("Deploy staging to production:");
   });
 
-  it("serves a rebuilt conversation the skills the Crewmate tab named", async () => {
+  it("serves a Crewmate tab line that carries a picture through the lane", async () => {
     const { crewmate, h } = withSkills();
     const { taskId } = await h.supervisor.intake.commission({
       title: "Ship the release",
       intent: intentOf("Ship the release"),
     });
     await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(1));
-    expect(await h.supervisor.steer.steerFromCrewmateTab(taskId, "$release-notes")).toEqual({
-      ok: true,
+    await endTurn(crewmate, taskId, "Ready.");
+    expect(
+      await h.supervisor.steer.steerFromCrewmateTab(taskId, "/deploy staging", {
+        images: [{ mimeType: "image/png", data: ONE_PIXEL_PNG }],
+      }),
+    ).toEqual({ ok: true });
+    await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(2));
+    expect(crewmate.promptCalls[1]).toContain('<named_skill name="deploy"');
+    expect(crewmate.promptCalls[1]).toContain("Deploy staging to production:");
+  });
+
+  it("serves a rebuilt conversation the skills the Crewmate tab named, with their latest arguments", async () => {
+    const { crewmate, h } = withSkills();
+    const { taskId } = await h.supervisor.intake.commission({
+      title: "Ship the release",
+      intent: intentOf("Ship the release"),
     });
-    await vi.waitFor(() => expect(served(crewmate)).toContain('<named_skill name="release-notes"'));
-    expect(h.tasks.get(taskId)?.intent?.skills).toEqual([{ name: "release-notes", tab: true }]);
+    await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(1));
+    await h.supervisor.steer.steerFromCrewmateTab(taskId, "/deploy staging");
+    await vi.waitFor(() => expect(served(crewmate)).toContain("Deploy staging to production:"));
+    await h.supervisor.steer.steerFromCrewmateTab(taskId, "/deploy production and $lint");
+    await vi.waitFor(() =>
+      expect(served(crewmate)).toContain("Deploy production and $lint to production:"),
+    );
+    // Naming a skill in the tab leaves the task's intent as it was.
+    expect(h.tasks.get(taskId)?.intent?.skills).toBeUndefined();
     // The turn a replacing conversation opens on serves its restart row as
     // every turn is composed (`CrewSessions.withStandingNow`).
     const restart = conversationRestartWake({
       restart: { from: "earlier-conversation", changed: "context" },
       taskKey: "INF-1",
     });
-    const [row] = h.supervisor.sessions.withStandingNow(taskId, [restart]);
-    if (!row) throw new Error("The restart row was not served.");
-    expect(renderWake(row)).toContain('<named_skill name="release-notes"');
-    expect(renderWake(row)).toContain("Read the branch's commits and write one release note");
+    const restartText = () => {
+      const [row] = h.supervisor.sessions.withStandingNow(taskId, [restart]);
+      return row ? renderWake(row) : "";
+    };
+    await vi.waitFor(() =>
+      expect(restartText()).toContain("Deploy production and $lint to production:"),
+    );
+    const text = restartText();
+    expect(text).toContain("named these skills in the Crewmate tab earlier in this task");
+    expect(text).toContain("Do not redo what your task's record shows done");
+    expect(text.match(/<named_skill name="deploy"/g)).toHaveLength(1);
+    expect(text).not.toContain("Deploy staging");
+    // lint matched no skill and was reported on its own line; a restart does not repeat it.
+    expect(text).not.toContain("lint, which is not served");
     await h.supervisor.sessions.interruptCrewmate(taskId, "cancel");
     await tick();
+  });
+
+  it("starts a review from the merge card without the skills the build's ask named", async () => {
+    const { crewmate, h } = withSkills();
+    const builder = await h.supervisor.intake.commission({
+      title: "Ship the release",
+      intent: {
+        ...intentOf("/deploy staging"),
+        skills: [{ name: "deploy", arguments: "staging" }],
+      },
+    });
+    await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(1));
+    await endTurn(crewmate, builder.taskId, "Done.");
+    vi.mocked(h.workspace.branchHead).mockResolvedValue("a".repeat(40));
+    await h.supervisor.cardActions.merges.reviewFromCard(
+      { id: "merge-ship", taskId: builder.taskId, title: "Ship the release" } as Card,
+      builder.taskId,
+      "Review carefully",
+    );
+    const review = h.tasks.list().find((task) => task.title === "Review: Ship the release");
+    expect(review?.intent?.userWords).toBe("/deploy staging");
+    expect(review?.intent?.skills).toBeUndefined();
+    await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(2));
+    expect(crewmate.promptCalls[1]).not.toContain("<named_skill");
+  });
+
+  it("keeps the skills of the ask a stronger-model retry replaces", async () => {
+    const { h } = withSkills();
+    const previous = seedTask(h.tasks, {
+      id: "attempt1",
+      title: "Ship the release",
+      status: "idle",
+      difficulty: "medium",
+      intent: {
+        goal: "Ship the release",
+        userWords: "/deploy staging",
+        skills: [{ name: "deploy", arguments: "staging" }],
+      },
+    });
+    const fresh = await h.supervisor.intake.commission({
+      title: "Ship the release again",
+      intent: parseSpawnIntent({ goal: "Ship the release" }),
+      shape: { escalate_from: previous.key },
+      startAfter: { at: Date.UTC(2031, 0, 2) },
+    });
+    expect(h.tasks.get(fresh.taskId)?.intent?.skills).toEqual([
+      { name: "deploy", arguments: "staging" },
+    ]);
+  });
+
+  it("serves a user-only skill of the person's own only while Global instructions and skills is on", async () => {
+    const home = scratchDir("named-skills-home-");
+    const dir = join(home, ".claude", "skills", "ship-notes");
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, "SKILL.md"), SHIP_NOTES);
+    vi.stubEnv("HOME", home);
+    vi.stubEnv("USERPROFILE", home);
+    try {
+      for (const enabled of [true, false]) {
+        const crewmate = fakeCrewmate();
+        const h = setup(crewmate, {
+          personal: {
+            enabled: () => enabled,
+            version: () => ({ version: "a".repeat(64), since: 1_000, files: 1 }),
+          },
+        });
+        const { taskId } = await h.supervisor.intake.commission({
+          title: "Ship the release",
+          intent: intentOf("Ship the release"),
+        });
+        await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(1));
+        await h.supervisor.steer.steerFromCrewmateTab(taskId, "/ship-notes 2.4");
+        await vi.waitFor(() => expect(served(crewmate)).toContain("ship-notes"));
+        if (enabled) {
+          expect(served(crewmate)).toContain(
+            `<named_skill name="ship-notes" folder=${JSON.stringify(dir)}>`,
+          );
+          expect(served(crewmate)).toContain("Write the notes for release 2.4.");
+        } else {
+          expect(served(crewmate)).not.toContain("<named_skill");
+          expect(served(crewmate)).toContain(
+            "The captain also named the skill ship-notes, which is not served",
+          );
+        }
+        await h.supervisor.sessions.interruptCrewmate(taskId, "cancel");
+        await tick();
+      }
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });

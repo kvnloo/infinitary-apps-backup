@@ -118,6 +118,33 @@ describe("serving named skills (issue 1387)", () => {
     expect(text).toContain("release-notes/changes/.\n\nARGUMENTS: for 2.4");
   });
 
+  it("fills $ARGUMENTS[N] and $N from the words, and keeps the captain's $ signs as typed", () => {
+    const cwd = project({
+      greet:
+        "---\nname: greet\ndisable-model-invocation: true\n---\n\nGreet $0 in $ARGUMENTS[1]; all: $ARGUMENTS\n",
+    });
+    const text = namedSkillsText(
+      resolveNamedSkills(skillNamesIn(`/greet "Ana Lima" Portuguese $' $& costs`), { cwd }),
+    );
+    expect(text).toContain(`Greet Ana Lima in Portuguese; all: "Ana Lima" Portuguese $' $& costs`);
+    expect(text).not.toContain("ARGUMENTS:");
+  });
+
+  it("gives a leading /name's arguments as typed, code included", () => {
+    expect(skillNamesIn("/deploy `src/app.ts` to staging")).toEqual([
+      { name: "deploy", arguments: "`src/app.ts` to staging" },
+    ]);
+  });
+
+  it("tells a restarted conversation the skills were named earlier", () => {
+    const cwd = project({ deploy: DEPLOY });
+    const text = namedSkillsText(resolveNamedSkills([{ name: "deploy" }], { cwd }), {
+      earlier: true,
+    });
+    expect(text).toContain("named these skills in the Crewmate tab earlier in this task");
+    expect(text).not.toContain("in their own typed words");
+  });
+
   it("says why a named skill is not served", () => {
     const cwd = project({ deploy: DEPLOY });
     const missing = namedSkillsText(resolveNamedSkills([{ name: "lint" }], { cwd }));

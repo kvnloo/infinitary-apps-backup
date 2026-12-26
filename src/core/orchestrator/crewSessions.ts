@@ -77,7 +77,7 @@ import { keptOn, reopenedOn } from "./reopenedOn";
 import { noteOpenedAt, openOnLane } from "./repairConversations";
 import { foldStandingWords, restartStanding, rowsWithStanding } from "./restartStanding";
 import { restBuilder } from "./restingBuilder";
-import { rowsWithNamedSkills } from "./servedSkills";
+import { mayNameSkills, rowsWithNamedSkills } from "./servedSkills";
 import { noteSkippedProjectFiles } from "./skippedProjectFiles";
 import { ModelWaitError, NotAcceptedError, notAccepted, OpenedNothingError } from "./taskMoves";
 import { conversationRestartWake } from "./turnWakes";
@@ -711,16 +711,16 @@ export class CrewSessions {
     rows: readonly Row[],
   ): Row[] {
     const restarts = rows.some((row) => row.facts?.kind === "conversation-restart");
-    const named = rows.some(
-      (row) =>
-        row.facts?.kind === "conversation-restart" || row.facts?.kind === "crewmate-tab-line",
-    );
-    if (!named) return [...rows];
-    const record = this.core.options.tasks.get(taskId);
+    if (!rows.some((row) => mayNameSkills(row.facts))) return [...rows];
+    const tasks = this.core.options.tasks;
     const standing = restarts
-      ? rowsWithStanding(rows, restartStanding(this.core.options.tasks, record))
+      ? rowsWithStanding(rows, restartStanding(tasks, tasks.get(taskId)))
       : [...rows];
-    return rowsWithNamedSkills(standing, record, this.core.tasks.get(taskId)?.skillPlace);
+    return rowsWithNamedSkills(
+      standing,
+      () => tasks.crewmateTabWords(taskId),
+      this.core.tasks.get(taskId)?.skillPlace,
+    );
   }
 
   /**

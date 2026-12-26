@@ -82,12 +82,10 @@ export type SpawnConstraint = {
 export type SpawnIntentKind = "personal-ui";
 
 /**
- * A skill the captain named for the task (issue 1387, `namedSkills.ts`):
- * one their message named and the ask kept, served with the brief, or one a
- * Crewmate tab line named later (`tab`), which a restarted conversation is
- * served again since its brief does not hold it.
+ * A skill the captain's message named and the task's ask kept (issue 1387,
+ * `namedSkills.ts`), served with the brief.
  */
-export type IntentSkill = NamedSkill & { tab?: true };
+export type IntentSkill = NamedSkill;
 
 export type SpawnIntent = {
   goal: string;

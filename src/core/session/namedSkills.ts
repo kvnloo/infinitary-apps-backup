@@ -50,7 +50,8 @@ export function skillNamesIn(typed: string): NamedSkill[] {
   const named = new Map<string, NamedSkill>();
   const slash = LEADING_SLASH.exec(text);
   if (slash?.[1] && `/${slash[1]}` !== FEEDBACK_WORD) {
-    const args = (slash[2] ?? "").trim();
+    // Code only hides names; the arguments are the words as typed, code spans included.
+    const args = (LEADING_SLASH.exec(typed)?.[2] ?? "").trim();
     named.set(slash[1], { name: slash[1], ...(args ? { arguments: args } : {}) });
   }
   for (const match of text.matchAll(DOLLAR)) {
@@ -170,17 +171,38 @@ export function resolveNamedSkills(
 
 // i18n-exempt: served to the crewmate's model, never shown
 const NAMED_SKILLS_LEAD =
-  "The captain named these skills in their own typed words, so the app serves each one here whole, one kept for the user alone included. Follow each one now as part of your task, in the order named, with your own tools and under your usual rules; do not call a Skill tool for them, since their text is below. Where a skill says to run a command, run it with your shell if it fits your task.";
+  "The captain named these skills in their own typed words, so the app serves each one here whole, one kept for the user alone included. Follow each as their words ask, with your own tools and under your usual rules; do not call a Skill tool for them, since their text is below. Where a skill says to run a command, run it with your shell if it fits your task.";
+
+// i18n-exempt: served to the crewmate's model, never shown
+const EARLIER_SKILLS_LEAD =
+  "The captain named these skills in the Crewmate tab earlier in this task, so the app serves each one here again whole, with the arguments they gave it last. Do not redo what your task's record shows done; follow a skill again only where their words still ask for it. Do not call a Skill tool for them, since their text is below.";
+
+/** Words split as a shell does for `$ARGUMENTS[N]` and `$N`: on spaces, keeping a quoted span whole. */
+function argumentWords(args: string): string[] {
+  return [...args.matchAll(/"([^"]*)"|'([^']*)'|(\S+)/g)].map(
+    (match) => match[1] ?? match[2] ?? match[3] ?? "",
+  );
+}
+
+// Claude Code's substitutions: `$ARGUMENTS[N]` and `$N` read the Nth word,
+// `$ARGUMENTS` all of them.
+const ARGUMENT_PLACE = /\$ARGUMENTS\[(\d+)\]|\$ARGUMENTS|\$(\d+)(?!\d)/g;
 
 /** A served skill's text with what Claude Code fills in: its arguments and its own folder. */
 function filled(skill: Extract<ResolvedSkill, { dir: string }>): string {
   const args = skill.arguments ?? "";
-  const text = skill.text
-    .trimEnd()
-    .replaceAll(`\${CLAUDE_SKILL_DIR}`, skill.dir)
-    .replaceAll("$ARGUMENTS", args);
+  const words = argumentWords(args);
+  const trimmed = skill.text.trimEnd();
+  const hasPlace = new RegExp(ARGUMENT_PLACE.source).test(trimmed);
+  // Replacer functions, so `$&` or `$'` in the captain's words stay as typed.
+  const text = trimmed
+    .replaceAll(`\${CLAUDE_SKILL_DIR}`, () => skill.dir)
+    .replace(ARGUMENT_PLACE, (_place, index?: string, digit?: string) => {
+      const at = index ?? digit;
+      return at === undefined ? args : (words[Number(at)] ?? "");
+    });
   // As Claude Code does, arguments a skill names no place for follow its text.
-  return args && !skill.text.includes("$ARGUMENTS") ? `${text}\n\nARGUMENTS: ${args}` : text;
+  return args && !hasPlace ? `${text}\n\nARGUMENTS: ${args}` : text;
 }
 
 /**
@@ -188,7 +210,10 @@ function filled(skill: Extract<ResolvedSkill, { dir: string }>): string {
  * served one's text in its folder's tag, then one line for each name not
  * served, with the reason; undefined when nothing was named.
  */
-export function namedSkillsText(resolved: readonly ResolvedSkill[]): string | undefined {
+export function namedSkillsText(
+  resolved: readonly ResolvedSkill[],
+  options?: { earlier?: true },
+): string | undefined {
   if (resolved.length === 0) return undefined;
   const served = resolved.filter(
     (skill): skill is Extract<ResolvedSkill, { dir: string }> => "dir" in skill,
@@ -200,7 +225,7 @@ export function namedSkillsText(resolved: readonly ResolvedSkill[]): string | un
   const parts: string[] = [];
   if (served.length > 0)
     parts.push(
-      NAMED_SKILLS_LEAD,
+      options?.earlier ? EARLIER_SKILLS_LEAD : NAMED_SKILLS_LEAD,
       ...served.map(
         (skill) =>
           `<named_skill name=${JSON.stringify(skill.name)} folder=${JSON.stringify(skill.dir)}>\n${filled(skill)}\n</named_skill>`,

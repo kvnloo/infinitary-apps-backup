@@ -4,6 +4,7 @@ import type { OverridableHold } from "@shared/holds";
 import { type Said, said, saidLine } from "@shared/i18n/said";
 import type { ReasoningPick } from "@shared/modelSlots";
 import type { PlacementRequirements } from "@shared/placement";
+import { CREWMATE_TAB_VIA } from "@shared/provenance";
 import type { RepoView } from "@shared/repos";
 import type { WorkShape } from "@shared/routingPolicy";
 import type {
@@ -25,7 +26,6 @@ import { savedShortTitle, savedTaskTitle, shortTitleRefusal } from "@shared/task
 import type { RepetitionNotice, ToolObservation } from "@shared/toolCompletion";
 import { recordsCopy } from "../computers/recordsCopy";
 import type { BriefPart, SpawnIntent } from "../orchestrator/intentBrief";
-import type { NamedSkill } from "../session/namedSkills";
 import { isHostRaisedShape } from "../storage/changeStore";
 import type { AppDatabase } from "../storage/db";
 import type { KeptKeyOf, KeptNoteKey } from "../storage/keptLines";
@@ -33,6 +33,7 @@ import type { RowScrub } from "../storage/outsideDataScrub";
 import { withPresentationReads } from "../storage/presentationReads";
 import type { HeldRecords } from "../storage/projectedRecords";
 import type { ProjectRecord, ProjectStore } from "../storage/projectStore";
+import { spanWords } from "../storage/sentFiles";
 import { writeStamp } from "../storage/statements";
 import type {
   ConcernedTaskEvent,
@@ -1502,28 +1503,16 @@ export class TaskService {
   }
 
   /**
-   * Keeps the skills a Crewmate tab line named on the task's intent (issue
-   * 1387), so a conversation that replaces this one is served them again. A
-   * name the intent already holds keeps its first naming. Writes nothing
-   * else, and nothing when every name is held.
+   * The words the captain typed on each of the task's Crewmate tab lines, in
+   * the order sent: their original input where the record keeps it, else
+   * the span of the steer's text that holds them.
    */
-  keepTabSkills(id: string, named: readonly NamedSkill[]): void {
-    this.writer.write(() => {
-      const record = this.writer.store.get(id);
-      if (!record) return;
-      const held = record.intent?.skills ?? [];
-      const fresh = named.filter((skill) => !held.some((kept) => kept.name === skill.name));
-      if (fresh.length === 0) return;
-      this.writer.patch(id, {
-        intent: {
-          goal: record.intent?.goal ?? record.goal ?? record.title,
-          userWords: record.intent?.userWords ?? "",
-          ...record.intent,
-          skills: [...held, ...fresh.map((skill) => ({ ...skill, tab: true as const }))],
-        },
-        updatedAt: this.writer.now(),
-      });
-    })();
+  crewmateTabWords(id: string): string[] {
+    return this.writer.events.listOfKinds(id, ["steered"]).flatMap((event) => {
+      if (event.actor !== "captain" || event.data?.via !== CREWMATE_TAB_VIA) return [];
+      const words = this.writer.events.captainText(id, event.id) ?? spanWords(event);
+      return words ? [words] : [];
+    });
   }
 
   /** The origin a crewmate filed this row from (`crewFilings.ts`). */
