@@ -9,7 +9,8 @@ import { type FakePage, harness } from "../../../tests/helpers/taskBrowserStandI
  * Google's "This browser or app may not be secure" page, and the step stayed
  * blocked with nothing from Infinitary saying why or what to do. INF-12544
  * reproduced it on the built-in engine only; Google accepts the installed
- * Google Chrome. The addresses are the ones Google served in that run.
+ * Google Chrome with a window. Outside issue #2122's check met the same
+ * refusal in a Chrome with no window. The addresses are the ones Google served in that run.
  */
 
 const SIGN_IN =
@@ -19,11 +20,12 @@ const REJECTED =
 const BUILT_IN: HostBrowserEngine = { kind: "built-in", fallback: "not-installed" };
 const CHROME: HostBrowserEngine = { kind: "chrome", version: "158.0.8127.108" };
 
-async function held(engine: HostBrowserEngine) {
+async function held(engine: HostBrowserEngine, { hidden = false } = {}) {
   const h = harness({ engine });
   const browser = h.browsers.forTask("t1");
   await browser.navigate({ url: SIGN_IN });
   const page = h.pages[0] as FakePage;
+  if (engine.kind !== "built-in" && !hidden) page.showWindow = async () => undefined;
   const handle = { session: h.browsers.session, generation: 1 };
   expect(await h.browsers.takeControl("t1", handle)).toEqual({ ok: true });
   return { ...h, browser, page, handle };
@@ -35,7 +37,7 @@ function googleAnswers(page: FakePage, url: string): void {
   page.opened.onNavigated(url);
 }
 
-describe("Google's refusal of a sign-in in the built-in engine", () => {
+describe("Google's refusal of a sign-in in a task's browser", () => {
   it("marks the captain's view once Google refuses, never on its sign-in page", async () => {
     const { browsers, page } = await held(BUILT_IN);
     expect(browsers.fact("t1")).not.toHaveProperty("googleRefused");
@@ -61,6 +63,18 @@ describe("Google's refusal of a sign-in in the built-in engine", () => {
     );
     expect(look).toContain("Asking the captain to sign in again in this browser cannot help.");
     expect(look).toContain("installing or updating Google Chrome");
+  });
+
+  it("tells the crewmate that a hidden Chrome is refused too, and that Hide task browsers is the way", async () => {
+    const { browsers, browser, page, handle } = await held(CHROME, { hidden: true });
+    googleAnswers(page, REJECTED);
+    // The view's line says to install Chrome, which is not the way here.
+    expect(browsers.fact("t1")).not.toHaveProperty("googleRefused");
+    await browsers.returnControl("t1", handle);
+    const look = (await browser.inspect({})).text;
+    expect(look).toContain("Asking the captain to sign in again in this browser cannot help.");
+    expect(look).toContain("turning off Hide task browsers in Settings, Integrations");
+    expect(look).not.toContain("installing or updating Google Chrome");
   });
 
   it("says nothing in an installed Google Chrome, which Google accepts", async () => {

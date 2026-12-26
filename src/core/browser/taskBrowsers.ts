@@ -60,7 +60,7 @@ import { checkOpenable, decidePageRequest, headersOf, originKey, pageBlock } fro
 import { PageDiagnostics } from "./diagnostics";
 import { captainEngineRefusal } from "./engineRefusal";
 import { saveDownload } from "./evidenceFiles";
-import { onGoogleRefusal } from "./googleRefusal";
+import { googleRefusalIn } from "./googleRefusal";
 import { HiddenKeys } from "./hiddenKeys";
 import { RefBook } from "./outline";
 import { PageActions } from "./pageActions";
@@ -486,7 +486,8 @@ export class TaskBrowsers {
           }
         : {}),
       ...this.blockOf(browser),
-      ...(onGoogleRefusal(addressOf(browser, browser.current), browser.pages[0]?.page.engine)
+      ...(googleRefusalIn(addressOf(browser, browser.current), browser.pages[0]?.page) ===
+      "built-in"
         ? { googleRefused: true as const }
         : {}),
       ...(this.rules().httpLocked ? { httpLocked: true as const } : {}),

@@ -20,7 +20,7 @@ import {
 } from "./browserRecord";
 import { browserCommand } from "./commandWords";
 import { type BrowserAnswer, heldRefusal, refused } from "./crewmateCommands";
-import { googleRefusalPageWords, onGoogleRefusal } from "./googleRefusal";
+import { googleRefusalIn, googleRefusalPageWords } from "./googleRefusal";
 import { askedAppWords, blockedPageWords } from "./pageNotices";
 import { signInSite } from "./webSignIns";
 
@@ -218,10 +218,7 @@ export class BrowserControl {
       // A page left on an address the browser refuses, such as a sign-in's
       // return to a program on this computer, says why in the first look.
       const block = this.core.pageBlockOf(browser);
-      const google = onGoogleRefusal(
-        addressOf(browser, browser.current),
-        browser.pages[0]?.page.engine,
-      );
+      const google = googleRefusalIn(addressOf(browser, browser.current), browser.pages[0]?.page);
       browser.request = undefined;
       browser.returns += 1;
       // The newest return decides, after any move of its own to another profile.
@@ -232,7 +229,7 @@ export class BrowserControl {
         else browser.hiddenAddresses.delete(address);
       }
       this.handBack(taskId, browser, {
-        notice: `${options.hidePage ? RETURNED_HIDDEN_NOTICE : RETURNED_NOTICE}${askedApp ? `\n${askedAppWords(askedApp)}` : ""}${block ? `\n${blockedPageWords(block, heldHttp)}` : ""}${google ? `\n${googleRefusalPageWords()}` : ""}${moved ? `\n${moved}` : ""}`,
+        notice: `${options.hidePage ? RETURNED_HIDDEN_NOTICE : RETURNED_NOTICE}${askedApp ? `\n${askedAppWords(askedApp)}` : ""}${block ? `\n${blockedPageWords(block, heldHttp)}` : ""}${google ? `\n${googleRefusalPageWords(google)}` : ""}${moved ? `\n${moved}` : ""}`,
         note: said("recordNoteHostBrowserControlReturned"),
         returned: {
           site: siteOf(addressOf(browser, browser.current)),

@@ -1678,13 +1678,25 @@ It uses its installed browser identity and does not suppress its automation indi
 ### Google's sign-in
 
 Google refuses a sign-in from a browser built into an app, at the address step, with its own page "Couldn't sign you in: This browser or app may not be secure" (`/v3/signin/rejected` on accounts.google.com).
-It refuses the built-in engine there, whatever the page's identity says, and accepts the installed Google Chrome.
+It refuses the built-in engine there,
+whatever the page's identity says,
+and accepts the installed Google Chrome with a window;
+while Hide task browsers starts that one without,
+Google refuses it too ("Hidden task browsers").
 The built-in engine never poses as Google Chrome: Google's rule is against embedded browsers, and sites see the engine that runs the page.
 So a Google sign-in in a task browser needs Google Chrome on the computer the browser runs on.
 
-While a page rests on that refusal and the browser's first page runs the built-in engine (`onGoogleRefusal`, `src/core/browser/googleRefusal.ts`), its fact carries `googleRefused` (`browser-google-refused` in `src/shared/contract-changes/`), and the view's line under the row says Google refuses browsers built into apps and that task browsers use Google Chrome once it is on the browser's computer; while the captain holds the page, it says to install Chrome there and return control.
+While a page rests on that refusal and the browser's first page runs the built-in engine (`googleRefusalIn`,
+`src/core/browser/googleRefusal.ts`),
+its fact carries `googleRefused` (`browser-google-refused` in `src/shared/contract-changes/`),
+and the view's line under the row says Google refuses browsers built into apps and that task browsers use Google Chrome once it is on the browser's computer;
+while the captain holds the page,
+it says to install Chrome there and return control.
 The crewmate's first look after the return says the same in its words: asking the captain again in this browser cannot help, its report names installing or updating Chrome, and once Chrome is there a stopped and reopened browser uses it.
-An installed engine on that page shows no line, since nothing has shown Google refusing one.
+An installed browser on that page shows no line.
+In a hidden one, whose page has no `showWindow`, the crewmate's first look after the return says that Google refuses a browser with no window, that asking the captain again in it cannot help,
+and that its report names turning off Hide task browsers, after which a stopped and reopened browser has a window.
+Nothing has shown Google refusing an installed browser with a window, so nothing is said there.
 
 ### The person's own browser on a Mac
 
@@ -1757,7 +1769,7 @@ A hidden browser gives up three things:
 
 - Google refuses a new sign-in there, at the address step, with the page "Google's sign-in" describes, because Chrome's own user agent then reads `HeadlessChrome`.
   The host sets no user agent, so sites see the browser that is running; another site that reads it may refuse the browser too.
-  A Google sign-in is made with the setting off, and one already kept stays in the profile.
+  A Google sign-in is made with the setting off, as the crewmate is told when the captain returns the refused page, and one already kept stays in the profile.
 - A passkey request is answered as unavailable while the captain holds the page too, since the system's prompt needs a window to show in (`showWindow` is absent, `src/main/host/chrome/chromePage.ts`).
 - An organization's Chrome policy that turns headless mode off keeps the browser from starting, so the next engine opens instead ("Installed browser engines").
 
