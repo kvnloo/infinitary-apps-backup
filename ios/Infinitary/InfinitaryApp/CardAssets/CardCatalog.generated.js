@@ -66455,6 +66455,77 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `${command}: tell Infinitary's maker about a problem or an idea`;
   }
+  function composerHintQueued(input) {
+    const key = input.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يُرسل بعد التحويل إلى نص · ${key} يبقيه هنا`;
+      case "cs":
+        return `odešle se po přepisu · ${key} nechá text tady`;
+      case "de":
+        return `wird nach dem Umwandeln gesendet · ${key} lässt den Text hier`;
+      case "es":
+        return `se envía al terminar de transcribir · ${key} lo deja aquí`;
+      case "fr":
+        return `envoyé une fois transcrit · ${key} le garde ici`;
+      case "ja":
+        return `文字起こしが終わると送信 · ${key} でここに残す`;
+      case "ko":
+        return `받아쓰기가 끝나면 보내기 · ${key} 키로 여기에 남기기`;
+      case "pl":
+        return `wyśle się po transkrypcji · ${key} zostawia tekst tutaj`;
+      case "pt-BR":
+        return `envia após transcrever · ${key} deixa o texto aqui`;
+      case "ru":
+        return `отправится после распознавания · ${key} оставит текст здесь`;
+      case "vi":
+        return `gửi khi chép lời xong · ${key} giữ lại ở đây`;
+      case "zh-Hans":
+        return `转写完成后发送 · ${key} 保留在这里`;
+      case "zh-Hant":
+        return `轉成文字後送出 · ${key} 留在這裡`;
+      case "en-XA":
+        return `[šéñðš öñçé ţŕáñšçŕîƀéð · ${key} ķééþš îţ ĥéŕé ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮sends once transcribed · ‬${key}‮ keeps it here‬`;
+    }
+    return `sends once transcribed · ${key} keeps it here`;
+  }
+  function composerHintQueuedShort() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يُرسل بعد التحويل إلى نص`;
+      case "cs":
+        return `odešle se po přepisu`;
+      case "de":
+        return `sendet nach Umwandlung`;
+      case "es":
+        return `se envía al transcribir`;
+      case "fr":
+        return `envoyé une fois transcrit`;
+      case "ja":
+        return `文字起こし後に送信`;
+      case "ko":
+        return `받아쓰기 후 보내기`;
+      case "pl":
+        return `wyśle się po transkrypcji`;
+      case "pt-BR":
+        return `envia após transcrever`;
+      case "ru":
+        return `отправка после текста`;
+      case "vi":
+        return `gửi khi chép lời xong`;
+      case "zh-Hans":
+        return `转写完成后发送`;
+      case "zh-Hant":
+        return `轉成文字後送出`;
+      case "en-XA":
+        return `[šéñðš öñçé ţŕáñšçŕîƀéð ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮sends once transcribed‬`;
+    }
+    return `sends once transcribed`;
+  }
   function composerHintReplaces() {
     switch (currentLanguage()) {
       case "ar":
@@ -334065,6 +334136,41 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `Not now`;
   }
+  function shellVoiceNothingHeard() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُسمع أي كلام، لذلك لم تُرسل رسالتك.`;
+      case "cs":
+        return `Nebylo nic slyšet, takže se zpráva neodeslala.`;
+      case "de":
+        return `Es war nichts zu hören, deshalb wurde deine Nachricht nicht gesendet.`;
+      case "es":
+        return `No se oyó nada, así que tu mensaje no se envió.`;
+      case "fr":
+        return `Rien n’a été entendu, votre message n’a donc pas été envoyé.`;
+      case "ja":
+        return `何も聞き取れなかったため、メッセージは送信していません。`;
+      case "ko":
+        return `들린 말이 없어서 메시지를 보내지 않았어요.`;
+      case "pl":
+        return `Nic nie było słychać, więc wiadomość nie została wysłana.`;
+      case "pt-BR":
+        return `Nada foi ouvido, então sua mensagem não foi enviada.`;
+      case "ru":
+        return `Ничего не было слышно, поэтому сообщение не отправлено.`;
+      case "vi":
+        return `Không nghe thấy gì nên tin nhắn của bạn chưa được gửi.`;
+      case "zh-Hans":
+        return `没有听到任何话，所以你的消息没有发送。`;
+      case "zh-Hant":
+        return `沒有聽到任何話，所以你的訊息沒有送出。`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ ŵáš ĥéáŕð, šö ýöûŕ ɱéššáĝé ŵáš ñöţ šéñţ. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing was heard, so your message was not sent.‬`;
+    }
+    return `Nothing was heard, so your message was not sent.`;
+  }
   function shellVoiceOpenSettings() {
     switch (currentLanguage()) {
       case "ar":
@@ -366478,6 +366584,8 @@ var PhoneCardCatalog = (function(exports) {
     composerFolderNotProject,
     composerFolderProject,
     composerHintFeedback,
+    composerHintQueued,
+    composerHintQueuedShort,
     composerHintReplaces,
     composerHintSendsAsNew,
     composerLines,
@@ -373507,6 +373615,7 @@ var PhoneCardCatalog = (function(exports) {
     shellVoiceMicUnavailable,
     shellVoiceModelSize,
     shellVoiceNotNow,
+    shellVoiceNothingHeard,
     shellVoiceOpenSettings,
     shellVoiceOpenWindowsSettings,
     starAskButton,
@@ -375968,6 +376077,8 @@ var PhoneCardCatalog = (function(exports) {
     "composerFolderNotProject": [],
     "composerFolderProject": [],
     "composerHintFeedback": ["command"],
+    "composerHintQueued": ["key"],
+    "composerHintQueuedShort": [],
     "composerHintReplaces": [],
     "composerHintSendsAsNew": [],
     "composerLines": ["count"],
@@ -382997,6 +383108,7 @@ var PhoneCardCatalog = (function(exports) {
     "shellVoiceMicUnavailable": [],
     "shellVoiceModelSize": [],
     "shellVoiceNotNow": [],
+    "shellVoiceNothingHeard": [],
     "shellVoiceOpenSettings": [],
     "shellVoiceOpenWindowsSettings": [],
     "starAskButton": [],
@@ -385463,6 +385575,8 @@ var PhoneCardCatalog = (function(exports) {
     composerFolderNotProject,
     composerFolderProject,
     composerHintFeedback,
+    composerHintQueued,
+    composerHintQueuedShort,
     composerHintReplaces,
     composerHintSendsAsNew,
     composerLines,
@@ -392492,6 +392606,7 @@ var PhoneCardCatalog = (function(exports) {
     shellVoiceMicUnavailable,
     shellVoiceModelSize,
     shellVoiceNotNow,
+    shellVoiceNothingHeard,
     shellVoiceOpenSettings,
     shellVoiceOpenWindowsSettings,
     starAskButton,

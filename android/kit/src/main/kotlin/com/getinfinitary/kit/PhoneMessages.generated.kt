@@ -10123,6 +10123,7 @@ object PhoneMessages {
     fun `shellVoiceMicUnavailable`(): String = PhoneWords.format("shellVoiceMicUnavailable", listOf())
     fun `shellVoiceModelSize`(): String = PhoneWords.format("shellVoiceModelSize", listOf())
     fun `shellVoiceNotNow`(): String = PhoneWords.format("shellVoiceNotNow", listOf())
+    fun `shellVoiceNothingHeard`(): String = PhoneWords.format("shellVoiceNothingHeard", listOf())
     fun `shellVoiceOpenSettings`(): String = PhoneWords.format("shellVoiceOpenSettings", listOf())
     fun `shellVoiceOpenWindowsSettings`(): String = PhoneWords.format("shellVoiceOpenWindowsSettings", listOf())
     fun `starAskButton`(): String = PhoneWords.format("starAskButton", listOf())

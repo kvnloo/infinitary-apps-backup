@@ -10795,6 +10795,7 @@
     <string name="shellVoiceMicUnavailable">無法使用麥克風。你仍然可以用打字的。</string>
     <string name="shellVoiceModelSize">1.6 GB</string>
     <string name="shellVoiceNotNow">暫時不要</string>
+    <string name="shellVoiceNothingHeard">沒有聽到任何話，所以你的訊息沒有送出。</string>
     <string name="shellVoiceOpenSettings">開啟系統設定</string>
     <string name="shellVoiceOpenWindowsSettings">開啟 Windows 設定</string>
     <string name="starAskButton">在 GitHub 上點星</string>

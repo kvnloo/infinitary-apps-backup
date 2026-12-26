@@ -12480,6 +12480,7 @@
     <string name="shellVoiceMicUnavailable">الميكروفون غير متاح. لا يزال بإمكانك الكتابة.</string>
     <string name="shellVoiceModelSize">1.6 غ.ب</string>
     <string name="shellVoiceNotNow">ليس الآن</string>
+    <string name="shellVoiceNothingHeard">لم يُسمع أي كلام، لذلك لم تُرسل رسالتك.</string>
     <string name="shellVoiceOpenSettings">فتح إعدادات النظام</string>
     <string name="shellVoiceOpenWindowsSettings">فتح إعدادات Windows</string>
     <string name="starAskButton">ضع نجمة على GitHub</string>

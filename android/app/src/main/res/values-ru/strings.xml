@@ -11806,6 +11806,7 @@
     <string name="shellVoiceMicUnavailable">Микрофон недоступен. Вы по-прежнему можете печатать.</string>
     <string name="shellVoiceModelSize">1,6 ГБ</string>
     <string name="shellVoiceNotNow">Не сейчас</string>
+    <string name="shellVoiceNothingHeard">Ничего не было слышно, поэтому сообщение не отправлено.</string>
     <string name="shellVoiceOpenSettings">Открыть Системные настройки</string>
     <string name="shellVoiceOpenWindowsSettings">Открыть Параметры Windows</string>
     <string name="starAskButton">Поставить звезду на GitHub</string>

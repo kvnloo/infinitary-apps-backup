@@ -10123,6 +10123,7 @@ public enum PhoneMessages {
     public static func `shellVoiceMicUnavailable`() -> String { PhoneWords.format("shellVoiceMicUnavailable", []) }
     public static func `shellVoiceModelSize`() -> String { PhoneWords.format("shellVoiceModelSize", []) }
     public static func `shellVoiceNotNow`() -> String { PhoneWords.format("shellVoiceNotNow", []) }
+    public static func `shellVoiceNothingHeard`() -> String { PhoneWords.format("shellVoiceNothingHeard", []) }
     public static func `shellVoiceOpenSettings`() -> String { PhoneWords.format("shellVoiceOpenSettings", []) }
     public static func `shellVoiceOpenWindowsSettings`() -> String { PhoneWords.format("shellVoiceOpenWindowsSettings", []) }
     public static func `starAskButton`() -> String { PhoneWords.format("starAskButton", []) }
@@ -21016,6 +21017,7 @@ extension PhoneWords {
         "shellVoiceMicUnavailable": [],
         "shellVoiceModelSize": [],
         "shellVoiceNotNow": [],
+        "shellVoiceNothingHeard": [],
         "shellVoiceOpenSettings": [],
         "shellVoiceOpenWindowsSettings": [],
         "starAskButton": [],

@@ -11132,6 +11132,7 @@
     <string name="shellVoiceMicUnavailable">The microphone is unavailable. You can still type.</string>
     <string name="shellVoiceModelSize">1.6 GB</string>
     <string name="shellVoiceNotNow">Not now</string>
+    <string name="shellVoiceNothingHeard">Nothing was heard, so your message was not sent.</string>
     <string name="shellVoiceOpenSettings">Open System Settings</string>
     <string name="shellVoiceOpenWindowsSettings">Open Windows Settings</string>
     <string name="starAskButton">Star on GitHub</string>

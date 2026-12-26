@@ -9482,6 +9482,7 @@
   {"said":{"m":"shellVoiceMicUnavailable"},"words":"The microphone is unavailable. You can still type."},
   {"said":{"m":"shellVoiceModelSize"},"words":"1.6 GB"},
   {"said":{"m":"shellVoiceNotNow"},"words":"Not now"},
+  {"said":{"m":"shellVoiceNothingHeard"},"words":"Nothing was heard, so your message was not sent."},
   {"said":{"m":"shellVoiceOpenSettings"},"words":"Open System Settings"},
   {"said":{"m":"shellVoiceOpenWindowsSettings"},"words":"Open Windows Settings"},
   {"said":{"m":"starAskButton"},"words":"Star on GitHub"},

@@ -11806,6 +11806,7 @@
     <string name="shellVoiceMicUnavailable">Mikrofon jest niedostępny. Nadal możesz pisać.</string>
     <string name="shellVoiceModelSize">1,6 GB</string>
     <string name="shellVoiceNotNow">Nie teraz</string>
+    <string name="shellVoiceNothingHeard">Nic nie było słychać, więc wiadomość nie została wysłana.</string>
     <string name="shellVoiceOpenSettings">Otwórz Ustawienia systemowe</string>
     <string name="shellVoiceOpenWindowsSettings">Otwórz Ustawienia systemu Windows</string>
     <string name="starAskButton">Dodaj gwiazdkę na GitHubie</string>

@@ -11806,6 +11806,7 @@
     <string name="shellVoiceMicUnavailable">Mikrofon není k dispozici. Psát můžete i tak.</string>
     <string name="shellVoiceModelSize">1,6 GB</string>
     <string name="shellVoiceNotNow">Teď ne</string>
+    <string name="shellVoiceNothingHeard">Nebylo nic slyšet, takže se zpráva neodeslala.</string>
     <string name="shellVoiceOpenSettings">Otevřít Nastavení systému</string>
     <string name="shellVoiceOpenWindowsSettings">Otevřít Nastavení Windows</string>
     <string name="starAskButton">Dát hvězdičku na GitHubu</string>
