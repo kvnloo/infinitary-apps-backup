@@ -30,6 +30,7 @@ export function startHomeQuotaReadings({
   step,
   emit,
   onRefreshed,
+  onPushed,
   copies,
   computers,
 }: {
@@ -45,6 +46,8 @@ export function startHomeQuotaReadings({
   emit: CoreEventSink;
   /** After each new snapshot is scored, before the windows hear of it. */
   onRefreshed: () => void;
+  /** After the windows heard of a new snapshot. */
+  onPushed: () => void;
   copies: QuotaOptions["copies"];
   computers: QuotaOptions["computers"];
 }) {
@@ -60,6 +63,7 @@ export function startHomeQuotaReadings({
         placedWork.observe("home", snapshot);
         onRefreshed();
         emit("inf:quota", snapshot);
+        onPushed();
       }),
     allowanceReaderOffers: () => settings.allowanceReaderOffers(),
     step,

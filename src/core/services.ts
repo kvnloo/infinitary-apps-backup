@@ -105,6 +105,7 @@ import { startHomePolicy } from "./policy/homePolicy";
 import { startLocalYes } from "./policy/localYesWiring";
 import { ShellPreferencesService } from "./preferences/shellPreferences";
 import { type BudgetCopy, budgetCopiesOf } from "./quota/budgetRows";
+import { startComputerQuotas } from "./quota/computerQuotas";
 import { lateHomeCredits, startHomeCredits } from "./quota/homeCredits";
 import { claudeLoginFoldersOf } from "./quota/homeQuota";
 import { startHomeQuotaReadings } from "./quota/homeQuotaReadings";
@@ -449,6 +450,8 @@ async function buildServices(
   // Each computer that runs work, whose accounts follow the home's on the
   // first mate's allowance line (docs/quota.md, "Offering a reader").
   let workComputers: () => Computer[] = () => [];
+  // Late-bound: every computer's allowance is composed once its devices are up.
+  let quotasMoved = () => {};
   // The quota sensor, its catalog and the readings sessions push (docs/quota.md).
   const { homeQuota, laidBudgets } = startHomeQuotaReadings({
     paths,
@@ -465,6 +468,7 @@ async function buildServices(
       onQuotaRefreshed();
       reconcileFirstRun();
     },
+    onPushed: () => quotasMoved(),
     copies: () => budgetCopies(),
     computers: () => workComputers(),
   });
@@ -537,6 +541,7 @@ async function buildServices(
     shellGroups,
     emit,
     broadcastEvent,
+    signInsPushed: () => quotasMoved(),
     // A computer's Codex and Grok lists are judged by this Mac's rail.
     protectedIds: (providerId) => slots.protectedIds(providerId),
     laid: laidBudgets,
@@ -561,6 +566,14 @@ async function buildServices(
     reachOf,
     signIns: deviceSignIns,
   } = homeDevices;
+  const computerQuotas = startComputerQuotas({
+    ownName: () => devices.names.own() ?? sourceComputer,
+    homeQuota,
+    devices,
+    deviceSignIns,
+    emit,
+  });
+  quotasMoved = () => computerQuotas.changed();
   budgetCopies = () => deviceSignIns.view().flatMap((computer) => budgetCopiesOf(computer.signIns));
   const deviceById = (id: string) => devices.list().find((device) => device.id === id);
   // A phone that left the list drops its Diagnostics install ID
@@ -1729,6 +1742,7 @@ async function buildServices(
     broadcastEvent,
     activityRun: eventSeam.activityRun,
     quota,
+    computerQuotas,
     // Settings refreshes each list in the background at most every ten ticks (10 min packaged).
     allowanceOpened: () => {
       void readStale(SETTINGS_READ_GAP_TICKS * ticker.periodMs);
