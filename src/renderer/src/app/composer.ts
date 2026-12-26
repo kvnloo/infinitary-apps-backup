@@ -19,7 +19,6 @@ import { RecognizerError } from "@shared/voiceRecognizer";
 import { isPreparing, MAIN_FILES_KEY } from "../attachments/intake";
 import type { ImageAttachment } from "../design";
 import { changesOff, isView, messagesWhileReading } from "../devices/viewWords";
-import { voiceController } from "../voice/voiceController";
 import { messageProjectFilter } from "./projectFocus";
 import { isHeldEntry, shownEntry } from "./stack";
 import type { ShellGet, ShellSet, ShellState } from "./store";
@@ -315,41 +314,6 @@ export function takePictures(
   return takeWithinBudget(held, items, sets, reserved);
 }
 
-/**
- * Ends the recording and transcribes it. `use` gets the words only while
- * dictation is on and this recording is still the current one; a failure
- * says so under the input, and the transcript is never left pending.
- */
-export function transcribeRecording(
-  set: ShellSet,
-  get: ShellGet,
-  held: boolean,
-  use: (text: string | null, current: () => boolean) => unknown,
-): void {
-  const generation = get().voiceGeneration;
-  const current = () => generation === get().voiceGeneration;
-  set((s) => ({
-    recording: false,
-    transcribing: true,
-    // The message box takes focus with the recording's end, not only with its
-    // words, so an Enter pressed meanwhile never presses a card's button.
-    ...(s.voiceField === null ? { focusRequest: s.focusRequest + 1 } : {}),
-  }));
-  void voiceController
-    .finish(held)
-    .then((text) => (get().dictation?.enabled && current() ? use(text, current) : undefined))
-    .catch((error: unknown) => {
-      if (!get().dictation?.enabled || !current()) return;
-      set({
-        voiceNotice: { kind: "error", message: transcribeFailedWords(error) },
-      });
-    })
-    .finally(() => {
-      // A send still waiting here has no words to go with.
-      if (current()) set({ transcribing: false, queuedSend: null });
-    });
-}
-
 export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
   return {
     inputText: "",
@@ -514,151 +478,6 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
     dismissComposerNotice: () => set({ composerNotice: null }),
     keystroke: () => set((s) => ({ kick: s.kick + 1 })),
     submit: () => {
-      // Attachments are read at send time, not submit time: a paste that
-      // lands while a recording transcribes still rides the turn.
-      // `draft` is what goes back in the composer if the turn cannot leave.
-      const sendTurn = (draft: string, aim: MessageAim): Promise<void> | undefined => {
-        const pastes = get().pastes;
-        const attachedFiles = get().attachedFiles;
-        const text = composeTurnText(draft, []);
-        const attachments = get().attachments;
-        const imgs = attachments.length
-          ? attachments.map((a) => ({
-              mimeType: a.mimeType,
-              data: a.data,
-              ...(a.name ? { name: a.name } : {}),
-            }))
-          : undefined;
-        if (!text && !imgs && !pastes.length && !attachedFiles.length) return undefined;
-        if (firstRunUnread(get())) {
-          set({ inputText: draft, sendWaiting: true });
-          return undefined;
-        }
-        if (isPreparing(MAIN_FILES_KEY)) {
-          set({ inputText: draft, composerNotice: "files-preparing" });
-          return undefined;
-        }
-        // The home a view sends to may have changed since the pictures or files were taken.
-        const sets = takesPictureSets(get());
-        if (!messagePicturesGo(attachments.length, picturesBytes(attachments), sets)) {
-          set({ inputText: draft, composerNotice: picturesRefusal(sets) });
-          return undefined;
-        }
-        if (attachedFiles.length > 0 && !takesAnyFiles(get())) {
-          set({ inputText: draft, composerNotice: "file-other-mac" });
-          return undefined;
-        }
-        // A home that does not take a whole set takes a message in one frame, and the link
-        // refuses one past it whole (docs/connection.md, "A request longer than a frame").
-        if (isView(get().thisMac) && !sets && !fitsOneFrame(text, pastes, imgs)) {
-          set({ inputText: draft, composerNotice: "too-large-for-home" });
-          return undefined;
-        }
-        if (text.length > CONVERSE_TEXT_MAX_CHARS) {
-          // The core would refuse it; refuse before clearing, so it stays.
-          set({ inputText: draft, composerNotice: "too-long" });
-          return undefined;
-        }
-        // Two versions apart, the first mate there still hears plain words,
-        // and nothing else (`messages-while-reading`, docs/view.md "Read only").
-        const wordsOnly = messagesWhileReading(get().thisMac);
-        if (wordsOnly && (imgs || pastes.length || attachedFiles.length)) {
-          set({ inputText: draft, composerNotice: "words-only" });
-          return undefined;
-        }
-        if (changesOff(get().thisMac) && !(wordsOnly && text)) {
-          // The Mac this one controls is out of reach: nothing leaves, nothing
-          // is queued for later, and the words stay (docs/view.md).
-          set({ inputText: draft, composerNotice: "away" });
-          return undefined;
-        }
-        const { visibleCardId, taskId, pastCardId, filter } = aim;
-        // A plain-words send to a first mate two versions apart replaces nothing.
-        const replaces = wordsOnly ? undefined : (get().replacing ?? undefined);
-        const sent = { text: draft, pastes, attachedFiles, attachments };
-        const roundsBefore = get().lastTurnSeq;
-        set((s) => ({
-          inputText: "",
-          attachments: [],
-          pastes: [],
-          attachedFiles: [],
-          inputCaret: null,
-          composerNotice: null,
-          lastSent: sent,
-          replacing: null,
-          submitted: s.submitted + 1,
-          focusRequest: s.focusRequest + 1,
-        }));
-        get().markFirstTurn();
-        // Keep send(text) for the empty-stack case; object form carries the
-        // optional on-screen card id or task id (and any pasted images/files).
-        const turn =
-          !wordsOnly &&
-          (imgs ||
-            pastes.length ||
-            attachedFiles.length ||
-            visibleCardId ||
-            taskId ||
-            pastCardId ||
-            filter.focusedProjectId ||
-            filter.allProjects ||
-            replaces)
-            ? {
-                text: text || undefined,
-                ...(pastes.length
-                  ? { files: pastes.map(({ text, name }) => ({ text, ...(name ? { name } : {}) })) }
-                  : {}),
-                ...(attachedFiles.length ? { attachedFiles: attachedFiles.map(toTurnFile) } : {}),
-                images: imgs,
-                visibleCardId,
-                taskId,
-                pastCardId,
-                ...filter,
-                ...(replaces ? { replaces } : {}),
-              }
-            : text;
-        return window.infinitary.conversation.send(turn).then(
-          async () => {
-            // The core answers once the message is saved, and its receipt
-            // (`user_turn`) brought the message's id for Up. The last turn is
-            // read again for a receipt not seen yet, and for a replacement,
-            // whose older round only the core's answer marks taken back.
-            if (replaces || get().lastTurnSeq === roundsBefore) await get().loadLastTurn();
-            const askId = get().lastTurn?.askId;
-            if (get().lastSent === sent && askId) set({ lastSent: { ...sent, askId } });
-          },
-          (caught: unknown) => {
-            // A turn the core never took. An empty composer gets it back; a
-            // newer draft is never overwritten, and the turn waits in the
-            // recall slot instead.
-            const composerNotice =
-              caught instanceof Error && caught.message.includes(FRAME_REFUSAL)
-                ? "too-large-for-home"
-                : "not-sent";
-            const now = get();
-            if (
-              !now.inputText.trim() &&
-              now.attachments.length === 0 &&
-              now.pastes.length === 0 &&
-              now.attachedFiles.length === 0 &&
-              !recordingIntoMain(now)
-            ) {
-              set((s) => ({
-                inputText: draft,
-                pastes,
-                attachedFiles,
-                attachments,
-                inputCaret: draft.length,
-                composerNotice,
-                focusRequest: s.focusRequest + 1,
-                focusCaret: { request: s.focusRequest + 1, at: draft.length },
-              }));
-            } else {
-              set({ composerNotice });
-            }
-          },
-        );
-      };
       const aim = get().queuedSend ?? messageAim(get());
       if (recordingIntoMain(get()) || transcribingIntoMain(get())) {
         set({ queuedSend: aim });
@@ -666,7 +485,144 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
         return;
       }
       set({ queuedSend: null });
-      void sendTurn(get().inputText, aim);
+      const { inputText: draft, pastes, attachedFiles, attachments } = get();
+      const text = composeTurnText(draft, []);
+      const imgs = attachments.length
+        ? attachments.map((a) => ({
+            mimeType: a.mimeType,
+            data: a.data,
+            ...(a.name ? { name: a.name } : {}),
+          }))
+        : undefined;
+      if (!text && !imgs && !pastes.length && !attachedFiles.length) return;
+      if (firstRunUnread(get())) {
+        set({ sendWaiting: true });
+        return;
+      }
+      if (isPreparing(MAIN_FILES_KEY)) {
+        set({ composerNotice: "files-preparing" });
+        return;
+      }
+      // The home a view sends to may have changed since the pictures or files were taken.
+      const sets = takesPictureSets(get());
+      if (!messagePicturesGo(attachments.length, picturesBytes(attachments), sets)) {
+        set({ composerNotice: picturesRefusal(sets) });
+        return;
+      }
+      if (attachedFiles.length > 0 && !takesAnyFiles(get())) {
+        set({ composerNotice: "file-other-mac" });
+        return;
+      }
+      // A home that does not take a whole set takes a message in one frame, and the link
+      // refuses one past it whole (docs/connection.md, "A request longer than a frame").
+      if (isView(get().thisMac) && !sets && !fitsOneFrame(text, pastes, imgs)) {
+        set({ composerNotice: "too-large-for-home" });
+        return;
+      }
+      if (text.length > CONVERSE_TEXT_MAX_CHARS) {
+        // The core would refuse it; refuse before clearing, so it stays.
+        set({ composerNotice: "too-long" });
+        return;
+      }
+      // Two versions apart, the first mate there still hears plain words,
+      // and nothing else (`messages-while-reading`, docs/view.md "Read only").
+      const wordsOnly = messagesWhileReading(get().thisMac);
+      if (wordsOnly && (imgs || pastes.length || attachedFiles.length)) {
+        set({ composerNotice: "words-only" });
+        return;
+      }
+      if (changesOff(get().thisMac) && !(wordsOnly && text)) {
+        // The Mac this one controls is out of reach: nothing leaves, nothing
+        // is queued for later, and the words stay (docs/view.md).
+        set({ composerNotice: "away" });
+        return;
+      }
+      const { visibleCardId, taskId, pastCardId, filter } = aim;
+      // A plain-words send to a first mate two versions apart replaces nothing.
+      const replaces = wordsOnly ? undefined : (get().replacing ?? undefined);
+      const sent = { text: draft, pastes, attachedFiles, attachments };
+      const roundsBefore = get().lastTurnSeq;
+      set((s) => ({
+        inputText: "",
+        attachments: [],
+        pastes: [],
+        attachedFiles: [],
+        inputCaret: null,
+        composerNotice: null,
+        lastSent: sent,
+        replacing: null,
+        submitted: s.submitted + 1,
+        focusRequest: s.focusRequest + 1,
+      }));
+      get().markFirstTurn();
+      // Keep send(text) for the empty-stack case; object form carries the
+      // optional on-screen card id or task id (and any pasted images/files).
+      const turn =
+        !wordsOnly &&
+        (imgs ||
+          pastes.length ||
+          attachedFiles.length ||
+          visibleCardId ||
+          taskId ||
+          pastCardId ||
+          filter.focusedProjectId ||
+          filter.allProjects ||
+          replaces)
+          ? {
+              text: text || undefined,
+              ...(pastes.length
+                ? { files: pastes.map(({ text, name }) => ({ text, ...(name ? { name } : {}) })) }
+                : {}),
+              ...(attachedFiles.length ? { attachedFiles: attachedFiles.map(toTurnFile) } : {}),
+              images: imgs,
+              visibleCardId,
+              taskId,
+              pastCardId,
+              ...filter,
+              ...(replaces ? { replaces } : {}),
+            }
+          : text;
+      void window.infinitary.conversation.send(turn).then(
+        async () => {
+          // The core answers once the message is saved, and its receipt
+          // (`user_turn`) brought the message's id for Up. The last turn is
+          // read again for a receipt not seen yet, and for a replacement,
+          // whose older round only the core's answer marks taken back.
+          if (replaces || get().lastTurnSeq === roundsBefore) await get().loadLastTurn();
+          const askId = get().lastTurn?.askId;
+          if (get().lastSent === sent && askId) set({ lastSent: { ...sent, askId } });
+        },
+        (caught: unknown) => {
+          // A turn the core never took. An empty composer gets it back; a
+          // newer draft is never overwritten, and the turn waits in the
+          // recall slot instead.
+          const composerNotice =
+            caught instanceof Error && caught.message.includes(FRAME_REFUSAL)
+              ? "too-large-for-home"
+              : "not-sent";
+          const now = get();
+          if (
+            !now.inputText.trim() &&
+            now.attachments.length === 0 &&
+            now.pastes.length === 0 &&
+            now.attachedFiles.length === 0 &&
+            !recordingIntoMain(now)
+          ) {
+            set((s) => ({
+              inputText: draft,
+              pastes,
+              attachedFiles,
+              attachments,
+              inputCaret: draft.length,
+              composerNotice,
+              focusRequest: s.focusRequest + 1,
+              focusCaret: { request: s.focusRequest + 1, at: draft.length },
+            }));
+          } else {
+            set({ composerNotice });
+          }
+        },
+      );
     },
   };
 }
