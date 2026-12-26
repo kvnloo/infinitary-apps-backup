@@ -12,6 +12,7 @@ import { join } from "node:path";
 import type { SavedHooks } from "@shared/hooks";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { ResolveClaudeSettings } from "../claude/claudeAccess";
+import { checkBeforeFinish } from "./finishHooks";
 import { HomeHooks, HooksRefused } from "./homeHooks";
 import { afterCall, beforeCall, type CrewHooks } from "./hookStep";
 
@@ -139,6 +140,24 @@ describe("a person's hook", () => {
     expect(hooks.runsFor(null)).toEqual([]);
     await turnOnFirst(hooks);
     expect(hooks.runsFor(null).map((hook) => hook.event)).toEqual(["Stop"]);
+  });
+
+  // The same plan: "send stop_hook_active on a repeat, as Claude Code does".
+  // A script written for Claude Code reads it to refuse once and let the retry go.
+  it("tells a Stop hook when the step before was refused, and starts over once one leaves", async () => {
+    const once = script(
+      "once.sh",
+      `case "$(cat)" in *'"stop_hook_active":true'*) exit 0 ;; esac; echo "run the tests" >&2; exit 2`,
+    );
+    const hooks = store({ Stop: [{ hooks: [{ type: "command", command: once }] }] });
+    await turnOnFirst(hooks);
+    const report = checkBeforeFinish(
+      { onReport: async () => "sent" },
+      { hooks: crewHooks(hooks), cwd: work, backend: "pi" },
+    ).onReport;
+    await expect(report?.("Done.")).rejects.toThrow("run the tests");
+    await expect(report?.("Done.")).resolves.toBe("sent");
+    await expect(report?.("Done.")).rejects.toThrow("run the tests");
   });
 
   // Only what was shown runs: a command cut to fit, or a file too large to

@@ -3,7 +3,7 @@ import type { HookRun } from "@shared/hooks";
 import type { KeptValidationInput } from "@shared/liveValidation";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import type { CrewmateToolDelegate, DeclaredCardInput } from "../session/tools";
+import type { DeclaredCardInput, ServedToolDelegate } from "../session/tools";
 import type { ReportDeclaration } from "../tasks/taskTurns";
 import { checkBeforeFinish } from "./finishHooks";
 
@@ -72,7 +72,7 @@ const wait = { reason: "Pick the plan on my card." };
 const checkBack = { minutes: 10, waitingFor: "the build" };
 const workWait = { observation: "The registry is down.", cheapestWay: "Wait for it." };
 
-type Step = { name: string; covered: boolean; do: (at: CrewmateToolDelegate) => unknown };
+type Step = { name: string; covered: boolean; do: (at: ServedToolDelegate) => unknown };
 
 const report = (name: string, covered: boolean, declared?: ReportDeclaration): Step => ({
   name: `report: ${name}`,

@@ -189,12 +189,7 @@ export function checkBeforeFinish(
               : undefined;
             const shown = await callWithSignal(onCard, [card], signal);
             if (!said) return shown;
-            if (typeof shown === "object")
-              return "line" in shown
-                ? { ...shown, line: `${shown.line}\n${said}` }
-                : "mutation" in shown
-                  ? { ...shown, note: `${shown.note}\n${said}` }
-                  : { mutation: shown, note: said };
+            if (typeof shown === "object") return { mutation: shown, note: said };
             return shown ? { shown, line: said } : shown;
           },
         }

@@ -20,6 +20,8 @@ export const FINISHED_TEXT = "The hull is sounded and sealed.";
 export const finishResults: string[] = [];
 
 export function finishHooks(sealed: string): Scenario {
+  // A repeated round runs in the same worker: it must never read the last round's results.
+  finishResults.length = 0;
   const outcome: ScriptedCall = {
     name: "emit_card",
     args: { id: "hull-outcome", title: OUTCOME_TITLE, body: "<p>Every plank rings true.</p>" },
