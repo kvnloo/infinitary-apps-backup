@@ -129147,6 +129147,9 @@
           "privateDetailsShown": {
             "type": "boolean"
           },
+          "quietMode": {
+            "type": "boolean"
+          },
           "ambientMusic": {
             "type": "boolean"
           },
@@ -142010,6 +142013,9 @@
               "privateDetailsShown": {
                 "type": "boolean"
               },
+              "quietMode": {
+                "type": "boolean"
+              },
               "ambientMusic": {
                 "type": "boolean"
               },
@@ -144009,6 +144015,9 @@
             "type": "boolean"
           },
           "privateDetailsShown": {
+            "type": "boolean"
+          },
+          "quietMode": {
             "type": "boolean"
           },
           "ambientMusic": {
@@ -146665,6 +146674,9 @@
                 "type": "boolean"
               },
               "privateDetailsShown": {
+                "type": "boolean"
+              },
+              "quietMode": {
                 "type": "boolean"
               },
               "ambientMusic": {
@@ -171004,6 +171016,7 @@
                       "crew-labels",
                       "crew-grouping",
                       "side-by-side-views",
+                      "quiet-mode",
                       "card-view",
                       "ambient-music",
                       "ambient-own-style",
@@ -171721,6 +171734,7 @@
                       "crew-labels",
                       "crew-grouping",
                       "side-by-side-views",
+                      "quiet-mode",
                       "card-view",
                       "ambient-music",
                       "ambient-own-style",
@@ -172654,6 +172668,7 @@
                       "crew-labels",
                       "crew-grouping",
                       "side-by-side-views",
+                      "quiet-mode",
                       "card-view",
                       "ambient-music",
                       "ambient-own-style",
@@ -209087,6 +209102,7 @@
                       "crew-labels",
                       "crew-grouping",
                       "side-by-side-views",
+                      "quiet-mode",
                       "card-view",
                       "ambient-music",
                       "ambient-own-style",
@@ -209804,6 +209820,7 @@
                       "crew-labels",
                       "crew-grouping",
                       "side-by-side-views",
+                      "quiet-mode",
                       "card-view",
                       "ambient-music",
                       "ambient-own-style",
@@ -210597,6 +210614,7 @@
                       "crew-labels",
                       "crew-grouping",
                       "side-by-side-views",
+                      "quiet-mode",
                       "card-view",
                       "ambient-music",
                       "ambient-own-style",
@@ -210981,6 +210999,9 @@
                 "type": "boolean"
               },
               "privateDetailsShown": {
+                "type": "boolean"
+              },
+              "quietMode": {
                 "type": "boolean"
               },
               "ambientMusic": {

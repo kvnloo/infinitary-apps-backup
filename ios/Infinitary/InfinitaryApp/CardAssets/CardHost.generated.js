@@ -16079,6 +16079,34 @@ ${FRAME_KEYBOARD_SCRIPT}
       risk: "view",
       keys: [{ key: "m", meta: true, alt: true, shift: true }]
     },
+    // Settings → Appearance's Quiet mode, and the top bar's quiet marker
+    // (docs/quiet-mode.md). No default keys.
+    "cards.quiet": {
+      get label() {
+        return m.commandCardsQuiet();
+      },
+      get searchWords() {
+        return searchWords(m.commandCardsQuietWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: []
+    },
+    "cards.quiet-show": {
+      get label() {
+        return m.commandCardsQuietShow();
+      },
+      get searchWords() {
+        return searchWords(m.commandCardsQuietShowWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: []
+    },
     "cards.done": {
       get label() {
         return m.commandCardsDone();
@@ -17580,6 +17608,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     "crew-labels": true,
     "crew-grouping": true,
     "side-by-side-views": true,
+    "quiet-mode": true,
     "card-view": true,
     "ambient-music": true,
     // Saves only: panelChange.ts refuses a panel's `remove`, since a panel never deletes.

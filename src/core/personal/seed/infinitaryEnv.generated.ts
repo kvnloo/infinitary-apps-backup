@@ -1654,6 +1654,7 @@ declare module "@infinitary/contracts" {
     | "project-runs-on"
     | "project-settings"
     | "projects-folder"
+    | "quiet-mode"
     | "refresh-usage"
     | "release-page"
     | "runbook"
