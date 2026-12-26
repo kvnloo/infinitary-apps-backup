@@ -782,6 +782,7 @@ export class CrewSupervisor {
       backendOf: (taskId) => this.tasks.get(taskId)?.backend,
       wordsOf: (taskId) => this.appToolWordsOf(taskId),
       workspaceRetired: (taskId) => this.settling.closing.workspaceRetired(taskId),
+      skillPlaceOf: (taskId) => this.tasks.get(taskId)?.skillPlace,
       ruleNotesSection: (taskId) =>
         this.ruleNotes?.briefSection(taskId) ?? Promise.resolve(undefined),
     });

@@ -354,6 +354,11 @@ export type CaptainFacts =
        * the record cite as theirs, so a file's content is never quoted as something they typed.
        */
       files?: string;
+      /**
+       * The text of the skills the line names (`namedSkills.ts`), read as the turn serving this
+       * row is composed (`CrewSessions.withStandingNow`); never queued or saved.
+       */
+      skills?: string;
     }
   | {
       /**
@@ -1164,6 +1169,7 @@ export const CAPTAIN_WORDS: KindWords<CaptainFacts> = {
       CREWMATE_TAB_STEER_LEAD,
       typedWords(crewmateTabLine(facts)),
       ...(facts.files ? [facts.files] : []),
+      ...(facts.skills ? [facts.skills] : []),
     ].join("\n"),
   "thread-reply": (facts) =>
     [

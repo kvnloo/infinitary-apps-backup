@@ -13,6 +13,7 @@ import { type AppToolWordsMode, appTool, appToolWordsMode } from "../axi/appTool
 import { ANSWER_CARD_AUTHORING, ANSWER_HANDOFF, BASIS_HANDOFF } from "../prompts/cardContract";
 import { BRIEF_CARRIED_LEAD } from "../prompts/choiceCarried";
 import { localTimeZoneName } from "../prompts/timeZone";
+import type { NamedSkill } from "../session/namedSkills";
 import { RESULT_WORDS, resultText } from "../tasks/taskResult";
 import {
   CONSTRAINT_TEXT,
@@ -80,12 +81,21 @@ export type SpawnConstraint = {
  */
 export type SpawnIntentKind = "personal-ui";
 
+/**
+ * A skill the captain named for the task (issue 1387, `namedSkills.ts`):
+ * one their message named and the ask kept, served with the brief, or one a
+ * Crewmate tab line named later (`tab`), which a restarted conversation is
+ * served again since its brief does not hold it.
+ */
+export type IntentSkill = NamedSkill & { tab?: true };
+
 export type SpawnIntent = {
   goal: string;
   userWords: string;
   constraints?: SpawnConstraint[];
   deliveryNote?: string;
   kind?: SpawnIntentKind;
+  skills?: IntentSkill[];
 };
 
 /** A constraint of a retired kind as the free constraint saying the same; undefined for any other. */

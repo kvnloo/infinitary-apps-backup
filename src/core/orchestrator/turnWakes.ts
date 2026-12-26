@@ -219,6 +219,12 @@ export type TurnFacts =
        * composed (`CrewSessions.withStandingNow`); never queued or saved.
        */
       now?: RestartStanding;
+      /**
+       * The skills the captain named in the Crewmate tab, which the brief does
+       * not hold, as the turn serving this row is composed
+       * (`CrewSessions.withStandingNow`); never queued or saved.
+       */
+      skills?: string;
     };
 
 /**
@@ -404,6 +410,7 @@ export const TURN_WORDS: KindWords<TurnFacts> = {
       ...(facts.reviewRest ? { reviewRest: true as const } : {}),
       ...(facts.earlier ? { earlier: facts.earlier } : {}),
       ...(facts.now ? { now: facts.now } : {}),
+      ...(facts.skills ? { skills: facts.skills } : {}),
     }),
   "turn-resumed": (facts) =>
     facts.stopped === "time-limit"

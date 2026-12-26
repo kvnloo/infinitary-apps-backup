@@ -77,6 +77,7 @@ import { keptOn, reopenedOn } from "./reopenedOn";
 import { noteOpenedAt, openOnLane } from "./repairConversations";
 import { foldStandingWords, restartStanding, rowsWithStanding } from "./restartStanding";
 import { restBuilder } from "./restingBuilder";
+import { rowsWithNamedSkills } from "./servedSkills";
 import { noteSkippedProjectFiles } from "./skippedProjectFiles";
 import { ModelWaitError, NotAcceptedError, notAccepted, OpenedNothingError } from "./taskMoves";
 import { conversationRestartWake } from "./turnWakes";
@@ -305,6 +306,15 @@ export class CrewSessions {
     const optedIn = this.core.options.personalResourcesEnabled?.() === true;
     spec.personalResources = !spec.fenced && !policy.disablePersonalResources && optedIn;
     if (policy.disableClaudePluginSkills) spec.noClaudePluginSkills = true;
+    task.skillPlace =
+      crewmate.machineId === LOCAL_MACHINE_ID
+        ? {
+            cwd: spec.cwd,
+            ...(spec.noRepositorySkills ? { noRepositorySkills: true as const } : {}),
+            ...(spec.personalResources ? { personalResources: true } : {}),
+            ...(spec.personalRoot !== undefined ? { personalRoot: spec.personalRoot } : {}),
+          }
+        : { elsewhere: true };
     const summaryPoint = this.core.options.summaryPoint;
     if (summaryPoint) {
       // Automatic stays the spec's own rule, read from what it was served.
@@ -692,18 +702,25 @@ export class CrewSessions {
   /**
    * `rows` as the turn composed now serves them: each restart's row with the
    * task's list and policies read at this moment (`restartStanding`), so the
-   * conversation that replaced the earlier one reads them after its brief.
-   * The copies are never written back.
+   * conversation that replaced the earlier one reads them after its brief,
+   * and the skills the captain named read now against the skills the open
+   * session is served (`servedSkills.ts`). The copies are never written back.
    */
   withStandingNow<Row extends Pick<InboxRow, "facts">>(
     taskId: string,
     rows: readonly Row[],
   ): Row[] {
-    if (!rows.some((row) => row.facts?.kind === "conversation-restart")) return [...rows];
-    return rowsWithStanding(
-      rows,
-      restartStanding(this.core.options.tasks, this.core.options.tasks.get(taskId)),
+    const restarts = rows.some((row) => row.facts?.kind === "conversation-restart");
+    const named = rows.some(
+      (row) =>
+        row.facts?.kind === "conversation-restart" || row.facts?.kind === "crewmate-tab-line",
     );
+    if (!named) return [...rows];
+    const record = this.core.options.tasks.get(taskId);
+    const standing = restarts
+      ? rowsWithStanding(rows, restartStanding(this.core.options.tasks, record))
+      : [...rows];
+    return rowsWithNamedSkills(standing, record, this.core.tasks.get(taskId)?.skillPlace);
   }
 
   /**

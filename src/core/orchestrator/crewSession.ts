@@ -441,6 +441,8 @@ export function crewmateRestartText(input: {
   earlier?: string;
   /** The task's list and policies as the turn serving this is composed; none for a review. */
   now?: RestartStanding;
+  /** The skills the captain named in the Crewmate tab, served again since the brief does not hold them. */
+  skills?: string;
 }): string {
   const { restart } = input;
   const standing = input.now ? restartStandingWords(input.now, input.brief) : "";
@@ -486,6 +488,7 @@ export function crewmateRestartText(input: {
         ]
       : []),
     ...(standing ? [standing] : []),
+    ...(input.skills ? [input.skills] : []),
     "The message that brought you back follows.",
   ].join("\n\n");
 }

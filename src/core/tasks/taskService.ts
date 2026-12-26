@@ -25,6 +25,7 @@ import { savedShortTitle, savedTaskTitle, shortTitleRefusal } from "@shared/task
 import type { RepetitionNotice, ToolObservation } from "@shared/toolCompletion";
 import { recordsCopy } from "../computers/recordsCopy";
 import type { BriefPart, SpawnIntent } from "../orchestrator/intentBrief";
+import type { NamedSkill } from "../session/namedSkills";
 import { isHostRaisedShape } from "../storage/changeStore";
 import type { AppDatabase } from "../storage/db";
 import type { KeptKeyOf, KeptNoteKey } from "../storage/keptLines";
@@ -1498,6 +1499,31 @@ export class TaskService {
   /** A follow-up the crewmate found (`crewFilings.ts`). */
   fileFollowup(input: FileFollowupInput): FileFollowupResult {
     return this.filings.fileFollowup(input);
+  }
+
+  /**
+   * Keeps the skills a Crewmate tab line named on the task's intent (issue
+   * 1387), so a conversation that replaces this one is served them again. A
+   * name the intent already holds keeps its first naming. Writes nothing
+   * else, and nothing when every name is held.
+   */
+  keepTabSkills(id: string, named: readonly NamedSkill[]): void {
+    this.writer.write(() => {
+      const record = this.writer.store.get(id);
+      if (!record) return;
+      const held = record.intent?.skills ?? [];
+      const fresh = named.filter((skill) => !held.some((kept) => kept.name === skill.name));
+      if (fresh.length === 0) return;
+      this.writer.patch(id, {
+        intent: {
+          goal: record.intent?.goal ?? record.goal ?? record.title,
+          userWords: record.intent?.userWords ?? "",
+          ...record.intent,
+          skills: [...held, ...fresh.map((skill) => ({ ...skill, tab: true as const }))],
+        },
+        updatedAt: this.writer.now(),
+      });
+    })();
   }
 
   /** The origin a crewmate filed this row from (`crewFilings.ts`). */

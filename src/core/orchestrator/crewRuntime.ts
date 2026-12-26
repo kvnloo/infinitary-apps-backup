@@ -7,6 +7,7 @@ import type { InterruptEventData, SteerEventData } from "@shared/provenance";
 import { type AppToolWordsMode, withAppToolWords } from "../axi/appToolWords";
 import type { OrderTooLongError } from "../connection/orderFrame";
 import type { CrewFolders } from "../prompts/crewGuides";
+import type { ServedSkillPlace } from "../session/namedSkills";
 import type { OpenReads } from "../session/openReads";
 import type { BackgroundJobName, ModelSession } from "../session/session";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -250,6 +251,12 @@ export type TaskRuntime = {
    * (docs/axi-commands.md, "The switch"). Its wakes render in the same words.
    */
   appToolWords?: AppToolWordsMode;
+  /**
+   * Where the open conversation's session finds the skills it is served, as
+   * its spec held them at the open, so a skill the captain names is matched
+   * against those alone (`namedSkills.ts`).
+   */
+  skillPlace?: ServedSkillPlace;
   workspace?: TaskWorkspace;
   session?: ModelSession;
   /** Why the current conversation opened, including ids minted on its first turn. */
