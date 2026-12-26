@@ -165,7 +165,9 @@ async function run(profileDir: string, order: readonly Step[]): Promise<Step[]> 
     engine.open(input).then(
       (page) => {
         underWay -= 1;
-        const chrome = started[Number(page.engine?.version.split(".").at(-1))];
+        const by = page.engine;
+        const chrome =
+          by && by.kind !== "built-in" ? started[Number(by.version.split(".").at(-1))] : undefined;
         open.set(own, { page, chrome });
         if (alone && chrome?.hidden !== hidden)
           wrong.push(`browser ${own} opened alone with the setting's old answer`);
