@@ -159,7 +159,7 @@ describe("an upstream contribution asked for as a draft", () => {
       liveValidation: { ...noSurfaceProof(head), permissions },
     });
     await service.checkTool.checkForCrew(task.id);
-    expect(await open(words)).toContain("already open");
+    expect(await open(words)).toContain(DRAFT_OPEN_WORDS.kept);
     expect(forge.calls.filter((call) => call.startsWith("markReady"))).toEqual([]);
     expect(forge.change?.draft).toBe(true);
   });

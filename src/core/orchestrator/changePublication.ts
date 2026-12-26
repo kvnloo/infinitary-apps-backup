@@ -1108,10 +1108,12 @@ export class ChangePublication {
       this.checks.noteChange(record.id, { change, forge });
       if (credit)
         this.options.tasks.delivery.recordChangeEvidence(taskId, { contributionCredit: credit });
+      const upstream = contributesUpstream(current.delivery?.contribution);
       const next = [
         credit?.uncredited ? uncreditedCommitWords(credit) : "",
-        input.draft ? (change.draft ? DRAFT_OPEN_WORDS.kept : DRAFT_OPEN_WORDS.hostReady) : "",
-        contributesUpstream(current.delivery?.contribution)
+        input.draft && !change.draft ? DRAFT_OPEN_WORDS.hostReady : "",
+        upstream && change.draft ? DRAFT_OPEN_WORDS.kept : "",
+        upstream
           ? CONTRIBUTION_DELIVERY_WORDS
           : `Read its checks with ${appTool("check_change")}. If the rest of your work needs this merged first, list it in the story's afterMerge and end this task with the merge card after the checks pass.`,
         this.readiness.readinessProblem(taskId, change),
