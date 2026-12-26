@@ -31,6 +31,7 @@ import { cutText } from "@shared/textCut";
 import type { WebReadAsk } from "@shared/writeAsk";
 import { parseWithZodRefusal } from "@shared/zodRefusal";
 import { appTool, keepAppToolMentions } from "../axi/appToolWords";
+import { reportFinishes } from "../hooks/finishHooks";
 import { crewmateCardPicturesDir } from "../paths";
 import {
   verifyKeptValidationEvidence,
@@ -556,7 +557,7 @@ export class ReportIntake {
     // INF-11899 part F: a run no read could judge past inconclusive says so
     // at once, with what passes, instead of waiting on a reader.
     const held = input.kind === "run" ? proofReadHold(recorded) : undefined;
-    return `${this.recordExplicitReport(task, text, summary, declaration, responseText)} Validation recorded at ${recordedAt}.${approvedFrom}${held ? ` ${held.words}` : ""}`;
+    return `${this.recordExplicitReport(task, text, summary, { ...declaration, ...(reportFinishes(declared) ? { finishes: true as const } : {}) }, responseText)} Validation recorded at ${recordedAt}.${approvedFrom}${held ? ` ${held.words}` : ""}`;
   }
 
   /**
@@ -890,6 +891,7 @@ export class ReportIntake {
       ...(captainWords ? { captainWordsFrom: captainWords.from, captainWords } : {}),
       ...(result ? { result } : {}),
       ...(checkBack ? { checkBack } : {}),
+      ...(declared?.finishes ? { finishes: true as const } : {}),
     };
     const withWhole = () => (Object.keys(whole).length ? { whole } : {});
     if (declared?.finished) return { finished: true, ...needs, ...withWhole() };

@@ -153,14 +153,23 @@ export class ReportSorting {
     // check-back, and 27 of its 42 rounds read no new code.
     const runs = this.noteWorkRuns(task, declared, turn.closingText === true);
     const open = builder !== undefined && this.core.openReviewOf(builder.id) !== undefined;
-    const hands = open && !runs;
-    if (builder && open && !hands) {
-      const held = this.core.reviews.answerReturn(builder, false, turn.heard);
+    // Only the Stop hook that never ran holds it: its version waits for a
+    // checked report, but new proof at a version the reviewer already read
+    // hands over no unchecked work.
+    const proofOnly =
+      runs &&
+      this.unchecked(task.id, declared, turn.closingText === true) &&
+      !this.stillRuns(task.id, declared, turn.closingText === true);
+    const hands = open && (!runs || proofOnly);
+    const keep = (kept: TaskRecord) => {
+      const held = this.core.reviews.answerReturn(kept, false, turn.heard);
       if (held === "held" || held === "backlog") returned = held;
-    }
+    };
+    if (builder && open && !hands) keep(builder);
     if (builder && hands) {
       try {
-        returned = await this.core.reviews.returnToReview(builder, report, turn.heard);
+        returned = await this.core.reviews.returnToReview(builder, report, turn.heard, proofOnly);
+        if (proofOnly && returned === "none") keep(builder);
         if (
           returned === "returned" &&
           !declared?.needsFirstmate &&
@@ -258,10 +267,20 @@ export class ReportSorting {
     declared: ReportDeclaration | undefined,
     closingText: boolean,
   ): boolean {
-    if (this.unchecked(taskId, declared, closingText)) return false;
+    return (
+      !this.unchecked(taskId, declared, closingText) &&
+      !this.stillRuns(taskId, declared, closingText)
+    );
+  }
+
+  private stillRuns(
+    taskId: string,
+    declared: ReportDeclaration | undefined,
+    closingText: boolean,
+  ): boolean {
     const checkBack = declared?.checkBack !== undefined;
-    if (!checkBack && !closingText) return true;
-    return !this.core.options.tasks.readProjection(() =>
+    if (!checkBack && !closingText) return false;
+    return this.core.options.tasks.readProjection(() =>
       workStillRuns({
         ...this.core.ladder.witnesses(taskId, this.core.now()),
         checkBack,
@@ -347,7 +366,9 @@ export class ReportSorting {
         (pending && record
           ? (this.core.reviews.answerReturn(
               record,
-              this.answers(task.id, declared, closingText === true),
+              this.answers(task.id, declared, closingText === true) ||
+                (!this.stillRuns(task.id, declared, closingText === true) &&
+                  this.core.reviews.hasUnreadProof(record, head)),
               task.explicitHeard,
             ) ?? "none")
           : "none"),

@@ -1,5 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import type { HookRun } from "@shared/hooks";
 import type { LiveValidation, ValidationScenario } from "@shared/liveValidation";
 import { describe, expect, it, type Mock, vi } from "vitest";
@@ -16,9 +18,11 @@ import {
 import { gitRepo } from "../../../tests/helpers/crewHarnessGit";
 import { standingApproval } from "../../../tests/helpers/settleHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
+import { crewmateCardPicturesDir } from "../paths";
 import { CLOSE_CARD_TOOL, EMIT_CARD_TOOL } from "../pi/cardTool";
 import { bindTool } from "../session/tools";
 import { decideValidation, recordValidation } from "../tasks/liveValidation";
+import type { ReportDeclaration } from "../tasks/taskTurns";
 import type { CrewmateSpec } from "./crewSession";
 import { REVIEW_HANDOFF_NEXT, REVIEW_NEW_HEAD_NEXT } from "./reportWakes";
 import { Reviews } from "./reviews";
@@ -323,6 +327,105 @@ describe("a builder's no-commit answer to its review's findings (INF-9867)", () 
       await env.builderReports("call", HAND_OVER);
       expect(env.rereads()).toHaveLength(1);
       expect(env.rereads()[0]).toContain(HAND_OVER);
+    } finally {
+      env.repo.dispose();
+    }
+  });
+
+  // The independent review of issue #2112's change: a record on its own runs
+  // no Stop hook, and the reviewer still has to read it (INF-11899 part F).
+  it("returns new proof at the version already read while a Stop hook is on, and a new version only with a checked report", async () => {
+    const env = await reviewedBuilder({ hooks: [TESTS_PASS] });
+    try {
+      const record = (text: string, declared: ReportDeclaration) =>
+        env.specs[0]?.onReport?.(text, undefined, declared);
+      const plan = (reason: string): ReportDeclaration => ({
+        validation: {
+          kind: "plan",
+          previousRevision:
+            env.tasks.get(env.taskId)?.delivery?.liveValidation?.scenarioRevision ?? 0,
+          reason,
+          scenarios: [{ ...SCENARIO, expected: reason }],
+        },
+      });
+      await record("The plan names the batch's checks.", plan("The batch's checks pass."));
+      await env.builderReports("closing", "The plan is recorded.");
+      expect(env.rereads()).toHaveLength(1);
+      await reportTurn(env.reviewer, env.reviewId, "Read the plan.");
+
+      await commit(env, "Fix the repair set");
+      await env.builderReports("closing", "The fix is committed.");
+      await env.supervisor.steer.steerCrewmate(env.taskId, "Record the plan again.");
+      await tick();
+      await record("The plan names every check.", plan("Every check passes."));
+      await reportTurn(env.builder, env.taskId, "The plan is recorded again.");
+      await tick();
+      expect(env.rereads()).toHaveLength(1);
+
+      await env.builderReports("call", HAND_OVER);
+      expect(env.rereads()).toHaveLength(2);
+    } finally {
+      env.repo.dispose();
+    }
+  });
+
+  // The same review: a passing live proof ran its Stop hooks as it was sent,
+  // whatever wait it named beside it, so its new version goes to the reviewer.
+  it("returns a new version with the passing live proof sent beside a wait while a Stop hook is on", async () => {
+    const env = await reviewedBuilder({ hooks: [TESTS_PASS] });
+    try {
+      const report = env.specs[0]?.onReport;
+      await report?.("The plan names the batch's checks.", undefined, {
+        validation: {
+          kind: "plan",
+          previousRevision: 0,
+          reason: "The repair set is proved on the project's checks.",
+          scenarios: [SCENARIO],
+        },
+      });
+      const head = await commit(env, "Fix the repair set");
+      const text = "14 checks passed on the temporary branch.";
+      const pictures = crewmateCardPicturesDir(env.paths, env.taskId);
+      mkdirSync(pictures, { recursive: true });
+      writeFileSync(join(pictures, "checks.txt"), text);
+      await report?.("The repair set passes; the release waits on its window.", undefined, {
+        validation: {
+          kind: "run",
+          id: "temporary-branch",
+          head,
+          scenarioRevision: 1,
+          completion: "complete",
+          verdict: "go",
+          reason: text,
+          observations: [
+            {
+              scenario: SCENARIO.id,
+              result: "pass",
+              live: true,
+              actual: text,
+              evidence: ["checks"],
+              standIns: [],
+              unproven: [],
+              attempted: [],
+            },
+          ],
+          evidence: [
+            {
+              id: "checks",
+              description: "The temporary branch's checks",
+              digest: createHash("sha256").update(text).digest("hex"),
+              bytes: Buffer.byteLength(text),
+              file: "checks.txt",
+              text,
+            },
+          ],
+        },
+        workWait: { observation: "The release window opens later.", cheapestWay: "Wait for it." },
+      });
+      await reportTurn(env.builder, env.taskId, "The proof is recorded.");
+      await tick();
+      expect(env.rereads()).toHaveLength(1);
+      expect(env.rereads()[0]).toContain(`at ${head}`);
     } finally {
       env.repo.dispose();
     }
