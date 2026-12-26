@@ -59,6 +59,8 @@ export const X_LISTED_SCOPES = [
 /** Tools X lists that an X row leaves off, by the names X's server gives them. */
 export const X_UNOFFERED_TOOLS = [
   "article_create_draft",
+  "create_users_bookmark",
+  "delete_users_bookmark",
   "send_chat_message",
   "get_chat_conversation_events",
 ] as const;
@@ -180,6 +182,19 @@ function xTools(x: Pick<XMcp, "me" | "sent" | "creditsGone">): McpServer {
       annotations: reads,
     },
     async ({ id }) => json({ data: [{ id: "1869000000000000002", text: `@${id} hello` }] }),
+  );
+  server.registerTool(
+    "get_users_bookmarks",
+    {
+      description: "Posts bookmarked by a user.",
+      inputSchema: z.object({ id: z.string() }),
+      annotations: reads,
+    },
+    async ({ id }) =>
+      json({
+        data: [{ id: "1869000000000000003", text: `Saved post for ${id}.` }],
+        meta: { result_count: 1 },
+      }),
   );
   server.registerTool(
     "create_posts",

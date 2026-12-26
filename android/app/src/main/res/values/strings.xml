@@ -3309,7 +3309,7 @@
     <string name="integrationsXSetupReuse">The app %1$s uses</string>
     <string name="integrationsXSetupRules">X\'s automation rules apply: a reply goes only to a post that mentions or quotes you, and an account that posts without your click needs X\'s Automated label.</string>
     <string name="integrationsXSetupSecretHint">A Native App has none. Infinitary keeps a secret in Secrets on this computer and sends it only to X.</string>
-    <string name="integrationsXSetupStays">Your first mate and your crew reach only the X tools Infinitary lists: search, reading posts and mentions, posting and replying.</string>
+    <string name="integrationsXSetupStays">Your first mate and your crew reach only the X tools Infinitary lists: search, reading posts, mentions and bookmarks, posting and replying.</string>
     <string name="integrationsXSetupStepApp">In the app\'s sign-in settings, choose Native App, give it Read and write access, and set its callback address to this one:</string>
     <string name="integrationsXSetupStepConnect">Press Connect, then sign in to X in your browser with the account to connect and press Authorize app.</string>
     <string name="integrationsXSetupStepCopy">Copy the app\'s OAuth 2.0 Client ID here.</string>

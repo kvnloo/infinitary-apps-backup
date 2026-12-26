@@ -3309,7 +3309,7 @@
     <string name="integrationsXSetupReuse">Die App, die %1$s verwendet</string>
     <string name="integrationsXSetupRules">Es gelten die Automatisierungsregeln von X: Eine Antwort geht nur an einen Post, der dich erwähnt oder zitiert, und ein Konto, das ohne deinen Klick postet, braucht das Label Automated von X.</string>
     <string name="integrationsXSetupSecretHint">Eine Native App hat keins. Infinitary bewahrt ein Geheimnis in Geheimnisse auf diesem Computer auf und sendet es nur an X.</string>
-    <string name="integrationsXSetupStays">Dein erster Offizier und deine Crew erreichen nur die X-Werkzeuge, die Infinitary auflistet: Suche, Lesen von Posts und Erwähnungen, Posten und Antworten.</string>
+    <string name="integrationsXSetupStays">Dein erster Offizier und deine Crew erreichen nur die X-Werkzeuge, die Infinitary auflistet: Suche, Lesen von Posts, Erwähnungen und Lesezeichen, Posten und Antworten.</string>
     <string name="integrationsXSetupStepApp">Wähl in den Anmeldeeinstellungen der App Native App, gib ihr den Zugriff Read and write und setz ihre Rücksprungadresse auf diese:</string>
     <string name="integrationsXSetupStepConnect">Drück Verbinden, melde dich dann im Browser mit dem Konto, das du verbinden willst, bei X an und drück Authorize app.</string>
     <string name="integrationsXSetupStepCopy">Kopier die OAuth 2.0 Client ID der App hierher.</string>

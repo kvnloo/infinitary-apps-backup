@@ -114693,37 +114693,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function integrationsXSetupStays() {
     switch (currentLanguage()) {
       case "ar":
-        return `لا يصل نائب القبطان والطاقم إلا إلى أدوات X التي يذكرها Infinitary: البحث، وقراءة المنشورات والإشارات، والنشر، والرد.`;
+        return `لا يصل نائب القبطان والطاقم إلا إلى أدوات X التي يذكرها Infinitary: البحث، وقراءة المنشورات والإشارات والإشارات المرجعية، والنشر، والرد.`;
       case "cs":
-        return `Váš první důstojník a vaše posádka mají přístup jen k nástrojům X, které aplikace Infinitary uvádí: vyhledávání, čtení příspěvků a zmínek, publikování a odpovídání.`;
+        return `Váš první důstojník a vaše posádka mají přístup jen k nástrojům X, které aplikace Infinitary uvádí: vyhledávání, čtení příspěvků, zmínek a záložek, publikování a odpovídání.`;
       case "de":
-        return `Dein erster Offizier und deine Crew erreichen nur die X-Werkzeuge, die Infinitary auflistet: Suche, Lesen von Posts und Erwähnungen, Posten und Antworten.`;
+        return `Dein erster Offizier und deine Crew erreichen nur die X-Werkzeuge, die Infinitary auflistet: Suche, Lesen von Posts, Erwähnungen und Lesezeichen, Posten und Antworten.`;
       case "es":
-        return `Tu primer oficial y tu tripulación solo llegan a las herramientas de X que Infinitary indica: buscar, leer publicaciones y menciones, publicar y responder.`;
+        return `Tu primer oficial y tu tripulación solo llegan a las herramientas de X que Infinitary indica: buscar, leer publicaciones, menciones y elementos guardados, publicar y responder.`;
       case "fr":
-        return `Votre second et votre équipage n’atteignent que les outils X qu’Infinitary liste : recherche, lecture des publications et des mentions, publication et réponses.`;
+        return `Votre second et votre équipage n’atteignent que les outils X qu’Infinitary liste : recherche, lecture des publications, des mentions et des signets, publication et réponses.`;
       case "ja":
-        return `一等航海士と乗組員が使えるのは、Infinitary が一覧にした X のツールだけです：検索、投稿とメンションの読み取り、投稿、返信。`;
+        return `一等航海士と乗組員が使えるのは、Infinitary が一覧にした X のツールだけです：検索、投稿・メンション・ブックマークの読み取り、投稿、返信。`;
       case "ko":
-        return `일등항해사와 선원들은 Infinitary가 나열한 X 도구만 쓸 수 있어요: 검색, 게시물과 멘션 읽기, 게시, 답글.`;
+        return `일등항해사와 선원들은 Infinitary가 나열한 X 도구만 쓸 수 있어요: 검색, 게시물·멘션·북마크 읽기, 게시, 답글.`;
       case "pl":
-        return `Twój pierwszy oficer i twoja załoga docierają tylko do narzędzi X, które Infinitary wymienia: wyszukiwania, czytania postów i wzmianek, publikowania i odpowiadania.`;
+        return `Twój pierwszy oficer i twoja załoga docierają tylko do narzędzi X, które Infinitary wymienia: wyszukiwania, czytania postów, wzmianek i zakładek, publikowania i odpowiadania.`;
       case "pt-BR":
-        return `Seu imediato e sua tripulação só alcançam as ferramentas do X que o Infinitary lista: busca, leitura de posts e menções, publicação e respostas.`;
+        return `Seu imediato e sua tripulação só alcançam as ferramentas do X que o Infinitary lista: busca, leitura de posts, menções e itens salvos, publicação e respostas.`;
       case "ru":
-        return `Ваш старпом и экипаж получают доступ только к инструментам X, которые перечисляет Infinitary: поиск, чтение постов и упоминаний, публикация и ответы.`;
+        return `Ваш старпом и экипаж получают доступ только к инструментам X, которые перечисляет Infinitary: поиск, чтение постов, упоминаний и закладок, публикация и ответы.`;
       case "vi":
-        return `Thuyền phó và thủy thủ đoàn của bạn chỉ dùng được các công cụ X mà Infinitary liệt kê: tìm kiếm, đọc bài đăng và lượt nhắc, đăng bài và trả lời.`;
+        return `Thuyền phó và thủy thủ đoàn của bạn chỉ dùng được các công cụ X mà Infinitary liệt kê: tìm kiếm, đọc bài đăng, lượt nhắc và dấu trang, đăng bài và trả lời.`;
       case "zh-Hans":
-        return `你的大副和船员只能使用 Infinitary 列出的 X 工具：搜索、读取帖子和提及、发帖和回复。`;
+        return `你的大副和船员只能使用 Infinitary 列出的 X 工具：搜索、读取帖子、提及和书签、发帖和回复。`;
       case "zh-Hant":
-        return `你的大副和船員只能使用 Infinitary 列出的 X 工具：搜尋、讀取貼文和提及、發文和回覆。`;
+        return `你的大副和船員只能使用 Infinitary 列出的 X 工具：搜尋、讀取貼文、提及和書籤、發文和回覆。`;
       case "en-XA":
-        return `[Ýöûŕ ƒîŕšţ ɱáţé áñð ýöûŕ çŕéŵ ŕéáçĥ öñļý ţĥé Ẋ ţööļš Îñƒîñîţáŕý ļîšţš: šéáŕçĥ, ŕéáðîñĝ þöšţš áñð ɱéñţîöñš, þöšţîñĝ áñð ŕéþļýîñĝ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ýöûŕ ƒîŕšţ ɱáţé áñð ýöûŕ çŕéŵ ŕéáçĥ öñļý ţĥé Ẋ ţööļš Îñƒîñîţáŕý ļîšţš: šéáŕçĥ, ŕéáðîñĝ þöšţš, ɱéñţîöñš áñð ƀööķɱáŕķš, þöšţîñĝ áñð ŕéþļýîñĝ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Your first mate and your crew reach only the X tools Infinitary lists: search, reading posts and mentions, posting and replying.‬`;
+        return `‮Your first mate and your crew reach only the X tools Infinitary lists: search, reading posts, mentions and bookmarks, posting and replying.‬`;
     }
-    return `Your first mate and your crew reach only the X tools Infinitary lists: search, reading posts and mentions, posting and replying.`;
+    return `Your first mate and your crew reach only the X tools Infinitary lists: search, reading posts, mentions and bookmarks, posting and replying.`;
   }
   function integrationsXSetupStepApp() {
     switch (currentLanguage()) {

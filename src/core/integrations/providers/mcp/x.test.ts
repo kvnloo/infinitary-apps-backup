@@ -1,15 +1,17 @@
 import { mcpOwnAppReturn } from "@shared/integrations";
 import type { IntegrationAllowance, IntegrationAsk } from "@shared/writeAsk";
-import { X_CONSOLE_PAGE, X_MCP_ADDRESS } from "@shared/x";
+import { X_CONSOLE_PAGE, X_MCP_ADDRESS, X_SCOPES } from "@shared/x";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { claimedPort } from "../../../../../tests/helpers/claimedPort";
 import { integrationKeys } from "../../../../../tests/helpers/integrationKeys";
 import { scratchDir } from "../../../../../tests/helpers/scratchDirs";
-import { serveX, X_UNOFFERED_TOOLS } from "../../../../../tests/helpers/xStandIn";
+import { serveX, X_LISTED_SCOPES, X_UNOFFERED_TOOLS } from "../../../../../tests/helpers/xStandIn";
 import { hostEnv } from "../../../hostEnv";
 import { atUtilityQos } from "../../../utilityQos";
 import { IntegrationSettingsStore, IntegrationsService } from "../../index";
+import { actionName } from "./mcpActions";
 import { mcpIntegration } from "./mcpIntegration";
+import { X_TOOL_EFFECTS, xEffect, xOffers } from "./x";
 
 /**
  * X through the person's own X app (docs/integrations.md, "X"; the approved
@@ -155,6 +157,7 @@ describe("X through the person's own app", () => {
       get_posts_by_id: "reads",
       get_users_me: "reads",
       get_users_mentions: "reads",
+      get_users_bookmarks: "reads",
       create_posts: "sends",
     });
     // A tool X lists but the row leaves off cannot be called, and never reaches X.
@@ -170,7 +173,7 @@ describe("X through the person's own app", () => {
     await world.add("X", X_MCP_ADDRESS);
     // The X plan's scopes: what the row's tools need, and offline.access to stay signed in.
     expect(world.x.scopesAsked.map((asked) => asked.split(" ").sort())).toEqual([
-      ["offline.access", "tweet.read", "tweet.write", "users.read"],
+      ["bookmark.read", "offline.access", "tweet.read", "tweet.write", "users.read"],
     ]);
     expect(world.x.tokenHosts).toEqual([new URL(world.x.tokenAddress).host]);
     expect(world.row("X")?.account).toBe("@standin_person");
@@ -337,5 +340,118 @@ describe("X through the person's own app", () => {
     // Only X's own kind goes: the captain's answer on the X review, "Removing a service deletes only that service's words".
     expect(world.deleted).toEqual(["x-data"]);
     expect(world.service.keptShown()).toEqual([]);
+  });
+
+  it("reads bookmarks through get_users_bookmarks fenced as x-data", async () => {
+    const world = await xWorld();
+    await world.add("X", X_MCP_ADDRESS);
+    world.allowAll();
+    const read = await world.call("get_users_bookmarks", { id: world.x.notes.me.id });
+    expect(read.refused).toBeUndefined();
+    expect(read.text).toContain("[[x-data fence=");
+    expect(read.text).toContain(`Saved post for ${world.x.notes.me.id}.`);
+    expect(world.x.notes.calls).toContain("get_users_bookmarks");
+  });
+
+  it("bounded check: X_SCOPES requests only the 5 approved scopes across all 22 X_LISTED_SCOPES", () => {
+    const allowed = new Set([
+      "bookmark.read",
+      "offline.access",
+      "tweet.read",
+      "tweet.write",
+      "users.read",
+    ]);
+    const requested = new Set(X_SCOPES);
+    expect(requested.size).toBe(X_SCOPES.length);
+    for (const scope of X_LISTED_SCOPES) {
+      expect(requested.has(scope)).toBe(allowed.has(scope));
+    }
+    for (const scope of X_SCOPES) {
+      expect((X_LISTED_SCOPES as readonly string[]).includes(scope)).toBe(true);
+    }
+  });
+
+  it("property check: X tool allowlist fails closed across OpenAPI variants, prototype keys and 500 generated names", () => {
+    const knownAllowed = new Set([
+      "search_posts_all",
+      "get_posts_by_id",
+      "get_posts_by_ids",
+      "get_users_me",
+      "get_users_mentions",
+      "get_users_bookmarks",
+      "get_users_by_username",
+      "get_users_by_id",
+      "get_users_posts",
+      "create_posts",
+    ]);
+    expect(new Set(Object.keys(X_TOOL_EFFECTS))).toEqual(knownAllowed);
+    // OpenAPI camelCase and snake_case spellings of bookmarks read are offered as reads.
+    for (const name of ["getUsersBookmarks", "get_users_bookmarks", "GET_USERS_BOOKMARKS"]) {
+      expect(xOffers(name)).toBe(true);
+      expect(xEffect(name)).toBe("reads");
+    }
+    // Unlisted bookmark mutation/folder tools, X Chat tools, and Object.prototype keys fail closed.
+    const mustDeny = [
+      "createUsersBookmark",
+      "create_users_bookmark",
+      "deleteUsersBookmark",
+      "delete_users_bookmark",
+      "getUsersBookmarkFolders",
+      "createUsersBookmarkFolder",
+      "getUsersBookmarksByFolderId",
+      "sendChatMessage",
+      "send_chat_message",
+      "getChatConversationEvents",
+      "toString",
+      "constructor",
+      "__proto__",
+      "valueOf",
+      "hasOwnProperty",
+    ];
+    for (const name of mustDeny) {
+      expect(xOffers(name)).toBe(false);
+      expect(xEffect(name)).toBe("changes");
+    }
+    // Deterministic xorshift32 generator over 500 tool names (fixed seed 20261226).
+    let state = 20261226;
+    const next = () => {
+      state ^= state << 13;
+      state ^= state >>> 17;
+      state ^= state << 5;
+      return state >>> 0;
+    };
+    const verbs = ["get", "create", "delete", "update", "list", "search", "send", "post", "mute"];
+    const nouns = [
+      "users",
+      "posts",
+      "bookmarks",
+      "bookmark",
+      "folders",
+      "mentions",
+      "chat",
+      "dm",
+      "likes",
+      "blocks",
+      "lists",
+    ];
+    const seps = ["_", "-", "", "."];
+    for (let i = 0; i < 500; i++) {
+      const parts = 2 + (next() % 3);
+      const sep = seps[next() % seps.length] ?? "_";
+      const words: string[] = [verbs[next() % verbs.length] ?? "get"];
+      for (let p = 1; p < parts; p++) {
+        const w = nouns[next() % nouns.length] ?? "posts";
+        words.push(sep === "" ? w[0].toUpperCase() + w.slice(1) : w);
+      }
+      const raw = words.join(sep);
+      const normalized = actionName(raw, new Set());
+      const expectedAllowed = knownAllowed.has(normalized);
+      expect(xOffers(raw)).toBe(expectedAllowed);
+      if (expectedAllowed) {
+        expect(xEffect(raw)).toBe(normalized === "create_posts" ? "sends" : "reads");
+      } else {
+        expect(xEffect(raw)).toBe("changes");
+      }
+    }
   });
 });
