@@ -339,6 +339,10 @@ private struct PhoneGoogleNotice: View {
                             .buttonStyle(PhoneChoiceStyle(.primary)).accessibilityIdentifier("google-accept")
                         Button(PhoneGoogleWords.cancel) { google.declineNotice() }
                             .buttonStyle(PhoneChoiceStyle(.secondary)).accessibilityIdentifier("google-notice-cancel")
+                        if google.clientReplaceable {
+                            Button(PhoneMessages.integrationsGoogleClientReplace()) { google.replaceClient() }
+                                .buttonStyle(PhoneChoiceStyle(.secondary)).accessibilityIdentifier("google-replace-client")
+                        }
                     }
                 }.padding(PhoneTheme.space5).frame(maxWidth: .infinity, alignment: .leading)
             }

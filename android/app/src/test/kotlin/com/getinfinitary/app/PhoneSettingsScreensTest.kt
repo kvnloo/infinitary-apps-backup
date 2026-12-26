@@ -19,6 +19,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import com.getinfinitary.kit.ApprovalKey
 import com.getinfinitary.kit.ApprovalKeys
@@ -27,6 +28,7 @@ import com.getinfinitary.kit.PhoneAutomationPage
 import com.getinfinitary.kit.PhoneDotTone
 import com.getinfinitary.kit.PhoneIntelligencePage
 import com.getinfinitary.kit.PhoneContract
+import com.getinfinitary.kit.PhoneGoogleWords
 import com.getinfinitary.kit.PhoneJson
 import com.getinfinitary.kit.PhoneKeptMacs
 import com.getinfinitary.kit.PhoneMessages
@@ -124,6 +126,40 @@ class PhoneSettingsScreensTest : PhoneScreenFixture() {
         compose.onNode(hasText("ada@example.com", substring = true) and hasTestTag("google-account")).assertIsDisplayed()
         compose.onNodeWithTag("google-client-state").assertTextEquals("Drive, Docs and Sheets not added")
         picture("settings-google")
+    }
+
+    /**
+     * Issue 2439: "A control to replace or remove the added file while the integration is not connected". The notice of
+     * an account that asks to sign in again offers Replace client file, which opens the setup, and Cancel keeps the
+     * file; the notice of a connected account, here to add Drive, offers none.
+     */
+    @Test fun googlesNoticeReplacesTheClientFileOnlyWhileItsAccountIsNotConnected() {
+        val computer = StandInComputer(mapOf(
+            PhoneRequest.`integrations`.raw to PhoneJson.parse(
+                """{"integrations":[{"id":"google","kind":"google","account":"ada@example.com","health":"ok","client":{"kept":true,"withoutDrive":true}},{"id":"google-second01","kind":"google","account":"bo@example.com","health":"needs_reauth","client":{"kept":true}}],"addable":[]}""",
+            ),
+        ))
+        inReach(computer, changes = listOf(PhoneGoogleWords.signInReturn))
+        compose.onNodeWithTag("settings-button").performClick()
+        until { computer.answer(); compose.onAllNodesWithTag("settings-integrations").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("settings-sheet").performScrollToNode(hasTestTag("settings-integrations"))
+        compose.onNodeWithTag("settings-integrations").performClick()
+        until { computer.answer(); compose.onAllNodesWithTag("google-sign-in").fetchSemanticsNodes().isNotEmpty() }
+
+        compose.onNodeWithTag("google-client-next").performScrollTo().performClick()
+        compose.onNodeWithTag("google-accept").assertExists()
+        compose.onNodeWithTag("google-replace-client").assertDoesNotExist()
+        compose.onNodeWithTag("google-notice-cancel").performScrollTo().performClick()
+
+        compose.onNodeWithTag("google-sign-in").performScrollTo().performClick()
+        compose.onNodeWithTag("google-replace-client").performScrollTo().assertTextEquals("Replace client file")
+        picture("google-notice-replace")
+        compose.onNodeWithTag("google-replace-client").performClick()
+        compose.onNodeWithTag("google-setup-file").assertExists()
+        compose.onNodeWithTag("google-notice").assertDoesNotExist()
+        compose.onNodeWithTag("google-setup-cancel").performScrollTo().performClick()
+        compose.onNodeWithTag("google-setup").assertDoesNotExist()
+        assertEquals(0, computer.invokes.count { it["channel"].text == PhoneRequest.`keepClient`.raw })
     }
 
     /**

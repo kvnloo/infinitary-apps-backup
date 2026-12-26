@@ -1568,6 +1568,11 @@ After either button, on a phone that can make changes, the row checks the comput
 While a refusal still stands it says Google has not switched them on yet, and reads the computer's connections again on the computer's follow-up schedule (`PhoneGoogleWords.followUpWaits`, written from `GOOGLE_FOLLOW_UP_WAITS_MS`), since nothing tells the phone when a follow-up clears it; when it clears, the row announces what came back on, as the computer's row does, and the phone has no Check now of its own.
 A phone that only reads arms no check, and its buttons only open Google Cloud's page.
 With no client of the person's kept, or one Google refused, Sign in is Set up (INF-6342, the captain's choice setup-on-phone): the setup sheet, in the computer's Settings words, opens Google's page in the browser and takes the client file Google gives, chosen from Files or pasted, and hands it whole to the computer (`inf:integrations:client`), which keeps its secret in Secrets; kept, the same sheet shows Google's notice.
+While that file is kept and its account is not connected,
+the notice also offers Replace client file,
+which opens the setup again and keeps the earlier file until another is taken (`PhoneGoogle.clientReplaceable`),
+as the computer's notice does;
+removing the file stays on the computer.
 A computer from before that change sends no `client`, so the row offers its sign-in as before and never asks it to keep a client.
 The phone check's computer names no client of its own, as a released build, so its google part sets up the stand-in's own client by pasting its file (`tests/helpers/phoneGoogle.ts`); its first sign-in leaves Drive unticked on the stand-in's page, as a client in Production with no end date, so the row shows the sign-in without Drive before Sign in again adds it.
 The isolated phone check opens no browser: the simulator shares its computer's loopback address, where the sign-in itself listens, so its google part pastes the address the stand-in Google sends the browser to (`tests/helpers/phoneGoogle.ts`), and `PhoneSignInReturnTests` drives the real listener with a real request.

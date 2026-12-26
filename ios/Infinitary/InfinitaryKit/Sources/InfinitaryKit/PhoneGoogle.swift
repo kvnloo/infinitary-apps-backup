@@ -248,6 +248,12 @@ private struct PhoneOtherAnswered: Decodable, Sendable { let id: String?; let vi
     /// Google signs in only as the person's own client: with none kept, or one Google refused, a sign-in is its setup.
     public var needsSetup: Bool { Self.needsSetup(client) }
 
+    /// The notice offers another client file in place of the kept one: only while its account is not connected.
+    public var clientReplaceable: Bool {
+        guard client?.kept == true else { return false }
+        return target == nil || rows.first { $0.id == target }?.health == "needs_reauth"
+    }
+
     /// The next account to add has no client of the person's kept yet.
     public var addNeedsSetup: Bool { Self.needsSetup(addClient) }
 
@@ -342,6 +348,9 @@ private struct PhoneOtherAnswered: Decodable, Sendable { let id: String?; let vi
     }
 
     public func declineNotice() { if stage == .notice { stage = .idle } }
+
+    /// The notice's Replace client file: the setup for the same account, whose Cancel keeps the file kept now.
+    public func replaceClient() { if stage == .notice { stage = .setup } }
 
     public func declineSetup() { if stage == .setup { stage = .idle } }
 

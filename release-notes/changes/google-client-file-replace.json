@@ -5,7 +5,7 @@
       "kind": "fix",
       "area": "settings",
       "title": "Replace or remove Google's client file before you connect",
-      "body": "Once you added the client file for Google in Settings → Integrations, nothing let you change it before you connected, even when it was the wrong file. Press Google again: beside Accept and continue to Google are now Replace client file, which keeps the old file until you add another, and Remove client file, which also deletes its secret from Secrets.",
+      "body": "Once you added the client file for Google in Settings → Integrations, nothing let you change it before you connected, even when it was the wrong file. Press Google again: beside Accept and continue to Google are now Replace client file, which keeps the old file until you add another, and Remove client file, which also deletes its secret from Secrets. The iPhone, iPad and Android apps offer Replace client file there too.",
       "picture": {
         "dark": "google-client-file-replace-dark.webp",
         "light": "google-client-file-replace-light.webp",

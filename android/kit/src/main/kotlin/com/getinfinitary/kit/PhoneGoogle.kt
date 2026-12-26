@@ -287,6 +287,10 @@ class PhoneGoogle(private val session: PhoneSession, private val scope: Coroutin
         /** The person's own Google client for the row the setup and sign-in are for, or the next account's. */
         val client: PhoneIntegrations.Client?
             get() = if (target == null) addClient else rows.firstOrNull { it.id == target }?.client
+
+        /** The notice offers another client file in place of the kept one: only while its account is not connected. */
+        val clientReplaceable: Boolean
+            get() = client?.kept == true && (target == null || rows.firstOrNull { it.id == target }?.health == "needs_reauth")
     }
 
     private val _state = MutableStateFlow(State())
@@ -449,6 +453,9 @@ class PhoneGoogle(private val session: PhoneSession, private val scope: Coroutin
         }
 
     fun declineNotice() { if (current.stage == Stage.Notice) current = current.copy(stage = Stage.Idle) }
+
+    /** The notice's Replace client file: the setup for the same account, whose Cancel keeps the file kept now. */
+    fun replaceClient() { if (current.stage == Stage.Notice) current = current.copy(stage = Stage.Setup) }
 
     fun declineSetup() { if (current.stage == Stage.Setup) current = current.copy(stage = Stage.Idle) }
 

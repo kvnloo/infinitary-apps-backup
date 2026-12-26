@@ -93,7 +93,7 @@ fun GoogleSection(session: PhoneSession, google: PhoneGoogle) {
 
     when (state.stage) {
         PhoneGoogle.Stage.Setup -> GoogleSetup(google, state.busy, state.setupProblem, state.client?.refused != null, mac.name)
-        PhoneGoogle.Stage.Notice -> GoogleNotice(google)
+        PhoneGoogle.Stage.Notice -> GoogleNotice(google, state.clientReplaceable)
         else -> {}
     }
 }
@@ -394,7 +394,7 @@ private fun Step(number: Int, words: String) {
 /** Google's notice, word for word as the computer's Settings shows it; nothing is asked of the computer until Accept. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun GoogleNotice(google: PhoneGoogle) {
+private fun GoogleNotice(google: PhoneGoogle, replaceable: Boolean) {
     val palette = LocalPalette.current
     PhoneSheet(frosted = false, onClose = google::declineNotice, tall = true) {
         Column(
@@ -422,6 +422,9 @@ private fun GoogleNotice(google: PhoneGoogle) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
                 PhoneButton(PhoneGoogleWords.accept, primary = true, tag = "google-accept") { google.accept() }
                 PhoneButton(PhoneGoogleWords.cancel, tag = "google-notice-cancel") { google.declineNotice() }
+                if (replaceable) {
+                    PhoneButton(PhoneMessages.`integrationsGoogleClientReplace`(), tag = "google-replace-client") { google.replaceClient() }
+                }
             }
         }
     }
