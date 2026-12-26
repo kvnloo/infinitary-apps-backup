@@ -10,6 +10,7 @@ import { appToolWordsFor, servedAsTools, splitAppCommands } from "../axi/appTool
 import { withAppToolWords } from "../axi/appToolWords";
 import { heldCommandTool, READER_RECORD_REFUSALS } from "../axi/crewCommandTool";
 import { contractChange, listsChange } from "../connection/contractChanges";
+import { checkBeforeFinish } from "../hooks/finishHooks";
 import { withTaskGitKey } from "../hostEnv";
 import { crewmateBuild, crewmateContractStamp, crewmateResume } from "../orchestrator/crewSession";
 import { crewmateToolsFor } from "../pi/crewmateTaskTools";
@@ -259,6 +260,15 @@ export class SessionHostOpen {
         log: (line) => this.host.log(line),
         ...{ taskId: held.task, binding, cwd: folders.work, taskFolder: folders.root },
       });
+      const crewHooks = homeCrewHooks(
+        this.options.homeChanges?.(),
+        held,
+        this.options.personal?.root(),
+        ownPolicy,
+      );
+      const gate = homeActionGate(this.options.homeChanges?.(), (channel, fields, signal) =>
+        this.host.home.call(held, channel, fields, signal),
+      );
       // An answer too long to read whole is saved here, beside its shell.
       const bound = serveAnswerFiles(
         held.openReads.serve(
@@ -272,14 +282,24 @@ export class SessionHostOpen {
                   tool.name === CREW_GUIDE_TOOL_NAME,
               )
             ).filter((tool) => spec.tools.includes(tool.name)),
-            {
-              ...toolCallbacks(this.host.home.asks(held), folders, this.options),
-              ...(granted?.browser ? { browser: granted.browser } : {}),
-              ...hosted.callbacks,
-              ...(spec.fenced ? { fenced: true as const } : {}),
-              // Named in `spec.tools` only by a home whose prompt leaves the texts to it.
-              guides: true,
-            },
+            // The hooks before a crewmate finishes run here, before the home is asked, so a
+            // long check never spends the request's own time limit.
+            checkBeforeFinish(
+              {
+                ...toolCallbacks(this.host.home.asks(held), folders, this.options),
+                ...(granted?.browser ? { browser: granted.browser } : {}),
+                ...hosted.callbacks,
+                ...(spec.fenced ? { fenced: true as const } : {}),
+                // Named in `spec.tools` only by a home whose prompt leaves the texts to it.
+                guides: true,
+              },
+              {
+                ...crewHooks,
+                cwd: folders.work,
+                backend: binding.backend,
+                ...(gate.actionGate ? { ask: gate.actionGate } : {}),
+              },
+            ),
           ),
         ),
         folders.temp,
@@ -403,15 +423,8 @@ export class SessionHostOpen {
         bounds: { request: { retries: spec.retries ?? CREWMATE_RETRIES } },
         compaction: () => held.compaction ?? SESSION_COMPACTION,
         approval: () => sessionPolicy({ approval: held.approval }, ownPolicy()).approval,
-        ...homeCrewHooks(
-          this.options.homeChanges?.(),
-          held,
-          this.options.personal?.root(),
-          ownPolicy,
-        ),
-        ...homeActionGate(this.options.homeChanges?.(), (channel, fields, signal) =>
-          this.host.home.call(held, channel, fields, signal),
-        ),
+        ...crewHooks,
+        ...gate,
       };
       held.skippedProjectFiles = undefined;
       let session: ModelSession;

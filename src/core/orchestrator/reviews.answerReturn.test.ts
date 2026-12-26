@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
+import type { HookRun } from "@shared/hooks";
 import type { LiveValidation, ValidationScenario } from "@shared/liveValidation";
 import { describe, expect, it, type Mock, vi } from "vitest";
 import {
@@ -77,6 +78,7 @@ type Event =
   | "call"
   | "ask"
   | "closing"
+  | "blocker"
   | "checkBack"
   | "checkBackAsk"
   | "validationCheckBack"
@@ -84,8 +86,19 @@ type Event =
   | "sameFinding";
 type Verdict = Extract<Event, "newFinding" | "sameFinding">;
 
+/** A person's Stop hook, turned on for every project. */
+const TESTS_PASS: HookRun = {
+  id: "tests-pass",
+  name: "Claude Code user settings: npm test",
+  event: "Stop",
+  matcher: "",
+  timeout: 60,
+  parts: ["npm test"],
+  files: [],
+};
+
 /** A Careful builder whose open review returned F1 at its committed head. */
-async function reviewedBuilder(options: { card?: boolean; ask?: boolean } = {}) {
+async function reviewedBuilder(options: { card?: boolean; ask?: boolean; hooks?: HookRun[] } = {}) {
   const repo = gitRepo();
   const builder = fakeCrewmate();
   const reviewer = fakeCrewmate();
@@ -95,6 +108,7 @@ async function reviewedBuilder(options: { card?: boolean; ask?: boolean } = {}) 
     routedModel: { provider: "openai-codex", id: "gpt-5.5" },
     crewmates: [reviewer],
     hasRunningJobs: () => job.running,
+    hooks: { runsFor: () => options.hooks ?? [], copies: () => "" },
   });
   const { supervisor, tasks, repos, workspace, specs } = env;
   const { repo: view } = await repos.setup({ kind: "adopt", path: repo.dir, name: repo.name });
@@ -148,6 +162,10 @@ async function reviewedBuilder(options: { card?: boolean; ask?: boolean } = {}) 
     inTurn = false;
     if (kind === "call") await specs[0]?.onReport?.(text);
     if (kind === "ask") await specs[0]?.onReport?.(text, undefined, { needsFirstmate: text });
+    if (kind === "blocker")
+      await specs[0]?.onReport?.(text, undefined, {
+        workWait: { observation: text, cheapestWay: "Read the failing test." },
+      });
     if (kind === "checkBack" || kind === "checkBackAsk")
       await specs[0]?.onReport?.(text, undefined, {
         checkBack: { minutes: 20, waitingFor: "the other repair's checks" },
@@ -279,6 +297,29 @@ describe("a builder's no-commit answer to its review's findings (INF-9867)", () 
       await env.builderReports("closing", "Still waiting on the other repair's checks.");
       expect(env.rereads()).toHaveLength(0);
       env.job.running = false;
+      await env.builderReports("call", HAND_OVER);
+      expect(env.rereads()).toHaveLength(1);
+      expect(env.rereads()[0]).toContain(HAND_OVER);
+    } finally {
+      env.repo.dispose();
+    }
+  });
+
+  // Issue #2112's approved plan, "the check before done": a hand-off to
+  // review waits for the Stop hook. A blocker and a turn's closing words
+  // leave without one, so neither hands its version over.
+  it("returns no blocker or closing words while a Stop hook is on, and returns the finished report", async () => {
+    const hooks: HookRun[] = [TESTS_PASS];
+    const env = await reviewedBuilder({ hooks });
+    try {
+      const before = env.ops.length;
+      await env.builderReports("closing", "The tests still fail.");
+      expect(env.rereads()).toHaveLength(0);
+      expect(env.ops.slice(before)).toContainEqual(
+        expect.stringContaining(REVIEW_NEW_HEAD_NEXT.held),
+      );
+      await env.builderReports("blocker", "The tests fail and I cannot fix them.");
+      expect(env.rereads()).toHaveLength(0);
       await env.builderReports("call", HAND_OVER);
       expect(env.rereads()).toHaveLength(1);
       expect(env.rereads()[0]).toContain(HAND_OVER);

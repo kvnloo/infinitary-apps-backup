@@ -1,5 +1,5 @@
 import type { ToolDefinition } from "@earendil-works/pi-coding-agent";
-import { bindTools, type CrewmateTool, type CrewmateToolDelegate } from "../session/tools";
+import { bindTools, type CrewmateTool, type ServedToolDelegate } from "../session/tools";
 import { crewmateToolsFor } from "./crewmateTaskTools";
 import { piToolsOf } from "./toolSpec";
 
@@ -8,7 +8,7 @@ import { piToolsOf } from "./toolSpec";
  * here, not in the spec: Claude reads that same spec without loading Pi.
  */
 export function createCrewmateTools(
-  delegate: CrewmateToolDelegate,
+  delegate: ServedToolDelegate,
   tools: readonly CrewmateTool[] = crewmateToolsFor(),
 ): ToolDefinition[] {
   return piToolsOf(bindTools(tools, delegate));

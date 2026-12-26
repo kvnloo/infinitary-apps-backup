@@ -1,6 +1,7 @@
 import { isRepairAssessment } from "@shared/checkRepair";
 import { isPlanCritique } from "@shared/planCritique";
 import { recoveryWay, waitStall } from "@shared/recovery";
+import { finishRuns, reportFinishes } from "../hooks/finishHooks";
 import { capWithOverflow } from "../overflow";
 import { startedProgramBranches } from "../program/programRunner";
 import { builtOnRows } from "../tasks/taskQuery";
@@ -257,6 +258,7 @@ export class ReportSorting {
     declared: ReportDeclaration | undefined,
     closingText: boolean,
   ): boolean {
+    if (this.unchecked(taskId, declared, closingText)) return false;
     const checkBack = declared?.checkBack !== undefined;
     if (!checkBack && !closingText) return true;
     return !this.core.options.tasks.readProjection(() =>
@@ -266,6 +268,24 @@ export class ReportSorting {
         closingText,
       }),
     );
+  }
+
+  /**
+   * Whether a Stop hook is on for the task and never ran on this report: a
+   * blocker or a turn's closing text, which leave without one, so neither
+   * may hand a version to a review (docs/hooks.md, "Before a crewmate
+   * finishes"). The task's policy joins its computer's own, so an
+   * organization's hook set only there counts too.
+   */
+  private unchecked(
+    taskId: string,
+    declared: ReportDeclaration | undefined,
+    closingText: boolean,
+  ): boolean {
+    if (!closingText && reportFinishes(declared)) return false;
+    const { hooks, policyOf, tasks } = this.core.options;
+    const project = tasks.get(taskId)?.repoId ?? null;
+    return finishRuns(hooks?.runsFor(project, policyOf?.(taskId)) ?? []).length > 0;
   }
 
   /**
@@ -350,6 +370,7 @@ export class ReportSorting {
         ...witnesses,
         checkBack: declared?.checkBack !== undefined,
         closingText: closingText === true,
+        unchecked: this.unchecked(task.id, declared, closingText === true),
       })
         ? { ...witnesses.carefulUnreviewed, held: true as const }
         : witnesses.carefulUnreviewed);
@@ -588,6 +609,7 @@ export class ReportSorting {
       waitedOn: waiting.length > 0,
       closingText: turn.closingText === true,
       checkBack: declared?.checkBack !== undefined,
+      unchecked: this.unchecked(task.id, declared, turn.closingText === true),
       // A builder waiting on its reviewer's question card waits on the
       // captain (INF-5004); a plain report is still re-read.
       reviewReread:

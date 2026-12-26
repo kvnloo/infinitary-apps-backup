@@ -1,0 +1,65 @@
+import type { ScriptedCall } from "../../helpers/scriptedCalls";
+import type { Scenario } from "../mockProvider";
+import { sinceLastUser } from "../providerRequest";
+
+/**
+ * A Pi crewmate under a person's Stop hook that refuses until a file exists
+ * (docs/hooks.md, "Before a crewmate finishes"): it shows its outcome card
+ * and is refused, asks a question, reports a blocker, makes the file the
+ * hook looks for, and shows the outcome card and reports finished.
+ */
+
+/** The crewmate's marker, in its task's ask. */
+export const FINISH_MARKER = "sound the hull behind the person's Stop hook";
+export const OUTCOME_TITLE = "The hull is sounded";
+export const QUESTION_TITLE = "Which plank first?";
+export const BLOCKER_TEXT = "The hull check fails and I cannot fix it alone.";
+export const FINISHED_TEXT = "The hull is sounded and sealed.";
+
+/** Every tool result the script read, in order, for the journey to assert on. */
+export const finishResults: string[] = [];
+
+export function finishHooks(sealed: string): Scenario {
+  const outcome: ScriptedCall = {
+    name: "emit_card",
+    args: { id: "hull-outcome", title: OUTCOME_TITLE, body: "<p>Every plank rings true.</p>" },
+  };
+  const steps: ScriptedCall[] = [
+    outcome,
+    {
+      name: "emit_card",
+      args: {
+        id: "hull-question",
+        title: QUESTION_TITLE,
+        body: "<p>Port or starboard?</p>",
+        asking: true,
+        actions: [
+          { id: "port", label: "Port", default: true },
+          { id: "starboard", label: "Starboard" },
+        ],
+      },
+    },
+    {
+      name: "report",
+      args: {
+        text: BLOCKER_TEXT,
+        work_wait: {
+          observation: "The hull check fails.",
+          cheapestWay: "Seal the hull, then check again.",
+        },
+      },
+    },
+    { name: "bash", args: { command: `touch '${sealed}'` } },
+    outcome,
+    { name: "report", args: { text: FINISHED_TEXT } },
+  ];
+  return () =>
+    ({ body, isFirstmate, wantsStream }) => {
+      if (isFirstmate || !wantsStream || !body.includes(FINISH_MARKER)) return undefined;
+      const { user, results } = sinceLastUser(body);
+      if (!user.includes(FINISH_MARKER)) return { text: "" };
+      finishResults.splice(0, finishResults.length, ...results);
+      const next = steps[results.length];
+      return next ? { calls: [next] } : { text: "" };
+    };
+}

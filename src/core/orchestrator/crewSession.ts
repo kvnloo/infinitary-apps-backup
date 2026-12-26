@@ -23,6 +23,7 @@ import {
   READER_RECORD_REFUSALS,
 } from "../axi/crewCommandTool";
 import { APP_COMMAND_TOOL_NAME } from "../axi/names";
+import { checkBeforeFinish } from "../hooks/finishHooks";
 import { type AppPaths, crewmateSessionsDir } from "../paths";
 import { crewmateToolsFor } from "../pi/crewmateTaskTools";
 import {
@@ -576,11 +577,21 @@ function servedCrewmateSpec(
     onGenerateVideo: _videos,
     ...searched
   } = spec.search?.tool === ROUTED_SEARCH.tool ? spec : unrouted;
-  const bound = bindTools(crewmateToolsFor(), {
+  const delegate: CrewmateToolDelegate = {
     ...searched,
     ...(spec.images ? { onGenerateImage: spec.onGenerateImage } : {}),
     ...(spec.videos ? { onGenerateVideo: spec.onGenerateVideo } : {}),
-  });
+  };
+  // A computer that runs work binds these tools itself and runs the hooks there (`SessionHost`).
+  const bound = bindTools(
+    crewmateToolsFor(),
+    checkBeforeFinish(delegate, {
+      hooks: spec.hooks,
+      cwd: spec.cwd,
+      backend: binding.backend,
+      ...(spec.actionGate ? { ask: spec.actionGate } : {}),
+    }),
+  );
   const served = spec.openReads ? spec.openReads.serve(bound) : bound;
   // An answer too long to read whole goes to a file beside the crewmate's
   // shell; a computer that runs work saves its own (`SessionHost`).

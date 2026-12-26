@@ -7791,6 +7791,7 @@ settingsHooksDescription
 settingsHooksFile	fingerprint,path	
 settingsHooksFileNotText		
 settingsHooksFileUnreadable		
+settingsHooksFinish		
 settingsHooksFoundIn	file,source	
 settingsHooksHideFile		
 settingsHooksIfIgnored	rule	
@@ -7811,7 +7812,9 @@ settingsHooksOrganizationClaudeNote
 settingsHooksOrganizationNote		
 settingsHooksOrganizationRuns		
 settingsHooksOrganizationStops		
+settingsHooksOrganizationStopsFinish		
 settingsHooksProblemArgs		
+settingsHooksProblemFinish		
 settingsHooksProblemMatcher		
 settingsHooksProblemNoCommand		
 settingsHooksProblemNotAbsolute		
@@ -7839,10 +7842,12 @@ settingsHooksTurnOff
 settingsHooksTurnOn		
 settingsHooksTurnOnAgain		
 settingsHooksWhenCalls	calls,when	
+settingsHooksWhenFinish	when	
 settingsHooksWhere		
 settingsHooksWrite		
 settingsHooksWriteAdd		
 settingsHooksWriteCommand		
+settingsHooksWriteFinish		
 settingsHooksWriteMatcher		
 settingsHooksWriteTimeout	seconds	
 settingsHooksWriteWhen		

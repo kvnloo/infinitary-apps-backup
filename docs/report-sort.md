@@ -295,7 +295,14 @@ blocked verdicts,
 failed handoffs and a filing they read ("A filing the first mate reads"):
 they are never sorted,
 so they record nothing here either.
-The host returns a builder's changed head, evidence revision or validation state to the same reviewer before the ordinary sort, once per version: a report that names a check-back, or a turn's closing text while a row 3 witness moves, returns nothing at any version, and the next report without one returns the newest version.
+The host returns a builder's changed head,
+evidence revision or validation state to the same reviewer before the ordinary sort,
+once per version:
+a report that names a check-back,
+or a turn's closing text while a row 3 witness moves,
+returns nothing at any version,
+and the next report without one returns the newest version;
+so does a report no Stop hook checked while one is on (`ReportSorting.unchecked`).
 After a findings verdict, a report with nothing changed since that verdict returns too, once per verdict, as the builder's answer at the same version, such as a dispute or a fix only the first mate can route (`Reviews.answerReturn`, INF-9867): a report that names a check-back, or a turn's closing text, while a row 3 witness moves does not, as row 0c's exception reads (a check-back sets the task's at-time gate, so a report naming one never returns), nor one made while the decision is the captain's: that verdict holds an ask-user finding (from the verdict on, so a report landing before the reviewer's card turn is not read early), the reviewer's own question card is up, or the builder's merge card is, or the captain's merge click came after that verdict, or the builder closed, as after the captain's words stop the review and the merge click takes the card down, read from the builder's record as it stands once the host has read the branch for the reviewer, so a click landing during that read counts too (an override alone does not stop the return, since its words may pass only holds the review never touches); its wake says the next decision is the captain's and asks the first mate not to steer the reviewer with it.
 A later report against the same verdict is not returned, nor is one the builder wrote before that verdict's findings reached it, which answers none of them.
 The report wake says which it was (`returned` on its `review`):
@@ -324,6 +331,14 @@ Row 0d is recorded proof with no reader started (INF-6536 finding 3): the task's
 That is a typed fact the host holds, so the report that recorded the proof wakes the first mate, naming the run and its version, and the first mate starts the review; it sits below row 0c, whose open review already reads it, and above an open card, which a review the captain has not asked for never needs (`IdleLadder.proofUnread`).
 Row 0e is Careful work committed with no review started (INF-7116 fix 3): the host starts no Careful review by itself, so only the first mate can, and a report that a pending notice or any other row 3 witness would file routine still reaches it.
 A report whose work still runs does not (`workStillRuns`, INF-11936): one that names a check-back, or a turn's closing text while a row 3 witness moves, says its builder is not done with that version, so it usually sorts row 3, and the builder's next report without either wakes the first mate for its newest version.
+While a Stop hook is on for the task,
+a report no hook checked,
+a blocker or a turn's closing text,
+hands no version to a review either,
+moving or not (`unchecked`,
+[hooks](hooks.md),
+"Before a crewmate finishes");
+with nothing moving it still wakes the first mate.
 A check-back counts on its own, as it does for the open review's return, since its timer becomes the moving witness only when the turn ends, after a mid-turn relay has read it.
 When another row still wakes on such a report, such as `needs_firstmate` beside its check-back, the wake says the builder is not done with that version and asks the first mate to start no review until that next report (`held` on its `carefulUnreviewed`).
 Unread proof is the exception: row 0d wakes on a check-back report too and asks for the review that reads the proof, so that wake keeps the plain words that ask for the review.

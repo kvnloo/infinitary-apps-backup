@@ -7797,6 +7797,7 @@ public enum PhoneMessages {
     public static func `settingsHooksFile`(`fingerprint`: String, `path`: String) -> String { PhoneWords.format("settingsHooksFile", [`fingerprint`, `path`]) }
     public static func `settingsHooksFileNotText`() -> String { PhoneWords.format("settingsHooksFileNotText", []) }
     public static func `settingsHooksFileUnreadable`() -> String { PhoneWords.format("settingsHooksFileUnreadable", []) }
+    public static func `settingsHooksFinish`() -> String { PhoneWords.format("settingsHooksFinish", []) }
     public static func `settingsHooksFoundIn`(`file`: String, `source`: String) -> String { PhoneWords.format("settingsHooksFoundIn", [`file`, `source`]) }
     public static func `settingsHooksHideFile`() -> String { PhoneWords.format("settingsHooksHideFile", []) }
     public static func `settingsHooksIfIgnored`(`rule`: String) -> String { PhoneWords.format("settingsHooksIfIgnored", [`rule`]) }
@@ -7817,7 +7818,9 @@ public enum PhoneMessages {
     public static func `settingsHooksOrganizationNote`() -> String { PhoneWords.format("settingsHooksOrganizationNote", []) }
     public static func `settingsHooksOrganizationRuns`() -> String { PhoneWords.format("settingsHooksOrganizationRuns", []) }
     public static func `settingsHooksOrganizationStops`() -> String { PhoneWords.format("settingsHooksOrganizationStops", []) }
+    public static func `settingsHooksOrganizationStopsFinish`() -> String { PhoneWords.format("settingsHooksOrganizationStopsFinish", []) }
     public static func `settingsHooksProblemArgs`() -> String { PhoneWords.format("settingsHooksProblemArgs", []) }
+    public static func `settingsHooksProblemFinish`() -> String { PhoneWords.format("settingsHooksProblemFinish", []) }
     public static func `settingsHooksProblemMatcher`() -> String { PhoneWords.format("settingsHooksProblemMatcher", []) }
     public static func `settingsHooksProblemNoCommand`() -> String { PhoneWords.format("settingsHooksProblemNoCommand", []) }
     public static func `settingsHooksProblemNotAbsolute`() -> String { PhoneWords.format("settingsHooksProblemNotAbsolute", []) }
@@ -7845,10 +7848,12 @@ public enum PhoneMessages {
     public static func `settingsHooksTurnOn`() -> String { PhoneWords.format("settingsHooksTurnOn", []) }
     public static func `settingsHooksTurnOnAgain`() -> String { PhoneWords.format("settingsHooksTurnOnAgain", []) }
     public static func `settingsHooksWhenCalls`(`calls`: String, `when`: String) -> String { PhoneWords.format("settingsHooksWhenCalls", [`calls`, `when`]) }
+    public static func `settingsHooksWhenFinish`(`when`: String) -> String { PhoneWords.format("settingsHooksWhenFinish", [`when`]) }
     public static func `settingsHooksWhere`() -> String { PhoneWords.format("settingsHooksWhere", []) }
     public static func `settingsHooksWrite`() -> String { PhoneWords.format("settingsHooksWrite", []) }
     public static func `settingsHooksWriteAdd`() -> String { PhoneWords.format("settingsHooksWriteAdd", []) }
     public static func `settingsHooksWriteCommand`() -> String { PhoneWords.format("settingsHooksWriteCommand", []) }
+    public static func `settingsHooksWriteFinish`() -> String { PhoneWords.format("settingsHooksWriteFinish", []) }
     public static func `settingsHooksWriteMatcher`() -> String { PhoneWords.format("settingsHooksWriteMatcher", []) }
     public static func `settingsHooksWriteTimeout`(`seconds`: String) -> String { PhoneWords.format("settingsHooksWriteTimeout", [`seconds`]) }
     public static func `settingsHooksWriteWhen`() -> String { PhoneWords.format("settingsHooksWriteWhen", []) }
@@ -18654,6 +18659,7 @@ extension PhoneWords {
         "settingsHooksFile": ["fingerprint", "path"],
         "settingsHooksFileNotText": [],
         "settingsHooksFileUnreadable": [],
+        "settingsHooksFinish": [],
         "settingsHooksFoundIn": ["file", "source"],
         "settingsHooksHideFile": [],
         "settingsHooksIfIgnored": ["rule"],
@@ -18674,7 +18680,9 @@ extension PhoneWords {
         "settingsHooksOrganizationNote": [],
         "settingsHooksOrganizationRuns": [],
         "settingsHooksOrganizationStops": [],
+        "settingsHooksOrganizationStopsFinish": [],
         "settingsHooksProblemArgs": [],
+        "settingsHooksProblemFinish": [],
         "settingsHooksProblemMatcher": [],
         "settingsHooksProblemNoCommand": [],
         "settingsHooksProblemNotAbsolute": [],
@@ -18702,10 +18710,12 @@ extension PhoneWords {
         "settingsHooksTurnOn": [],
         "settingsHooksTurnOnAgain": [],
         "settingsHooksWhenCalls": ["calls", "when"],
+        "settingsHooksWhenFinish": ["when"],
         "settingsHooksWhere": [],
         "settingsHooksWrite": [],
         "settingsHooksWriteAdd": [],
         "settingsHooksWriteCommand": [],
+        "settingsHooksWriteFinish": [],
         "settingsHooksWriteMatcher": [],
         "settingsHooksWriteTimeout": ["seconds"],
         "settingsHooksWriteWhen": [],

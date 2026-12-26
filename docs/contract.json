@@ -154165,7 +154165,8 @@
                       "type": "string",
                       "enum": [
                         "PreToolUse",
-                        "PostToolUse"
+                        "PostToolUse",
+                        "Stop"
                       ]
                     },
                     "matcher": {
@@ -154284,7 +154285,8 @@
                   "type": "string",
                   "enum": [
                     "PreToolUse",
-                    "PostToolUse"
+                    "PostToolUse",
+                    "Stop"
                   ]
                 },
                 "matcher": {
@@ -154546,7 +154548,8 @@
                         "type": "string",
                         "enum": [
                           "PreToolUse",
-                          "PostToolUse"
+                          "PostToolUse",
+                          "Stop"
                         ]
                       },
                       "matcher": {
@@ -154803,7 +154806,8 @@
                       "type": "string",
                       "enum": [
                         "PreToolUse",
-                        "PostToolUse"
+                        "PostToolUse",
+                        "Stop"
                       ]
                     },
                     "matcher": {
@@ -154922,7 +154926,8 @@
                   "type": "string",
                   "enum": [
                     "PreToolUse",
-                    "PostToolUse"
+                    "PostToolUse",
+                    "Stop"
                   ]
                 },
                 "matcher": {
@@ -226015,7 +226020,8 @@
                             "type": "string",
                             "enum": [
                               "PreToolUse",
-                              "PostToolUse"
+                              "PostToolUse",
+                              "Stop"
                             ]
                           },
                           "matcher": {
@@ -226520,7 +226526,8 @@
                         "type": "string",
                         "enum": [
                           "PreToolUse",
-                          "PostToolUse"
+                          "PostToolUse",
+                          "Stop"
                         ]
                       },
                       "matcher": {

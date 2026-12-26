@@ -1,0 +1,124 @@
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { expect, type Page, test } from "@playwright/test";
+import type { GateRecord } from "@shared/actionGate";
+import { scratchDir } from "../helpers/scratchDirs";
+import { userHooksHome } from "./hooksFixtures";
+import { type LaunchedApp, launchApp } from "./launch";
+import { SPAWN_PROMPT_MARKER } from "./mockProvider";
+import { promptInput } from "./prompt";
+import {
+  BLOCKER_TEXT,
+  FINISH_MARKER,
+  FINISHED_TEXT,
+  finishHooks,
+  finishResults,
+  OUTCOME_TITLE,
+  QUESTION_TITLE,
+} from "./scenarios/finishHooks";
+
+/**
+ * Issue #2112's third ask: "When the command fails, its words go back to the
+ * crewmate and the card waits, as Claude Code's Stop hook does", on every
+ * model; and its approved plan: "A blocker report, a question card and a
+ * progress note always pass". The person's hook is a real script turned on
+ * in Settings, and a Pi crewmate on the stand-in model takes each step.
+ */
+
+const HOOK_WORDS = "the hull is not sealed";
+
+let launched: LaunchedApp | undefined;
+
+test.afterEach(async () => {
+  await launched?.close();
+  launched = undefined;
+});
+
+async function commission(page: Page): Promise<string> {
+  const input = promptInput(page);
+  await input.click();
+  await input.fill(`${SPAWN_PROMPT_MARKER} ${FINISH_MARKER}`);
+  await input.press("Enter");
+  let id = "";
+  await expect
+    .poll(
+      async () => {
+        const board = await page.evaluate(() => window.infinitary.tasks.board());
+        id = board.tasks.find((row) => row.title.includes(FINISH_MARKER))?.id ?? "";
+        return id;
+      },
+      { timeout: 30_000 },
+    )
+    .not.toBe("");
+  return id;
+}
+
+test("a Stop hook holds a Pi crewmate's outcome card until it passes, and never its question or blocker", async () => {
+  test.setTimeout(180_000);
+  const scratch = scratchDir("infinitary-hooks-finish-");
+  const sealed = join(scratch, "sealed");
+  const inputs = join(scratch, "inputs.jsonl");
+  launched = await launchApp({
+    withMockProvider: true,
+    scenarios: [finishHooks(sealed)],
+    prepareHome: userHooksHome(
+      (script) => ({ Stop: [{ hooks: [{ type: "command", command: script }] }] }),
+      `cat >> '${inputs}'; echo >> '${inputs}'; test -f '${sealed}' && exit 0; echo "${HOOK_WORDS}" >&2; exit 2`,
+    ),
+  });
+  const { page } = launched;
+
+  await test.step("the person turns the hook on", async () => {
+    await page.evaluate(async () => {
+      const api = window.infinitary.settings;
+      const view = await api.changeHooks({ kind: "enabled", enabled: true });
+      for (const row of view.rows)
+        await api.changeHooks({ kind: "on", id: row.hook.id, fingerprint: row.hook.fingerprint });
+    });
+    const view = await page.evaluate(() => window.infinitary.settings.getHooks());
+    expect(view.rows.map((row) => [row.hook.event, row.state])).toEqual([["Stop", "on"]]);
+  });
+
+  const taskId = await commission(page);
+  await expect.poll(() => finishResults.length, { timeout: 90_000 }).toBe(6);
+  writeFileSync(
+    test.info().outputPath("finish-results.json"),
+    JSON.stringify(finishResults, null, 2),
+  );
+  const [held, question, blocker, , shown, finished] = finishResults;
+
+  await test.step("the outcome card is held and the crewmate reads the hook's words", () => {
+    expect(held).toContain(HOOK_WORDS);
+    expect(held).toContain("Nothing was sent");
+  });
+
+  await test.step("the question and the blocker leave, the outcome and the finished report once the hook passes", async () => {
+    for (const sent of [question, blocker, shown, finished]) expect(sent).not.toContain(HOOK_WORDS);
+    const detail = await page.evaluate((id) => window.infinitary.tasks.detail(id), taskId);
+    const said = JSON.stringify(detail?.events ?? []);
+    expect(said).toContain(BLOCKER_TEXT);
+    expect(said).toContain(FINISHED_TEXT);
+    const cards = await page.evaluate(() => window.infinitary.cards.list());
+    const titles = cards.filter((card) => card.taskId === taskId).map((card) => card.title);
+    expect(titles.sort()).toEqual([OUTCOME_TITLE, QUESTION_TITLE].sort());
+    const stops = (detail?.events ?? []).flatMap((event) =>
+      event.data?.actionGate ? [event.data.actionGate as GateRecord] : [],
+    );
+    expect(stops).toHaveLength(1);
+    expect(stops[0]).toMatchObject({ run: false, step: "hook" });
+  });
+
+  await test.step("the hook ran on those three steps alone, and read that the second repeats a refusal", () => {
+    expect(existsSync(inputs)).toBe(true);
+    const read = readFileSync(inputs, "utf8")
+      .split("\n")
+      .filter(Boolean)
+      .map((line) => JSON.parse(line) as Record<string, unknown>);
+    expect(read.map((input) => [input.hook_event_name, input.stop_hook_active])).toEqual([
+      ["Stop", false],
+      ["Stop", true],
+      ["Stop", false],
+    ]);
+    expect(read[2]?.last_assistant_message).toBe(FINISHED_TEXT);
+  });
+});
