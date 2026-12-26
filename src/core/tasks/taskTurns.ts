@@ -124,6 +124,13 @@ export type ReportDeclaration = {
    * wait; a task owner is named in `waitsOn`.
    */
   stop?: { why: string; until: string; owner?: CrewStopOwner };
+  /**
+   * Set by the host when it records the report, never declared: the report
+   * finished work as it was made (`reportFinishes`), so its Stop hooks ran.
+   * Its validation record, which can be the only thing saying so, is kept
+   * apart from here on.
+   */
+  finishes?: true;
 };
 
 /**

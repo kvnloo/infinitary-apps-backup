@@ -16,6 +16,8 @@ import {
   OUTCOME_TITLE,
   PROGRESS_TEXT,
   QUESTION_TITLE,
+  SLOW_FINISH_MARKER,
+  slowFinishHooks,
 } from "./scenarios/finishHooks";
 
 /**
@@ -35,23 +37,34 @@ test.afterEach(async () => {
   launched = undefined;
 });
 
-async function commission(page: Page): Promise<string> {
+async function commission(page: Page, marker = FINISH_MARKER): Promise<string> {
   const input = promptInput(page);
   await input.click();
-  await input.fill(`${SPAWN_PROMPT_MARKER} ${FINISH_MARKER}`);
+  await input.fill(`${SPAWN_PROMPT_MARKER} ${marker}`);
   await input.press("Enter");
   let id = "";
   await expect
     .poll(
       async () => {
         const board = await page.evaluate(() => window.infinitary.tasks.board());
-        id = board.tasks.find((row) => row.title.includes(FINISH_MARKER))?.id ?? "";
+        id = board.tasks.find((row) => row.title.includes(marker))?.id ?? "";
         return id;
       },
       { timeout: 30_000 },
     )
     .not.toBe("");
   return id;
+}
+
+async function turnOnHooks(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    const api = window.infinitary.settings;
+    const view = await api.changeHooks({ kind: "enabled", enabled: true });
+    for (const row of view.rows)
+      await api.changeHooks({ kind: "on", id: row.hook.id, fingerprint: row.hook.fingerprint });
+  });
+  const view = await page.evaluate(() => window.infinitary.settings.getHooks());
+  expect(view.rows.map((row) => [row.hook.event, row.state])).toEqual([["Stop", "on"]]);
 }
 
 test("a Stop hook holds a Pi crewmate's outcome card and finished report until it passes, and never its question, progress note or blocker", async () => {
@@ -69,16 +82,7 @@ test("a Stop hook holds a Pi crewmate's outcome card and finished report until i
   });
   const { page } = launched;
 
-  await test.step("the person turns the hook on", async () => {
-    await page.evaluate(async () => {
-      const api = window.infinitary.settings;
-      const view = await api.changeHooks({ kind: "enabled", enabled: true });
-      for (const row of view.rows)
-        await api.changeHooks({ kind: "on", id: row.hook.id, fingerprint: row.hook.fingerprint });
-    });
-    const view = await page.evaluate(() => window.infinitary.settings.getHooks());
-    expect(view.rows.map((row) => [row.hook.event, row.state])).toEqual([["Stop", "on"]]);
-  });
+  await test.step("the person turns the hook on", () => turnOnHooks(page));
 
   const taskId = await commission(page);
   await expect.poll(() => finishResults.length, { timeout: 90_000 }).toBe(8);
@@ -129,4 +133,42 @@ test("a Stop hook holds a Pi crewmate's outcome card and finished report until i
     ]);
     expect(read[3]?.last_assistant_message).toBe(FINISHED_TEXT);
   });
+});
+
+// The independent review of issue #2112's change: every crewmate of a shipped
+// build finishes through its shell commands, whose shell gives up after 3 seconds.
+test("a Stop hook slower than the shell's limit answers a Pi crewmate's shell command, and a blocker leaves meanwhile", async () => {
+  test.setTimeout(180_000);
+  const scratch = scratchDir("infinitary-hooks-slow-finish-");
+  const sealed = join(scratch, "sealed");
+  launched = await launchApp({
+    withMockProvider: true,
+    // The empty setting reads the shipped switch, which serves commands.
+    env: { INFINITARY_APP_TOOL_COMMANDS: "" },
+    scenarios: [slowFinishHooks(sealed)],
+    prepareHome: userHooksHome(
+      (script) => ({ Stop: [{ hooks: [{ type: "command", command: script }] }] }),
+      `cat >/dev/null; sleep 9; test -f '${sealed}' && exit 0; echo "${HOOK_WORDS}" >&2; exit 2`,
+    ),
+  });
+  const { page } = launched;
+  await turnOnHooks(page);
+  const taskId = await commission(page, SLOW_FINISH_MARKER);
+  await expect.poll(() => finishResults.length, { timeout: 90_000 }).toBe(2);
+  writeFileSync(
+    test.info().outputPath("slow-finish-results.json"),
+    JSON.stringify(finishResults, null, 2),
+  );
+
+  const [held = "", passed = ""] = finishResults;
+  expect(held.indexOf("blocker sent")).toBeGreaterThan(-1);
+  expect(held.indexOf(HOOK_WORDS)).toBeGreaterThan(held.indexOf("blocker sent"));
+  expect(passed).toContain("Reported.");
+  await expect
+    .poll(async () => {
+      const detail = await page.evaluate((id) => window.infinitary.tasks.detail(id), taskId);
+      const said = JSON.stringify(detail?.events ?? []);
+      return [BLOCKER_TEXT, FINISHED_TEXT].map((text) => said.includes(text));
+    })
+    .toEqual([true, true]);
 });

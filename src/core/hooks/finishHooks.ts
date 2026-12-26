@@ -5,6 +5,7 @@ import { appTool } from "../axi/appToolWords";
 import { gateAction } from "../policy/actionKinds";
 import type { SessionBinding, SessionSpec } from "../session/session";
 import {
+  type BoundTool,
   type CrewmateToolDelegate,
   callWithSignal,
   type DeclaredCardInput,
@@ -32,7 +33,8 @@ import { stopAnswer, stopInput } from "./hookWire";
  * own, and a plan, request or effect record alone is no report.
  */
 export function reportFinishes(declared: ReportDeclaration | undefined): boolean {
-  const { validation, ...rest } = declared ?? {};
+  const { validation, finishes, ...rest } = declared ?? {};
+  if (finishes) return true;
   if (validation?.kind === "review") return false;
   if (rest.finished === true) return true;
   if (validation?.kind === "run") {
@@ -62,6 +64,21 @@ export function cardFinishes(
 export const finishRuns = (runs: readonly HookRun[]): HookRun[] =>
   runs.filter((hook) => hook.event === "Stop");
 
+/** The tools whose calls `checkBeforeFinish` may hold for a hook. */
+const FINISHING_TOOLS: ReadonlySet<string> = new Set(["report", "emit_card", "show_merge_card"]);
+
+/** The bound tools, those that finish work marked to wait for its Stop hooks while one is on. */
+export function waitForFinishHooks<Tool extends BoundTool>(
+  tools: readonly Tool[],
+  hooks: SessionSpec["hooks"],
+): Tool[] {
+  return tools.map((tool) =>
+    hooks && FINISHING_TOOLS.has(tool.name)
+      ? { ...tool, waits: () => finishRuns(hooks.runs()).length > 0 }
+      : tool,
+  );
+}
+
 type FinishAt = {
   hooks?: SessionSpec["hooks"];
   cwd: string;
@@ -79,6 +96,8 @@ export function checkBeforeFinish(
   const runtime: GateRuntime = at.backend;
   /** The last step a hook read was refused, which the next one's input says (`stop_hook_active`). */
   let refusedBefore = false;
+  /** The longest time limit among the hooks the last step was stopped under, told once so the next try waits long enough. */
+  let stoppedUnder: number | undefined;
 
   const answersOf = (
     set: readonly HookRun[],
@@ -109,6 +128,14 @@ export function checkBeforeFinish(
     // the client runs its own at a turn's end, never before a report or card.
     const run = finishRuns(hooks.runs());
     if (run.length === 0) return undefined;
+    if (stoppedUnder !== undefined) {
+      const seconds = stoppedUnder;
+      stoppedUnder = undefined;
+      // i18n-exempt: served to the crewmate's model, never shown
+      throw new Error(
+        `Nothing was sent, this time or the last: your last call was stopped while a Stop hook still ran. The hook may take up to ${seconds} seconds. Make the call again and let it run that long: give its shell command a longer time limit, or run it in the background and wait for its answer.`,
+      );
+    }
     const session = hooks.session?.();
     const transcriptPath = runtime === "claude" ? session?.recordPath() : undefined;
     const input = stopInput({
@@ -133,6 +160,13 @@ export function checkBeforeFinish(
             signal,
           )),
         ];
+    // Its caller is gone, so nobody would read a refusal, and a step that left
+    // now would reach the captain with its turn already over.
+    if (signal?.aborted) {
+      stoppedUnder = Math.max(...run.map((hook) => hook.timeout));
+      // i18n-exempt: served to the crewmate's model, never shown
+      throw new Error("Nothing was sent: the call was stopped before its Stop hook ended.");
+    }
     const lines = (kind: "refuse" | "note") =>
       answers.flatMap(({ hook, answer }) =>
         answer.kind === kind ? [{ hook: hook.name, line: `${hook.name}: ${answer.words}` }] : [],

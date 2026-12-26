@@ -27,6 +27,7 @@ export async function answerAppToolOp(
   op: string,
   input: unknown,
   table: AppToolTable = CREW_COMMAND_TABLE,
+  signal?: AbortSignal,
 ): Promise<AppToolAnswer> {
   const def = appToolCommandSpec(commandName, table);
   const bound = grant.appTools;
@@ -72,7 +73,7 @@ export async function answerAppToolOp(
     return { text: checked.message, refused: "invalid" };
   }
   try {
-    const output = await target.run(checked.data);
+    const output = await target.run(checked.data, signal);
     return { text: output.text };
   } catch (error) {
     return {

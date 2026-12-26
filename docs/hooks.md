@@ -85,6 +85,13 @@ a blocker report or a turn's closing words hand no version to a review,
 since no hook checked them (`ReportSorting.unchecked`,
 [report sort](report-sort.md));
 the first mate still reads them.
+New proof at a version the reviewer already read still goes to it (`Reviews.hasUnreadProof`), since it hands over no unchecked work; a new version waits for a report the hook checked.
+
+A finishing step waits for its hook however long that takes,
+up to the hook's own time limit,
+also when the crewmate takes it as a shell command ([a finishing step waits](axi-commands/finishing-step-waits.md)).
+The crewmate's turn stays open meanwhile, and a blocker it sends beside the step leaves at once.
+When the turn or its shell command is stopped first, the hook stops, nothing is sent, and the crewmate's next finishing step says so once, with how long to let it run.
 
 ## Kept copies
 
@@ -192,4 +199,4 @@ An administrator's policy that keeps personal resources off a computer keeps the
 ## Cost
 
 A hook runs outside the heavy-run line, so a slow one, such as a whole-project type check after every edit, slows every call it covers.
-A whole test suite fits better before a crewmate finishes, where it runs once per finishing step.
+A whole test suite fits better before a crewmate finishes, where it runs once per finishing step and the crewmate waits for it.

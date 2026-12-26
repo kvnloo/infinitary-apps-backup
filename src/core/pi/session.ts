@@ -414,7 +414,7 @@ async function openCoding(
     ...(spec.fenced ? fencedPiReadTools(spec.cwd) : []),
     ...(runBash && !spec.fenced
       ? [
-          createEventBashTool(async (input, callId) => {
+          createEventBashTool(async (input, callId, signal) => {
             const outcome = await runBash({
               ownerId: spec.owner,
               command: input.command,
@@ -422,6 +422,7 @@ async function openCoding(
               ...(input.background !== undefined ? { background: input.background } : {}),
               ...(spec.shell ? { shell: spec.shell } : {}),
               jobEnded: (end) => shellCalls.jobEnded(callId, end),
+              ...(signal ? { signal } : {}),
             });
             shellCalls.answered(
               callId,

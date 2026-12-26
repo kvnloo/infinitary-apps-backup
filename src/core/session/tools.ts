@@ -803,6 +803,12 @@ export type BoundTool<N extends string = string, T extends TObject = TObject> = 
   parameters: T;
   run: ToolRun;
   /**
+   * True while a call may run a Stop hook before it leaves
+   * (`waitForFinishHooks`): its command then keeps its shell until the
+   * answer comes instead of leaving it for the task's next command.
+   */
+  waits?: () => boolean;
+  /**
    * Words a schema refusal adds, by top-level parameter, when the check
    * refuses that parameter: what its value is for and what to send instead,
    * which its type alone cannot say. They reach the model only on a refusal,

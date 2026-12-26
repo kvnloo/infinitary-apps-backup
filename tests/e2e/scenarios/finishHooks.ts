@@ -18,6 +18,9 @@ export const PROGRESS_TEXT = "Tarring the last seam.";
 export const BLOCKER_TEXT = "The hull check fails and I cannot fix it alone.";
 export const FINISHED_TEXT = "The hull is sounded and sealed.";
 
+/** The marker of the crewmate that finishes through its shell commands, in its task's ask. */
+export const SLOW_FINISH_MARKER = "caulk the hull behind the person's slow Stop hook";
+
 /** Every tool result the script read, in order, for the journey to assert on. */
 export const finishResults: string[] = [];
 
@@ -68,5 +71,30 @@ export function finishHooks(sealed: string): Scenario {
       finishResults.splice(0, finishResults.length, ...results);
       const next = steps[results.length];
       return next ? { calls: [next] } : { text: "" };
+    };
+}
+
+/**
+ * A Pi crewmate that finishes through its shell commands under a Stop hook
+ * slower than its shell's 3-second limit: it reports finished and, while the
+ * hook still runs, reports a blocker from the same shell, then makes the
+ * file the hook looks for and reports finished again.
+ */
+export function slowFinishHooks(sealed: string): Scenario {
+  finishResults.length = 0;
+  const finished = `infinitary-task-axi report --text '${FINISHED_TEXT}'`;
+  const blocker = `infinitary-task-axi report --text '${BLOCKER_TEXT}' --check-back-minutes 20 --check-back-waiting-for 'the hull check'`;
+  const lines = [
+    `${finished} & sleep 1; ${blocker}; echo 'blocker sent'; wait`,
+    `touch '${sealed}'; ${finished}`,
+  ];
+  return () =>
+    ({ body, isFirstmate, wantsStream }) => {
+      if (isFirstmate || !wantsStream || !body.includes(SLOW_FINISH_MARKER)) return undefined;
+      const { user, results } = sinceLastUser(body);
+      if (!user.includes(SLOW_FINISH_MARKER)) return { text: "" };
+      finishResults.splice(0, finishResults.length, ...results);
+      const command = lines[results.length];
+      return command ? { calls: [{ name: "bash", args: { command } }] } : { text: "" };
     };
 }

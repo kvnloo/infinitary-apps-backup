@@ -65,7 +65,7 @@ import type { BoundTool } from "../session/tools";
 import type { TaskStopsAnswer, TaskStopsCommand } from "../tasks/taskStops";
 import { answerAppToolOp } from "./appToolCalls";
 import type { AppToolAnswer, BridgeToolSpec } from "./appToolCommands";
-import { appToolCommandSpec, isAppToolCommand } from "./appToolRegistry";
+import { appToolCommandSpec, CREW_COMMAND_TABLE, isAppToolCommand } from "./appToolRegistry";
 import { type AppToolWordsMode, appToolWordsChosen, withAppToolWords } from "./appToolWords";
 import { answerTaskAxiCommand } from "./cli";
 import type { FeedbackOpInput } from "./feedbackCommands";
@@ -139,6 +139,12 @@ const NO_LEFT_BEHIND: TaskStopsAnswer = {
  * command of its tool, which gets it instead of running, even when the limit
  * has already run out. Overlapping commands that both run past the limit keep
  * both answers, read back oldest first, each once. Nothing is ever sent twice.
+ *
+ * A step that may run a Stop hook first (`BoundTool.waits`) is never kept
+ * that way: a refusal must reach the turn that took the step, and a step let
+ * through after its turn ended would open one nothing ends. Its shell waits
+ * for it instead, other commands run beside it, and when its shell or
+ * process goes the hook stops and nothing is sent.
  *
  * The answer still has to come back through the shell, and a loaded Mac can
  * hold up that way back, or this process, past the limit, which no margin
@@ -229,9 +235,10 @@ export type AxiChannelOptions = {
   keysDir: string;
   /**
    * Told the id of the shell a command came from once it reached the app
-   * (`JobManager.answering`), so that shell waits for its answer.
+   * (`JobManager.answering`), so that shell waits for its answer; `held`
+   * is an answer it waits for past its limit.
    */
-  answering?: (shell: string) => void;
+  answering?: (shell: string, held?: Promise<unknown>) => void;
   /**
    * Where a crewmate's shell that names itself is kept
    * (`CREW_SHELL_PROGRAM`), so the command door refuses what it leaves
@@ -288,6 +295,9 @@ type Grant = {
 };
 
 type Outcome = { exitCode: number; stdout: string };
+
+/** How a command's process and shell wait for one step past their limits, and when its asker is gone. */
+type HeldStep = { signal: AbortSignal; waitsFor: (work: Promise<unknown>) => void };
 
 const TIMEOUT = Symbol("timeout");
 
@@ -677,6 +687,10 @@ export class AxiChannel {
     // Every answer from here comes back through the shell, a refusal too.
     const shell = form.get("shell");
     if (shell) this.options.answering?.(shell);
+    const gone = new AbortController();
+    response.once("close", () => {
+      if (!response.writableFinished) gone.abort();
+    });
     // Firstmate 3000's name for a command is the same command.
     const tool = ownTaskCommand(form.get("tool") ?? "");
     const deadline = shellDeadline(received, form.get("cap"), form.get("started"));
@@ -714,6 +728,8 @@ export class AxiChannel {
         cwd: form.get("cwd") ?? "",
         deadline,
         ...(appSpecs ? { toolSpecs: appSpecs } : {}),
+        ...(shell ? { shell } : {}),
+        gone: gone.signal,
       }),
     );
   }
@@ -743,6 +759,8 @@ export class AxiChannel {
       cwd: string;
       deadline?: number;
       toolSpecs?: readonly BridgeToolSpec[];
+      shell?: string;
+      gone?: AbortSignal;
     },
   ): Promise<Outcome> {
     if (command.tool === LOAD_COMMAND && loadOperation(command.argv))
@@ -759,16 +777,31 @@ export class AxiChannel {
       }
       this.running.add(child);
       let finished = false;
+      const ended = new AbortController();
       const finish = (outcome: Outcome): void => {
         if (finished) return;
         finished = true;
         clearTimeout(bound);
+        ended.abort();
         this.running.delete(child);
         child.kill();
         resolve(outcome);
       };
-      const bound = setTimeout(() => finish(lateOutcome(command)), PROCESS_BOUND_MS);
-      bound.unref?.();
+      let bound: ReturnType<typeof setTimeout>;
+      const startBound = (): void => {
+        if (finished) return;
+        bound = setTimeout(() => finish(lateOutcome(command)), PROCESS_BOUND_MS);
+        bound.unref?.();
+      };
+      startBound();
+      const held: HeldStep = {
+        signal: AbortSignal.any([ended.signal, ...(command.gone ? [command.gone] : [])]),
+        waitsFor: (work) => {
+          clearTimeout(bound);
+          if (command.shell) this.options.answering?.(command.shell, work);
+          work.then(startBound, startBound);
+        },
+      };
       child.onExit(() => finish(stoppedOutcome(command)));
       child.onMessage((raw) => {
         const message = raw as AxiChildMessage;
@@ -780,7 +813,7 @@ export class AxiChannel {
           return;
         }
         if (message?.type === "call") {
-          void this.call(grant, command, message, stopsAt).then((reply) => {
+          void this.call(grant, command, message, stopsAt, undefined, held).then((reply) => {
             if (!finished) child.postMessage({ type: "result", id: message.id, reply });
           });
         }
@@ -851,6 +884,7 @@ export class AxiChannel {
     message: AxiCallMessage,
     stopsAt: number,
     signal?: AbortSignal,
+    held?: HeldStep,
   ): Promise<ChannelReply<OpAnswer>> {
     const { tool, deadline } = command;
     const parkedKey =
@@ -879,6 +913,13 @@ export class AxiChannel {
       if (!(tool === BROWSER_COMMAND && "held" in settled && settled.held)) {
         return { kind: "earlier", command: parked.command, answer: settled };
       }
+    }
+    if (held && isAppToolCommand(tool) && this.waitsForHook(grant, message)) {
+      const step = withAppToolWords(grant.appToolWords, () =>
+        this.appTool(grant, tool, message, held.signal),
+      );
+      held.waitsFor(step);
+      return { kind: "answer", answer: await step };
     }
     // Every answer and refusal speaks in the words the task's conversation names the app's tools in.
     const work: Promise<OpAnswer> = withAppToolWords(grant.appToolWords, () =>
@@ -1472,8 +1513,23 @@ export class AxiChannel {
     grant: Grant,
     commandName: string,
     message: AxiCallMessage,
+    signal?: AbortSignal,
   ): Promise<AppToolAnswer> {
-    return answerAppToolOp(grant.tools, commandName, message.op, message.input);
+    return answerAppToolOp(
+      grant.tools,
+      commandName,
+      message.op,
+      message.input,
+      CREW_COMMAND_TABLE,
+      signal,
+    );
+  }
+
+  /** Whether the operation is a call of a tool that may run a Stop hook before it leaves. */
+  private waitsForHook(grant: Grant, message: AxiCallMessage): boolean {
+    if (message.op !== "app.call") return false;
+    const name = (message.input as { tool?: unknown } | undefined)?.tool;
+    return grant.tools.appTools?.find((tool) => tool.name === name)?.waits?.() === true;
   }
 
   /** The browser's own operation, never its picture's bytes. */
