@@ -5135,6 +5135,7 @@
     <string name="panelReadsAllowance">رصيد باقاتك</string>
     <string name="panelReadsAutomations">أتمتاتك وأوقات تشغيلها</string>
     <string name="panelReadsClosedTasks">مهامك المغلقة، بالبحث عن كلمات فيها، مع الكلمات المطابقة</string>
+    <string name="panelReadsComputerQuotas">رصيد باقاتك على كل حاسوب من حواسيبك</string>
     <string name="panelReadsDirectionHistory">توجيه دائم وسجل تعديلاته</string>
     <string name="panelReadsDirections">توجيهاتك الدائمة</string>
     <string name="panelReadsKeptJobs">الأعمال التي أُبقيت قيد التشغيل بعد إغلاق مهمتها</string>

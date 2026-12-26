@@ -4531,6 +4531,7 @@
     <string name="panelReadsAllowance">your plans\' allowance</string>
     <string name="panelReadsAutomations">your automations and when they run</string>
     <string name="panelReadsClosedTasks">your closed tasks, found by words in them, with the words that matched</string>
+    <string name="panelReadsComputerQuotas">your plans\' allowance on each of your computers</string>
     <string name="panelReadsDirectionHistory">a standing direction and its edit history</string>
     <string name="panelReadsDirections">your standing directions</string>
     <string name="panelReadsKeptJobs">the jobs kept running after their task closed</string>

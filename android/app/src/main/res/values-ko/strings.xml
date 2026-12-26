@@ -4380,6 +4380,7 @@
     <string name="panelReadsAllowance">요금제 한도</string>
     <string name="panelReadsAutomations">내 자동화와 실행 시각</string>
     <string name="panelReadsClosedTasks">안에 있는 단어로 찾은 종료된 작업과 일치한 단어</string>
+    <string name="panelReadsComputerQuotas">각 컴퓨터에 있는 요금제의 사용 한도</string>
     <string name="panelReadsDirectionHistory">상시 지침과 수정 기록</string>
     <string name="panelReadsDirections">내 상시 지침</string>
     <string name="panelReadsKeptJobs">작업이 끝난 뒤에도 계속 실행 중인 일</string>

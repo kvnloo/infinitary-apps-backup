@@ -4833,6 +4833,7 @@
     <string name="panelReadsAllowance">лимиты ваших тарифов</string>
     <string name="panelReadsAutomations">ваши автоматизации и время их запуска</string>
     <string name="panelReadsClosedTasks">ваши закрытые задачи, найденные по словам в них, и совпавшие слова</string>
+    <string name="panelReadsComputerQuotas">лимиты ваших тарифов на каждом из ваших компьютеров</string>
     <string name="panelReadsDirectionHistory">постоянное указание и историю его правок</string>
     <string name="panelReadsDirections">ваши постоянные указания</string>
     <string name="panelReadsKeptJobs">процессы, которые продолжают работать после закрытия задачи</string>

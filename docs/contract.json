@@ -41883,12 +41883,13 @@
                         "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
                       },
                       "reads": {
-                        "maxItems": 19,
+                        "maxItems": 20,
                         "type": "array",
                         "items": {
                           "type": "string",
                           "enum": [
                             "computers.resources",
+                            "quota.computers",
                             "quota.snapshot",
                             "tasks.board",
                             "tasks.detail",
@@ -85385,6 +85386,183 @@
           {
             "type": "null"
           }
+        ]
+      }
+    },
+    "inf:quota:computers": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "computers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "computerId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "reading": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "const": "known"
+                        },
+                        "fetchedAt": {
+                          "type": "number"
+                        },
+                        "providers": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "provider": {
+                                "type": "string"
+                              },
+                              "label": {
+                                "type": "string"
+                              },
+                              "accountLabel": {
+                                "type": "string"
+                              },
+                              "plan": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "ok",
+                                  "auth_required",
+                                  "rate_limited",
+                                  "unavailable",
+                                  "not_measured",
+                                  "error",
+                                  "skipped"
+                                ]
+                              },
+                              "stale": {
+                                "type": "boolean"
+                              },
+                              "measuredAt": {
+                                "type": "number"
+                              },
+                              "detail": {
+                                "type": "string"
+                              },
+                              "windows": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "label": {
+                                      "type": "string"
+                                    },
+                                    "percentRemaining": {
+                                      "type": "number"
+                                    },
+                                    "pace": {
+                                      "type": "string",
+                                      "enum": [
+                                        "ahead",
+                                        "on_pace",
+                                        "behind",
+                                        "unknown"
+                                      ]
+                                    },
+                                    "resetText": {
+                                      "type": "string"
+                                    },
+                                    "resetsAtMs": {
+                                      "type": "number"
+                                    },
+                                    "windowSeconds": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "label"
+                                  ]
+                                }
+                              }
+                            },
+                            "required": [
+                              "provider",
+                              "label",
+                              "status",
+                              "stale",
+                              "windows"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "fetchedAt",
+                        "providers"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "const": "unknown"
+                        },
+                        "reason": {
+                          "type": "string",
+                          "enum": [
+                            "missing",
+                            "connecting",
+                            "out-of-reach",
+                            "unavailable"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "reason"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "computerId",
+                "label",
+                "reading"
+              ]
+            }
+          }
+        },
+        "required": [
+          "computers"
         ]
       }
     },
@@ -172770,6 +172948,7 @@
                     "type": "string",
                     "enum": [
                       "computers.resources",
+                      "quota.computers",
                       "quota.snapshot",
                       "tasks.board",
                       "tasks.detail",
@@ -173487,6 +173666,7 @@
                     "type": "string",
                     "enum": [
                       "computers.resources",
+                      "quota.computers",
                       "quota.snapshot",
                       "tasks.board",
                       "tasks.detail",
@@ -174305,6 +174485,7 @@
                     "type": "string",
                     "enum": [
                       "computers.resources",
+                      "quota.computers",
                       "quota.snapshot",
                       "tasks.board",
                       "tasks.detail",
@@ -205465,6 +205646,176 @@
         ]
       }
     },
+    "inf:quota:computers": {
+      "payload": {
+        "type": "object",
+        "properties": {
+          "computers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "computerId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "reading": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "const": "known"
+                        },
+                        "fetchedAt": {
+                          "type": "number"
+                        },
+                        "providers": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "provider": {
+                                "type": "string"
+                              },
+                              "label": {
+                                "type": "string"
+                              },
+                              "accountLabel": {
+                                "type": "string"
+                              },
+                              "plan": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "ok",
+                                  "auth_required",
+                                  "rate_limited",
+                                  "unavailable",
+                                  "not_measured",
+                                  "error",
+                                  "skipped"
+                                ]
+                              },
+                              "stale": {
+                                "type": "boolean"
+                              },
+                              "measuredAt": {
+                                "type": "number"
+                              },
+                              "detail": {
+                                "type": "string"
+                              },
+                              "windows": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "label": {
+                                      "type": "string"
+                                    },
+                                    "percentRemaining": {
+                                      "type": "number"
+                                    },
+                                    "pace": {
+                                      "type": "string",
+                                      "enum": [
+                                        "ahead",
+                                        "on_pace",
+                                        "behind",
+                                        "unknown"
+                                      ]
+                                    },
+                                    "resetText": {
+                                      "type": "string"
+                                    },
+                                    "resetsAtMs": {
+                                      "type": "number"
+                                    },
+                                    "windowSeconds": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "label"
+                                  ]
+                                }
+                              }
+                            },
+                            "required": [
+                              "provider",
+                              "label",
+                              "status",
+                              "stale",
+                              "windows"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "fetchedAt",
+                        "providers"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "const": "unknown"
+                        },
+                        "reason": {
+                          "type": "string",
+                          "enum": [
+                            "missing",
+                            "connecting",
+                            "out-of-reach",
+                            "unavailable"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "reason"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "computerId",
+                "label",
+                "reading"
+              ]
+            }
+          }
+        },
+        "required": [
+          "computers"
+        ]
+      }
+    },
     "inf:models:changed": {
       "payload": {
         "type": "object",
@@ -211440,6 +211791,7 @@
                     "type": "string",
                     "enum": [
                       "computers.resources",
+                      "quota.computers",
                       "quota.snapshot",
                       "tasks.board",
                       "tasks.detail",
@@ -212157,6 +212509,7 @@
                     "type": "string",
                     "enum": [
                       "computers.resources",
+                      "quota.computers",
                       "quota.snapshot",
                       "tasks.board",
                       "tasks.detail",
@@ -212835,6 +213188,7 @@
                     "type": "string",
                     "enum": [
                       "computers.resources",
+                      "quota.computers",
                       "quota.snapshot",
                       "tasks.board",
                       "tasks.detail",

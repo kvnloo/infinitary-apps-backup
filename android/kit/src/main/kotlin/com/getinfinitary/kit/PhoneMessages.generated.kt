@@ -4080,6 +4080,7 @@ object PhoneMessages {
     fun `panelReadsAllowance`(): String = PhoneWords.format("panelReadsAllowance", listOf())
     fun `panelReadsAutomations`(): String = PhoneWords.format("panelReadsAutomations", listOf())
     fun `panelReadsClosedTasks`(): String = PhoneWords.format("panelReadsClosedTasks", listOf())
+    fun `panelReadsComputerQuotas`(): String = PhoneWords.format("panelReadsComputerQuotas", listOf())
     fun `panelReadsDirectionHistory`(): String = PhoneWords.format("panelReadsDirectionHistory", listOf())
     fun `panelReadsDirections`(): String = PhoneWords.format("panelReadsDirections", listOf())
     fun `panelReadsKeptJobs`(): String = PhoneWords.format("panelReadsKeptJobs", listOf())

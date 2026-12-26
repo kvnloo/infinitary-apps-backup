@@ -4380,6 +4380,7 @@
     <string name="panelReadsAllowance">hạn mức các gói của bạn</string>
     <string name="panelReadsAutomations">các tự động hóa của bạn và thời điểm chúng chạy</string>
     <string name="panelReadsClosedTasks">các tác vụ đã đóng của bạn, tìm theo từ có trong đó, kèm những từ khớp</string>
+    <string name="panelReadsComputerQuotas">hạn mức các gói của bạn trên từng máy tính</string>
     <string name="panelReadsDirectionHistory">một chỉ dẫn cố định và lịch sử chỉnh sửa</string>
     <string name="panelReadsDirections">các chỉ dẫn cố định của bạn</string>
     <string name="panelReadsKeptJobs">các tiến trình vẫn chạy sau khi tác vụ của chúng đóng</string>

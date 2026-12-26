@@ -4833,6 +4833,7 @@
     <string name="panelReadsAllowance">limity twoich planów subskrypcji</string>
     <string name="panelReadsAutomations">twoje automatyzacje i to, kiedy działają</string>
     <string name="panelReadsClosedTasks">twoje zamknięte zadania, wyszukiwane po słowach w nich, i pasujące słowa</string>
+    <string name="panelReadsComputerQuotas">limity twoich planów na każdym z twoich komputerów</string>
     <string name="panelReadsDirectionHistory">stałą wytyczną i historię jej zmian</string>
     <string name="panelReadsDirections">twoje stałe wytyczne</string>
     <string name="panelReadsKeptJobs">procesy działające dalej po zamknięciu zadania</string>

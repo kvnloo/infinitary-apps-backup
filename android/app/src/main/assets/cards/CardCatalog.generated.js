@@ -133711,6 +133711,41 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `your closed tasks, found by words in them, with the words that matched`;
   }
+  function panelReadsComputerQuotas() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رصيد باقاتك على كل حاسوب من حواسيبك`;
+      case "cs":
+        return `limity tvých plánů na každém z tvých počítačů`;
+      case "de":
+        return `das Kontingent deiner Tarife auf jedem deiner Computer`;
+      case "es":
+        return `la asignación de tus planes en cada una de tus computadoras`;
+      case "fr":
+        return `l’allocation de vos forfaits sur chacun de vos ordinateurs`;
+      case "ja":
+        return `それぞれのコンピューターでのプランの利用枠`;
+      case "ko":
+        return `각 컴퓨터에 있는 요금제의 사용 한도`;
+      case "pl":
+        return `limity twoich planów na każdym z twoich komputerów`;
+      case "pt-BR":
+        return `a franquia dos seus planos em cada um dos seus computadores`;
+      case "ru":
+        return `лимиты ваших тарифов на каждом из ваших компьютеров`;
+      case "vi":
+        return `hạn mức các gói của bạn trên từng máy tính`;
+      case "zh-Hans":
+        return `你每台电脑上的套餐额度`;
+      case "zh-Hant":
+        return `你每台電腦上的方案額度`;
+      case "en-XA":
+        return `[ýöûŕ þļáñš' áļļöŵáñçé öñ éáçĥ öƒ ýöûŕ çöɱþûţéŕš ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮your plans' allowance on each of your computers‬`;
+    }
+    return `your plans' allowance on each of your computers`;
+  }
   function panelReadsDirectionHistory() {
     switch (currentLanguage()) {
       case "ar":
@@ -368284,6 +368319,7 @@ var PhoneCardCatalog = (function(exports) {
     panelReadsAllowance,
     panelReadsAutomations,
     panelReadsClosedTasks,
+    panelReadsComputerQuotas,
     panelReadsDirectionHistory,
     panelReadsDirections,
     panelReadsKeptJobs,
@@ -377774,6 +377810,7 @@ var PhoneCardCatalog = (function(exports) {
     "panelReadsAllowance": [],
     "panelReadsAutomations": [],
     "panelReadsClosedTasks": [],
+    "panelReadsComputerQuotas": [],
     "panelReadsDirectionHistory": [],
     "panelReadsDirections": [],
     "panelReadsKeptJobs": [],
@@ -387269,6 +387306,7 @@ var PhoneCardCatalog = (function(exports) {
     panelReadsAllowance,
     panelReadsAutomations,
     panelReadsClosedTasks,
+    panelReadsComputerQuotas,
     panelReadsDirectionHistory,
     panelReadsDirections,
     panelReadsKeptJobs,

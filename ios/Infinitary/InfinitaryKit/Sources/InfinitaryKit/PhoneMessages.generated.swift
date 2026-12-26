@@ -4080,6 +4080,7 @@ public enum PhoneMessages {
     public static func `panelReadsAllowance`() -> String { PhoneWords.format("panelReadsAllowance", []) }
     public static func `panelReadsAutomations`() -> String { PhoneWords.format("panelReadsAutomations", []) }
     public static func `panelReadsClosedTasks`() -> String { PhoneWords.format("panelReadsClosedTasks", []) }
+    public static func `panelReadsComputerQuotas`() -> String { PhoneWords.format("panelReadsComputerQuotas", []) }
     public static func `panelReadsDirectionHistory`() -> String { PhoneWords.format("panelReadsDirectionHistory", []) }
     public static func `panelReadsDirections`() -> String { PhoneWords.format("panelReadsDirections", []) }
     public static func `panelReadsKeptJobs`() -> String { PhoneWords.format("panelReadsKeptJobs", []) }
@@ -14971,6 +14972,7 @@ extension PhoneWords {
         "panelReadsAllowance": [],
         "panelReadsAutomations": [],
         "panelReadsClosedTasks": [],
+        "panelReadsComputerQuotas": [],
         "panelReadsDirectionHistory": [],
         "panelReadsDirections": [],
         "panelReadsKeptJobs": [],

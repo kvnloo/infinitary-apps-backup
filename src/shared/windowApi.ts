@@ -117,6 +117,7 @@ import type { NearbyMacsView } from "./nearbyMacs";
 import type { ObserveSessionDetail, ObserveSessionSummary } from "./observe";
 import type { OwnList, OwnListRemoval } from "./ownList";
 import type { UpdateAsked } from "./ownWindow";
+import type { PanelComputerQuotas } from "./personal/contracts";
 import type {
   PanelIntegrationsRequest,
   PanelIntegrationsResponse,
@@ -1100,6 +1101,8 @@ export type FirstmateApi = SignInsApi & {
     opened: () => Promise<QuotaSnapshotView | null>;
     models: () => Promise<ModelsCatalogView | null>;
     onSnapshot: (listener: (snapshot: QuotaSnapshotView) => void) => () => void;
+    /** `quota.computers`' value, whole, each time it moves. */
+    onComputers: (listener: (quotas: PanelComputerQuotas) => void) => () => void;
   };
   settings: GenerationSettingsApi & {
     getRouting: () => Promise<RoutingSettings>;

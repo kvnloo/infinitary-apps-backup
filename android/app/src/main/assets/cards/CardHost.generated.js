@@ -17935,6 +17935,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   const PERSONAL_STORE_KEY_MAX_LENGTH = 128;
   const PANEL_READ_NAMES = [
     "computers.resources",
+    "quota.computers",
     "quota.snapshot",
     "tasks.board",
     "tasks.detail",
@@ -27117,6 +27118,38 @@ ${startersHtml()}`;
     if (!view) return null;
     return { fetchedAt: view.fetchedAt, providers: view.providers.map(panelQuotaProvider) };
   }
+  const panelQuotaProviderSchema = object({
+    ...quotaProviderViewSchema.pick({
+      provider: true,
+      label: true,
+      accountLabel: true,
+      plan: true,
+      status: true,
+      stale: true,
+      measuredAt: true,
+      detail: true
+    }).shape,
+    windows: array(quotaWindowViewSchema.omit({ startsAtMs: true }))
+  });
+  object({
+    computers: array(
+      object({
+        computerId: string().min(1).max(128).nullable(),
+        label: string().min(1).max(256),
+        reading: discriminatedUnion("status", [
+          object({
+            status: literal("known"),
+            fetchedAt: number$1(),
+            providers: array(panelQuotaProviderSchema)
+          }),
+          object({
+            status: literal("unknown"),
+            reason: _enum(["missing", "connecting", "out-of-reach", "unavailable"])
+          })
+        ])
+      })
+    )
+  });
   function panelQuotaProvider(row) {
     return {
       provider: row.provider,
@@ -34998,6 +35031,14 @@ ${startersHtml()}`;
       toRequest: () => [],
       invalidate: { valueFromPush: "inf:plugins:personal" },
       description: "The personal panels the core has mounted, with their state (dev-only)."
+    }),
+    "quota.computers": entry({
+      channel: "inf:quota:computers",
+      args: noArgs,
+      toRequest: () => [],
+      invalidate: { valueFromPush: "inf:quota:computers" },
+      // i18n-exempt: the read catalog's own description, never shown
+      description: "The latest quota reading of the home and each computer that runs work, or why one has none."
     }),
     "quota.snapshot": entry({
       channel: "inf:quota:snapshot",

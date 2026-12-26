@@ -3789,6 +3789,7 @@
   {"said":{"m":"panelReadsAllowance"},"words":"your plans' allowance"},
   {"said":{"m":"panelReadsAutomations"},"words":"your automations and when they run"},
   {"said":{"m":"panelReadsClosedTasks"},"words":"your closed tasks, found by words in them, with the words that matched"},
+  {"said":{"m":"panelReadsComputerQuotas"},"words":"your plans' allowance on each of your computers"},
   {"said":{"m":"panelReadsDirectionHistory"},"words":"a standing direction and its edit history"},
   {"said":{"m":"panelReadsDirections"},"words":"your standing directions"},
   {"said":{"m":"panelReadsKeptJobs"},"words":"the jobs kept running after their task closed"},

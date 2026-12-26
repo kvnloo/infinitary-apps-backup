@@ -4380,6 +4380,7 @@
     <string name="panelReadsAllowance">プランの利用枠</string>
     <string name="panelReadsAutomations">自動化とその実行時刻</string>
     <string name="panelReadsClosedTasks">タスク内の言葉で検索した、終了したタスクと、一致した言葉</string>
+    <string name="panelReadsComputerQuotas">それぞれのコンピューターでのプランの利用枠</string>
     <string name="panelReadsDirectionHistory">継続的な方針とその編集履歴</string>
     <string name="panelReadsDirections">継続的な方針</string>
     <string name="panelReadsKeptJobs">タスクの終了後も動き続けている処理</string>

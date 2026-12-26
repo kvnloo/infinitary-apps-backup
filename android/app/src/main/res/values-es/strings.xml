@@ -4682,6 +4682,7 @@
     <string name="panelReadsAllowance">la asignación de tus planes</string>
     <string name="panelReadsAutomations">tus automatizaciones y cuándo se ejecutan</string>
     <string name="panelReadsClosedTasks">tus tareas cerradas, buscadas por las palabras que contienen, con las palabras encontradas</string>
+    <string name="panelReadsComputerQuotas">la asignación de tus planes en cada una de tus computadoras</string>
     <string name="panelReadsDirectionHistory">una directriz permanente y su historial de cambios</string>
     <string name="panelReadsDirections">tus directrices permanentes</string>
     <string name="panelReadsKeptJobs">los procesos que siguen en marcha tras cerrarse su tarea</string>
