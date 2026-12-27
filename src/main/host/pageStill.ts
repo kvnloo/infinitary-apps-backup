@@ -30,7 +30,7 @@ export type LayoutMetrics = {
 /**
  * The screen's own scale: the device pixels the browser draws for one point
  * of the page, the unit a screenshot's `clip.scale` multiplies and a frame
- * from another site's snapshot boxes are in. The deprecated layout viewport
+ * from another site's snapshot boxes are read in (`boxesInPoints`) beside a picture. The deprecated layout viewport
  * is in device pixels, the css one in points; the browser's page zoom is left
  * out, since the window's size is not zoomed either. It answers the screen's
  * scale even for a page that `layOut` pins to 1, so callers ask only where

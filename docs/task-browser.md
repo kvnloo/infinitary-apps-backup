@@ -324,7 +324,7 @@ A screenshot and a still of that page are taken at the reciprocal of the screen'
 and the picture stream is sized by its own limit, the page's size,
 so every picture still holds one pixel per point.
 A snapshot's boxes of a frame from another site, which Chrome draws in device pixels, are turned back into points before they are read (`boxesInPoints`);
-the page's own document is read as before.
+the page's own document stays in device pixels, since its boxes and its scroll offsets share that unit.
 The built-in engine,
 which has no such split,
 stays pinned to one.

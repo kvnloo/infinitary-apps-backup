@@ -798,7 +798,7 @@ export async function prepareProtocolPage(
  * a click on it lands on the page behind. A scale of 0 keeps the screen's, so
  * a screenshot and a still are taken at the reciprocal of `pixelsPerPoint`
  * and a frame from another site's snapshot boxes are read back in points
- * (`boxesInPoints`), while the page's own document is read as it always was. The
+ * (`boxesInPoints`), while the page's own document stays in device pixels, with its scroll offsets. The
  * watched stream and the stream's pictures on Windows and Linux are sized by
  * the stream's own limit, which `screencast` sets to the page's size.
  */
@@ -1281,8 +1281,8 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
             sessionId,
           );
           // A frame from another site is laid out at the screen's scale, so its
-          // boxes are in device pixels; the page's own document is pinned to
-          // the window's points and, with its scroll offsets, needs no change.
+          // boxes are in device pixels. The page's own document is left in device
+          // pixels, since its boxes and its scroll offsets share that unit.
           const snapshot =
             sessionId && state.screenScale
               ? boxesInPoints(
