@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { customDecisionConnectionSchema } from "./customDecisionApi";
+import { customDecisionConnectionSchema, isCustomDecisionProvider } from "./customDecisionApi";
 import {
   DECISION_FIRST_APPROVAL_VERSION,
   type DecisionUseId,
@@ -297,7 +297,9 @@ export function decisionModelDone(value: unknown): string {
     answerer.kind === "native"
       ? answerer.id
       : pick
-        ? `${decisionProviderName(pick.provider)} · ${pick.model}`
+        ? isCustomDecisionProvider(pick.provider)
+          ? pick.model
+          : `${decisionProviderName(pick.provider)} · ${pick.model}`
         : answerer.kind === "adapted" && answerer.offering !== "auto"
           ? answerer.offering
           : undefined;
@@ -515,8 +517,9 @@ export function decisionCheckLine(
   check: DecisionCheck,
   model: Pick<DecisionOffering, "name">,
   provider: string,
+  providerName = decisionProviderName(provider),
 ): string | undefined {
-  const words = { model: model.name, provider: decisionProviderName(provider) };
+  const words = { model: model.name, provider: providerName };
   if (check.outcome === "answered") return undefined;
   if (check.outcome === "refused") return m.settingsDecisionsCheckRefused(words);
   switch (check.reason) {
