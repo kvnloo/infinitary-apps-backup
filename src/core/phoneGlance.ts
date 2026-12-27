@@ -32,21 +32,25 @@ export const GLANCE_TITLE_CUT = 100;
  * Working's end are left out; the cards are the open stack in the broadcast's
  * order, minimized, ended and author-awaited ones left out; the working tasks
  * are the ones the working count counts, as the phone's `PhoneGlance.of` lists
- * them, the most recently written first, the board's order breaking a tie.
+ * them, the most recently written first, the board's order breaking a tie. The
+ * widget also counts a held task as working, unlike the Tasks header.
  */
 export function glanceOf(
   board: Pick<TaskBoard, "tasks" | "projects">,
   cards: readonly GlanceCard[],
   now: number,
 ): PhonePushGlance {
-  const { waiting, working } = workingCountsOf(board.tasks);
+  const { waiting } = workingCountsOf(board.tasks);
+  const working = board.tasks.filter(
+    (task) => workingLightOf(task) === "now" || task.workPosture?.held,
+  );
   const tasks = new Map(board.tasks.map((task) => [task.id, task]));
   const projects = new Map(board.projects.map((project) => [project.id, project.name]));
   const open = cards.filter((card) => onStage(card) && !card.minimized && card.ended === undefined);
   return {
     at: Math.max(0, Math.round(now)),
     waiting,
-    working,
+    working: working.length,
     open: open.length,
     cards: open.slice(0, GLANCE_CARD_LIMIT).map((card) => {
       const task = card.taskId ? tasks.get(card.taskId) : undefined;
@@ -60,9 +64,8 @@ export function glanceOf(
         ...(project ? { project } : {}),
       };
     }),
-    tasks: board.tasks
+    tasks: working
       .map((task, index) => ({ task, index }))
-      .filter(({ task }) => workingLightOf(task) === "now")
       .sort((a, b) => b.task.updatedAt - a.task.updatedAt || a.index - b.index)
       .slice(0, GLANCE_TASK_LIMIT)
       .map(({ task }) => ({

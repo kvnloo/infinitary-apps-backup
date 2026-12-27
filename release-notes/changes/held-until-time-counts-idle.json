@@ -5,7 +5,7 @@
       "kind": "fix",
       "area": "crewmates",
       "title": "A task your first mate holds until a set time shows as idle",
-      "body": "A held task now shows the idle mark and counts as idle. Before, it counted as working although nothing was running. A check-back a task sets for itself still counts as working.",
+      "body": "A held task now shows the idle mark and counts as idle. Before, it counted as working although nothing was running. A check-back a task sets for itself still counts as working, and so does a held task in the phone's home screen widget.",
       "picture": {
         "dark": "held-until-time-counts-idle-dark.webp",
         "light": "held-until-time-counts-idle-light.webp",

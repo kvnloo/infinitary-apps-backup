@@ -288,7 +288,7 @@ data class PhoneTask(
         val review: Review?,
         /** A plan's critique runs while its card waits off the stack for it (the Mac's `critique`), with its model once known. */
         val critique: Critique? = null,
-        /** Its timed wait is the first mate's hold, so it reads as idle (the Mac's `held`). */
+        /** Its timed wait is the first mate's hold, so Tasks reads it as idle (the Mac's `held`). */
         val held: Boolean? = null,
     ) {
         data class Hold(val `class`: String?)

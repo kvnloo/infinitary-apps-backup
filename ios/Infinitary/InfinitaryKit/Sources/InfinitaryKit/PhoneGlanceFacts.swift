@@ -9,7 +9,8 @@ extension PhoneGlance {
     /// answered or author-ended ones too: Home keeps such a card until it is put aside, but it waits on nothing of the
     /// captain's (`PhoneConversation.waiting`). The working tasks are the ones the working count counts, working now by
     /// their row's ember mark (`PhoneProjectFocus.light`), the most recently written first: an idle one, a checks wait
-    /// included, and one resting at Working's end, waiting on others or put off by you, are left out of both.
+    /// included, and one resting at Working's end, waiting on others or put off by you, are left out of both. A held task
+    /// still counts here as working, as in the computer's push, unlike in the Tasks header.
     public static func of(computer: Computer, board: PhoneBoard, stack: [PhoneCard], at: Date, colors: Colors?) -> PhoneGlance {
         of(computer: computer, board: board, tally: PhoneProjectFocus.tally(board), stack: stack, at: at, colors: colors)
     }
@@ -39,7 +40,7 @@ extension PhoneGlance {
         let working = tally.workingNow
             .sorted { a, b in written(a) != written(b) ? written(a) > written(b) : a < b }
             .prefix(taskLimit).map { Task(id: rows[$0].id, key: rows[$0].key, title: rows[$0].title) }
-        return PhoneGlance(computer: computer, at: at.timeIntervalSince1970, waiting: pills.waiting, working: pills.working,
+        return PhoneGlance(computer: computer, at: at.timeIntervalSince1970, waiting: pills.waiting, working: tally.workingNow.count,
                            open: waiting.count, cards: Array(cards), tasks: working, colors: colors)
     }
 

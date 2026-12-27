@@ -204,14 +204,15 @@ export type WorkingLight = "now" | "idle";
  * row mark (INF-9261's plan, the captain's "Split by color: ember counts
  * crew working now, cyan the rest"): `now` while the mark is the ember
  * working mark - a turn, a background job, queued guidance or a settlement,
- * a running crewmate whose posture is not read yet, or work the first mate
- * holds - and `idle` for every other counted task: a checks or batch wait,
- * which the stage banks to cyan, a dependency or timed wait, nothing
+ * a running crewmate whose posture is not read yet, or open work the first
+ * mate holds - and `idle` for every other counted task: a checks or batch wait,
+ * which the stage banks to cyan, a dependency, a put-off or a held task, nothing
  * continuing, paused and unknown. It reads the posture fields
  * `taskStatusOf` draws the mark from, never a color. Null for a task that
  * does not count as working. The stage's spoken count keeps a checks wait
  * among the working (INF-676); only the counts the pill, the Tasks summary,
- * the phone and the widget draw beside the marks read this.
+ * and the phone draw beside the marks read this; the phone's widget also
+ * counts a held task as working (`glanceOf`).
  */
 export function workingLightOf(task: NowGroupInput): WorkingLight | null {
   if (!countsAsWorking(task)) return null;

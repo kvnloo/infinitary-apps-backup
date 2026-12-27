@@ -685,9 +685,8 @@ try {
         workPosture: { state: "active", reason: "job" } }),
       keyed(16, "WEB", "p-web", "Swap the hero copy", { ...started(8), activity: "idle", blockedBy: ["INF-2"],
         workPosture: { state: "idle", reason: "dependency" } }),
-      // Issue #1174: the first mate's hold, active for older views, counts as idle.
       keyed(17, "INF", "p-inf", "Retry the tide table", { ...started(7), activity: "idle",
-        workPosture: { state: "active", reason: "timed-wait", held: true } }),
+        workPosture: { state: "idle", reason: "timed-wait" } }),
       keyed(18, "HAR", "p-har", "Answer the guidance", { ...started(6), activity: "idle",
         workPosture: { state: "active", reason: "guidance" } }),
       keyed(19, "INF", "p-inf", "Plan the next pier", { status: "open", firstmate: "handed" }),

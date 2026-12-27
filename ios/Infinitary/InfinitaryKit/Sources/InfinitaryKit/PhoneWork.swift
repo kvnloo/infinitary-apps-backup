@@ -96,7 +96,7 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
         public let atProvider: String?
         /// Held after the app stopped unexpectedly twice during its turn (the Mac's `crashHeld`).
         public let crashHeld: Bool?
-        /// Its timed wait is the first mate's hold, so it reads as idle (the Mac's `held`).
+        /// Its timed wait is the first mate's hold, so Tasks reads it as idle (the Mac's `held`).
         public let held: Bool?
         /// The account's typed cut-off while `access` stands on it; the record reads only its class.
         public let hold: Hold?

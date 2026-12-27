@@ -38,4 +38,15 @@ class SceneBoardOfTest {
         ))
         assertEquals("phoneWorkStateStarting", board.tasks.single().state)
     }
+
+    /** Issue #1174: the first mate's hold leaves its crewmate idle in the scene; the task's own check-back keeps it working. */
+    @Test
+    fun aHeldTaskReadsIdleAndACheckBackReadsWorking() {
+        val wait = mapOf("state" to "active", "reason" to "timed-wait")
+        val board = SceneBoards.board(1, listOf(
+            SceneBoards.task("held", extra = arrayOf("workPosture" to wait + ("held" to true))),
+            SceneBoards.task("back", extra = arrayOf("workPosture" to wait)),
+        ))
+        assertEquals(listOf(false, true), board.tasks.map { PhoneSceneRoster.working(it) })
+    }
 }

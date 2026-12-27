@@ -31400,7 +31400,8 @@ ${events}` : prompt;
     crashHeld: literal(true).optional(),
     /**
      * Beside the active timed-wait posture: the wait is the first mate's hold, so
-     * the task counts and reads as idle. Older views ignore it and keep it working.
+     * Tasks counts and reads the task as idle; the phone's widget still counts it
+     * working. Older views ignore it and keep it working.
      */
     held: literal(true).optional(),
     /**

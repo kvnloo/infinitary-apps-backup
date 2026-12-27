@@ -117,6 +117,23 @@ class PhoneGlanceTest {
         assertEquals(6, record.working)
     }
 
+    // Issue #1174 changes the Tasks header alone: a held task (t-17) reads idle there and a check-back (t-13) working,
+    // while the widget keeps counting the held one, the same as the computer's push (phoneGlance.test.ts).
+    @Test fun aHeldTaskReadsIdleInTheHeaderAndWorkingInTheWidget() {
+        val wait = mapOf("state" to "active", "reason" to "timed-wait")
+        val changed = board(mapOf(
+            "t-17" to mapOf("updatedAt" to 1_793_984_400_000, "workPosture" to wait + ("held" to true)),
+            "t-13" to mapOf("workPosture" to wait),
+        ))
+        val lights = changed.tasks.associate { it.id to PhoneProjectFocus.light(it) }
+        assertEquals(PhoneProjectFocus.Light.idle, lights["t-17"])
+        assertEquals(PhoneProjectFocus.Light.now, lights["t-13"])
+        val record = PhoneGlance.of(mac, changed, cards, at = 1.0, colors = null)
+        assertEquals(listOf("t-17", "t-2", "t-4"), record.tasks.map { it.id })
+        // The six the board already counts, the check-back and the held one.
+        assertEquals(8, record.working)
+    }
+
     // INF-7418's review: a task resting at Working's end, waiting on others or put off by you, is not working in the
     // counts, so it never takes a working row, however recently it was written.
     @Test fun aRestingTaskTakesNoWorkingRow() {

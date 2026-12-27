@@ -40,7 +40,7 @@ public enum PhoneProjectFocus {
     public static func pills(_ board: PhoneBoard) -> Pills { tally(board).pills }
 
     /// What one pass over the board reads for Home, the bar and the widget: the pills, and the board's index of each
-    /// task working now (`light` `.now`), in the board's order.
+    /// task the widget counts working, in the board's order: `light` `.now`, or held, which the pills count idle.
     struct Tally {
         let pills: Pills
         let workingNow: [Int]
@@ -58,7 +58,8 @@ public enum PhoneProjectFocus {
             entry.listed += 1
             if group == .waiting { entry.waiting += 1; waiting += 1 }
             else if let light = light(task, group: group) {
-                if light == .now { entry.working += 1; working += 1; workingNow.append(index) } else { entry.idle += 1; idle += 1 }
+                if light == .now { entry.working += 1; working += 1 } else { entry.idle += 1; idle += 1 }
+                if light == .now || task.workPosture?.held == true { workingNow.append(index) }
             }
             counts[task.projectId] = entry
         }
@@ -85,8 +86,8 @@ public enum PhoneProjectFocus {
     /// The Mac's `workingLightOf` (INF-9261): a task that counts as working is working now while its row mark is the
     /// ember working mark - a turn, a background job, queued guidance or a settlement, a running task whose posture is
     /// not read yet, or work the first mate holds - and idle otherwise, a checks or batch wait included. Nil for a task
-    /// that does not count as working. The widget's record lists its working rows by `.now`, so its rows agree with the
-    /// working count.
+    /// that does not count as working. The widget's record lists `.now` and held tasks (`tally`), and counts what it
+    /// lists.
     public static func light(_ task: PhoneTask) -> Light? { light(task, group: task.group) }
 
     /// `light` for a task whose group is read already.
