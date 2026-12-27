@@ -281,7 +281,7 @@ export function taskStatusOf(task: TaskStatusInput, now = Date.now()): TaskStatu
             ? m.taskStatusWorkInterrupted()
             : m.taskPostureInactive();
   if (
-    (task.workPosture?.state === "active" && task.workPosture.reason !== "timed-wait") ||
+    task.workPosture?.state === "active" ||
     (!task.workPosture && (task.activity === "running" || task.activity === "starting"))
   ) {
     if (away) return awayReading("working", null);
@@ -292,7 +292,12 @@ export function taskStatusOf(task: TaskStatusInput, now = Date.now()): TaskStatu
       ? { ...reading("working", reason), wait }
       : reading("working", reason);
   }
-  if (task.activity === "interrupted") return reading("interrupted", reason);
+  // A held task offers no Continue: its wait ends by itself.
+  const held =
+    task.workPosture?.state === "idle" &&
+    task.workPosture.reason === "timed-wait" &&
+    !task.workPosture.putOff;
+  if (task.activity === "interrupted" && !held) return reading("interrupted", reason);
   if (away) return awayReading("idle", null);
   if (!dependency) return reading("idle", reason);
   const since = waits.length === 1 ? task.blockedSince?.[waits[0] ?? ""] : undefined;

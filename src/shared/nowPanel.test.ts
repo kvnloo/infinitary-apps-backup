@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type Card, MERGE_HELD_MARK } from "./cards";
-import { nowGroupOf, nowGroupsOf, taskStatusWord, workingCountsOf } from "./nowPanel";
+import { nowGroupOf, nowGroupsOf, taskStatusWord } from "./nowPanel";
 import type { RequiredActionStatus } from "./requiredActions";
 import { taskStatusOf } from "./taskPresentation";
 import type { TaskView } from "./tasks";
@@ -543,23 +543,5 @@ describe("taskStatusWord", () => {
     expect(taskStatusWord(task({ status: "active", activity: "running" }))).toBe("Working");
     expect(taskStatusWord(task({ status: "done", closedReason: "answered" }))).toBe("Done");
     expect(taskStatusWord(task({ status: "dropped", closedReason: "failed" }))).toBe("Dropped");
-  });
-});
-
-// Issue #1174: a task held until a set time has nothing running, so the header must not count it as working.
-describe("a task held until a set time", () => {
-  it("counts as idle beside a task whose turn is running", () => {
-    const running = task({
-      status: "active",
-      activity: "running",
-      workPosture: { state: "active", reason: "turn" },
-    });
-    const held = task({
-      id: "t2",
-      status: "active",
-      activity: "idle",
-      workPosture: { state: "active", reason: "timed-wait" },
-    });
-    expect(workingCountsOf([running, held])).toEqual({ waiting: 0, working: 1, idle: 1 });
   });
 });

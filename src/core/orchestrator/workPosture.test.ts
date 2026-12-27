@@ -1,5 +1,7 @@
 import type { CutOff } from "@shared/authFailure";
 import { BATCH_CHECK, BATCH_STATUS_WORDS, BATCH_WAITING_WORDS } from "@shared/batches";
+import { type NowGroupInput, workingCountsOf } from "@shared/nowPanel";
+import { taskStatusOf } from "@shared/taskPresentation";
 import { threadWaitWords } from "@shared/threadWait";
 import { describe, expect, it } from "vitest";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
@@ -541,5 +543,69 @@ describe("a held model group's wait words", () => {
     } finally {
       fixture.db.close();
     }
+  });
+});
+
+// Issue #1174: the Tasks header counted three tasks the first mate had held until
+// a set time as working. A crewmate's own check-back keeps counting.
+describe("the two timed waits", () => {
+  const now = Date.parse("2026-12-27T02:00:00Z");
+  const until = Date.parse("2026-12-27T23:30:00Z");
+  function read(wait: (tasks: TaskService) => void, activity: "idle" | "interrupted" = "idle") {
+    const db = openInMemoryDatabase();
+    try {
+      const tasks = new TaskService({ db, now: () => now });
+      seedTask(tasks, { id: "t", title: "Work", status: "idle", worktreeDir: "/scratch" });
+      wait(tasks);
+      const record = tasks.get("t");
+      if (!record) throw new Error("missing fixture task");
+      const postures = new WorkPostures(
+        { tasks, inbox: { stuck: () => false, outage: () => ({ failures: 0 }) } } as never,
+        {
+          now: () => now,
+          witnesses: () => ({ timedWait: true }),
+          heldBy: () => undefined,
+          runtime: () => undefined,
+        } as never,
+      );
+      const task: NowGroupInput = {
+        kind: "work",
+        status: "active",
+        activity,
+        closedReason: null,
+        startPolicy: "when-ready",
+        flags: { blocked: false, held: false, needsYou: false, ready: false },
+        waitingCardId: null,
+        children: { total: 0, closed: 0 },
+        workPosture: postures.workPosture(record),
+      };
+      return { counts: workingCountsOf([task]), mark: taskStatusOf(task).mark };
+    } finally {
+      db.close();
+    }
+  }
+  const hold = (tasks: TaskService) => {
+    tasks.turns.hold("t", { until, reason: "the maintainers must review it" });
+  };
+
+  it("counts the first mate's hold as idle, with the idle mark", () => {
+    expect(read(hold)).toEqual({ counts: { waiting: 0, working: 0, idle: 1 }, mark: "idle" });
+  });
+
+  it("offers no Continue on a held task whose last turn was interrupted", () => {
+    expect(read(hold, "interrupted").mark).toBe("idle");
+  });
+
+  it("keeps a crewmate's check-back counting as working", () => {
+    const checkBack = (tasks: TaskService) => {
+      tasks.turns.recordReport("t", {
+        text: "The site is still down.",
+        declared: { checkBack: { minutes: 24 * 60, waitingFor: "the site to serve again" } },
+      });
+    };
+    expect(read(checkBack)).toEqual({
+      counts: { waiting: 0, working: 1, idle: 0 },
+      mark: "working",
+    });
   });
 });

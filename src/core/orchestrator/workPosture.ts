@@ -14,6 +14,8 @@ import { placeOf } from "./settleWords";
 /** The live facts a posture reads; gathering them reads the database and the card stack. */
 export type PostureFacts = Witnesses & {
   turnRunning: boolean;
+  /** Its timed wait is the first mate's hold, not its crewmate's check-back. */
+  held?: true;
   liveJobs: boolean;
   clientJobs: number | undefined;
   observable: boolean;
@@ -92,8 +94,9 @@ export function deriveWorkPosture(record: TaskRecord, gather: () => PostureFacts
     };
   // The clock and the captain's own turn outrank anyone outside: a check-back
   // still counts as moving work (the captain: "waits on a clock should count").
+  // A hold parks the task until its time, so it reads idle (issue #1174).
   if (facts.timedWait && Number.isFinite(record.gate?.until))
-    return { state: "active", reason: "timed-wait" };
+    return { state: facts.held ? "idle" : "active", reason: "timed-wait" };
   if ((facts.decisionCardOpen && !facts.mergeHeldOnly) || facts.captainGateOwed)
     return { state: "idle", reason: "captain" };
   if (maintainers) return { state: "idle", reason: "checks", maintainers: true };
@@ -243,8 +246,11 @@ export class WorkPostures {
       const putOffWait = this.host.putOffWait?.(record.id);
       const outsideOwner = this.host.outsideOwner?.(record);
       const reviewWait = reviewWaitOf(record, placeOf(this.options.repos, record));
+      const witnesses = this.host.witnesses(record.id, this.host.now());
+      const held = witnesses.timedWait && this.options.tasks.turns.holdSetAt(record) !== undefined;
       return {
-        ...this.host.witnesses(record.id, this.host.now()),
+        ...witnesses,
+        ...(held ? { held: true as const } : {}),
         turnRunning: runtime !== undefined && runtime.turn.busy,
         liveJobs: this.options.hasRunningJobs?.(record.id) === true,
         clientJobs: runtime?.session ? runtime.clientJobs : undefined,

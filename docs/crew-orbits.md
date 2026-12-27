@@ -428,11 +428,20 @@ It is presentation only: `activity`, turn control, the idle clock and the superv
 One reader beside the board: the quiet check refresh skips a task whose posture reads idle behind another task (`docs/forge.md`, "The check watch").
 The card-thread Working badge still reads turn activity.
 
-Active means a running turn, a live host/client job, watched checks, deliverable guidance (including retry backoff or a captured captain reply), captured settlement, or a finite automatic wait.
+Active means a running turn,
+a live host/client job,
+watched checks,
+deliverable guidance (including retry backoff or a captured captain reply),
+captured settlement,
+or a finite automatic wait such as a crewmate's check-back.
 A decision card does not cool a worker while evidenced work continues.
 Host jobs remain active past their two-hour inspection bound; that bound remains a supervision rule, not proof of exit.
 An account cut-off or quota gate pauses queued delivery.
 A question with no continuing work and a dependency with no continuation are idle.
+So is a task the first mate holds until a time:
+the host reads that hold as an idle timed wait (`TaskTurns.holdSetAt` tells it from a check-back),
+so every count and mark shows it idle,
+and an interrupted held task offers no Continue.
 So is a task only someone outside can move - a contribution once its checks finished, a put-off until an event from something connected, an owner its crewmate declared outside - and a put-off until the captain's word; a put-off until a time is an idle timed wait, and one until another task's close or an event the app tells of a task is a dependency.
 Paused/unknown postures stay cool; the Tasks dot's tooltip carries the reason.
 
