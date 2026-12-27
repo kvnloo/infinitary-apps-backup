@@ -77,7 +77,7 @@ import { keptOn, reopenedOn } from "./reopenedOn";
 import { noteOpenedAt, openOnLane } from "./repairConversations";
 import { foldStandingWords, restartStanding, rowsWithStanding } from "./restartStanding";
 import { restBuilder } from "./restingBuilder";
-import { mayNameSkills, rowsWithNamedSkills } from "./servedSkills";
+import { mayNameSkills, readNamedSkills, rowsWithNamedSkills, tabNames } from "./servedSkills";
 import { noteSkippedProjectFiles } from "./skippedProjectFiles";
 import { ModelWaitError, NotAcceptedError, notAccepted, OpenedNothingError } from "./taskMoves";
 import { conversationRestartWake } from "./turnWakes";
@@ -315,6 +315,13 @@ export class CrewSessions {
             ...(spec.personalRoot !== undefined ? { personalRoot: spec.personalRoot } : {}),
           }
         : { elsewhere: true };
+    task.namedSkills = undefined;
+    const tabNamed = tabNames(this.core.options.tasks.crewmateTabWords(task.id));
+    if (tabNamed.length > 0) {
+      const read = await readNamedSkills(undefined, tabNamed, task.skillPlace);
+      // A line sent during that read holds its own skills' newer reads.
+      task.namedSkills = new Map([...read, ...(task.namedSkills ?? [])]);
+    }
     const summaryPoint = this.core.options.summaryPoint;
     if (summaryPoint) {
       // Automatic stays the spec's own rule, read from what it was served.
@@ -703,8 +710,8 @@ export class CrewSessions {
    * `rows` as the turn composed now serves them: each restart's row with the
    * task's list and policies read at this moment (`restartStanding`), so the
    * conversation that replaced the earlier one reads them after its brief,
-   * and the skills the captain named read now against the skills the open
-   * session is served (`servedSkills.ts`). The copies are never written back.
+   * and the skills the captain named as the open session read them
+   * (`servedSkills.ts`). The copies are never written back.
    */
   withStandingNow<Row extends Pick<InboxRow, "facts">>(
     taskId: string,
@@ -719,7 +726,7 @@ export class CrewSessions {
     return rowsWithNamedSkills(
       standing,
       () => tasks.crewmateTabWords(taskId),
-      this.core.tasks.get(taskId)?.skillPlace,
+      this.core.tasks.get(taskId)?.namedSkills,
     );
   }
 

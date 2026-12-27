@@ -1,6 +1,7 @@
 import {
   type NamedSkill,
   namedSkillsText,
+  type ResolvedSkill,
   resolveNamedSkills,
   type ServedSkillPlace,
   skillNamesIn,
@@ -14,27 +15,24 @@ import { mapGuidance, type WakeFacts } from "./wakes";
  * task's ask kept ride its brief, which a restarted conversation reads again;
  * a Crewmate tab line's ride that line; and a restarted conversation is
  * served again the ones the task's Crewmate tab lines named, which its brief
- * does not hold. Each is read from its SKILL.md as the turn is composed,
- * against the skills the open session is served.
+ * does not hold. A turn is composed on the main thread without reading a
+ * file, so each tab-named skill's SKILL.md is read beforehand into the task's
+ * `NamedSkillReads`: when its conversation opens and when a line naming it is
+ * sent.
  */
 
 type TabLine = Extract<WakeFacts, { kind: "crewmate-tab-line" }>;
 
-/** `named`'s text as `place` serves it; undefined when nothing is named. */
-function servedText(
-  named: readonly NamedSkill[],
-  place: ServedSkillPlace | undefined,
-  options?: { earlier?: true },
-): string | undefined {
-  return named.length > 0 ? namedSkillsText(resolveNamedSkills(named, place), options) : undefined;
-}
+/** Each tab-named skill as last read for the open session, by name, without arguments. */
+export type NamedSkillReads = ReadonlyMap<string, ResolvedSkill>;
 
-/** The text of the skills the task's ask kept, for its brief; undefined when it kept none. */
-export function briefSkillsText(
+/** The text of the skills the task's ask kept, for its brief, read now; undefined when it kept none. */
+export async function briefSkillsText(
   record: Pick<TaskRecord, "intent"> | undefined,
   place: ServedSkillPlace | undefined,
-): string | undefined {
-  return servedText(record?.intent?.skills ?? [], place);
+): Promise<string | undefined> {
+  const named = record?.intent?.skills ?? [];
+  return named.length > 0 ? namedSkillsText(await resolveNamedSkills(named, place)) : undefined;
 }
 
 /** The skills a Crewmate tab line's typed words name. */
@@ -56,24 +54,61 @@ export function tabLineOf(facts: WakeFacts): TabLine | undefined {
   return line;
 }
 
-/** The text of the skills a Crewmate tab line names, as `place` serves them; undefined when it names none. */
+/** Each name the task's Crewmate tab lines named, once, in the order first named. */
+export function tabNames(tabWords: readonly string[]): NamedSkill[] {
+  const names = new Map<string, NamedSkill>();
+  for (const words of tabWords)
+    for (const skill of skillNamesIn(words)) if (!names.has(skill.name)) names.set(skill.name, skill);
+  return [...names.values()];
+}
+
+/** `reads` with each of `named` read now as `place` serves it. */
+export async function readNamedSkills(
+  reads: NamedSkillReads | undefined,
+  named: readonly NamedSkill[],
+  place: ServedSkillPlace | undefined,
+): Promise<NamedSkillReads> {
+  const next = new Map(reads);
+  for (const skill of await resolveNamedSkills(
+    named.map(({ name }) => ({ name })),
+    place,
+  ))
+    next.set(skill.name, skill);
+  return next;
+}
+
+/**
+ * `named` as `reads` holds them, each with its own naming's arguments; a
+ * name not read yet is left out rather than reported as not served.
+ */
+function servedText(
+  named: readonly NamedSkill[],
+  reads: NamedSkillReads | undefined,
+  options?: { earlier?: true },
+): string | undefined {
+  const resolved = named.flatMap((skill): ResolvedSkill[] => {
+    const read = reads?.get(skill.name);
+    if (!read) return [];
+    return "text" in read && skill.arguments ? [{ ...read, arguments: skill.arguments }] : [read];
+  });
+  return resolved.length > 0 ? namedSkillsText(resolved, options) : undefined;
+}
+
+/** The text of the skills a Crewmate tab line names, as `reads` holds them; undefined when it names none. */
 export function tabLineSkillsText(
   facts: WakeFacts,
-  place: ServedSkillPlace | undefined,
+  reads: NamedSkillReads | undefined,
 ): string | undefined {
   const line = tabLineOf(facts);
-  return line ? servedText(tabLineSkills(line), place) : undefined;
+  return line ? servedText(tabLineSkills(line), reads) : undefined;
 }
 
 /**
  * The skills a task's Crewmate tab lines named, each once in the order first
- * named, with the arguments of its latest naming, keeping only those `place`
- * serves: an unmatched name was reported on its own line already.
+ * named, with the arguments of its latest naming, keeping only those served:
+ * an unmatched name was reported on its own line already.
  */
-function tabNamedSkills(
-  tabWords: readonly string[],
-  place: ServedSkillPlace | undefined,
-): NamedSkill[] {
+function tabNamedSkills(tabWords: readonly string[], reads: NamedSkillReads | undefined): NamedSkill[] {
   const named = new Map<string, NamedSkill>();
   for (const words of tabWords)
     for (const skill of skillNamesIn(words)) {
@@ -81,12 +116,10 @@ function tabNamedSkills(
       // A bare $name repeats a skill; it does not take back the arguments a /name gave it.
       named.set(skill.name, skill.arguments || !earlier ? skill : earlier);
     }
-  const servedNames = new Set(
-    resolveNamedSkills([...named.values()], place).flatMap((skill) =>
-      "dir" in skill ? [skill.name] : [],
-    ),
-  );
-  return [...named.values()].filter((skill) => servedNames.has(skill.name));
+  return [...named.values()].filter((skill) => {
+    const read = reads?.get(skill.name);
+    return read !== undefined && "text" in read;
+  });
 }
 
 /** Whether a lane row may carry named skills: a restart, or a Crewmate tab line however wrapped. */
@@ -99,25 +132,25 @@ export function mayNameSkills(facts: WakeFacts | undefined): boolean {
 /**
  * `rows` with the named skills' text on each Crewmate tab line that names
  * some, and on each restart's row the skills the task's Crewmate tab lines
- * named (`tabWords`, in the order sent), as the turn composed now serves
- * them; the copies are never written back.
+ * named (`tabWords`, in the order sent), as `reads` holds them; the copies
+ * are never written back.
  */
 export function rowsWithNamedSkills<Row extends Pick<InboxRow, "facts">>(
   rows: readonly Row[],
   tabWords: () => readonly string[],
-  place: ServedSkillPlace | undefined,
+  reads: NamedSkillReads | undefined,
 ): Row[] {
   return rows.map((row) => {
     const facts = row.facts;
     if (!facts) return row;
     if (facts.kind === "conversation-restart") {
-      const skills = servedText(tabNamedSkills(tabWords(), place), place, { earlier: true });
+      const skills = servedText(tabNamedSkills(tabWords(), reads), reads, { earlier: true });
       return skills ? { ...row, facts: { ...facts, skills } } : row;
     }
     if (!tabLineOf(facts)) return row;
     const mapped = mapGuidance(facts, (inner) => {
       if (inner.kind !== "crewmate-tab-line") return inner;
-      const skills = servedText(tabLineSkills(inner), place);
+      const skills = servedText(tabLineSkills(inner), reads);
       return skills ? { ...inner, skills } : inner;
     });
     return { ...row, facts: mapped };

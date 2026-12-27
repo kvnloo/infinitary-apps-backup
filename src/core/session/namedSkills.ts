@@ -1,8 +1,8 @@
-import { readFileSync, realpathSync, statSync } from "node:fs";
-import { isAbsolute, join, relative } from "node:path";
+import { readFile, stat } from "node:fs/promises";
+import { join } from "node:path";
 import { FEEDBACK_WORD } from "@shared/feedback";
 import { PERSONAL_FILE_BYTES, personalResources } from "./personalResources";
-import { PROJECT_SKILL_DIRS, type SkillPlace, skillFolders } from "./projectResources";
+import { projectResources, type SkillPlace } from "./projectResources";
 
 /**
  * Skills the captain names in their own typed words (issue 1387): `/name`
@@ -87,15 +87,6 @@ export function isUserOnly(text: string): boolean {
   return /^disable-model-invocation:\s*["']?true["']?\s*$/im.test(frontMatter(text));
 }
 
-/** Whether the skill in `dir` is user-only; an unreadable one is not. */
-export function isUserOnlySkill(dir: string): boolean {
-  try {
-    return isUserOnly(readFileSync(join(dir, "SKILL.md"), "utf8"));
-  } catch {
-    return false;
-  }
-}
-
 /**
  * Where a crewmate's session finds the skills it is served, as its spec
  * holds them; `elsewhere` when the session runs on another computer, whose
@@ -104,51 +95,6 @@ export function isUserOnlySkill(dir: string): boolean {
 export type ServedSkillPlace =
   | (SkillPlace & { personalResources?: boolean; personalRoot?: string })
   | { elsewhere: true };
-
-/**
- * The working copy's skill folders whose SKILL.md really lies inside it, as
- * `projectResources` serves them: a skill linked to a file outside the
- * working copy is never the project's own, so naming it serves nothing.
- */
-function insideSkillFolders(place: SkillPlace): { name: string; dir: string }[] {
-  if (place.noRepositorySkills) return [];
-  let top: string;
-  try {
-    top = realpathSync(place.cwd);
-  } catch {
-    return [];
-  }
-  const found = new Map<string, string>();
-  for (const root of PROJECT_SKILL_DIRS)
-    for (const { name, dir } of skillFolders([join(place.cwd, root)])) {
-      if (found.has(name)) continue;
-      try {
-        const from = relative(top, realpathSync(join(dir, "SKILL.md")));
-        if (from !== "" && !from.startsWith("..") && !isAbsolute(from)) found.set(name, dir);
-      } catch {
-        // Gone since it was listed.
-      }
-    }
-  return [...found].map(([name, dir]) => ({ name, dir }));
-}
-
-/**
- * The skill folders a session is served, by name: the working copy's, then
- * the person's own under the opt-in, a project name winning as every
- * provider decides it. Plugin skills are not named this way.
- */
-export function servedSkillFolders(
-  place: SkillPlace & { personalResources?: boolean; personalRoot?: string },
-): { name: string; dir: string }[] {
-  const project = insideSkillFolders(place);
-  if (!place.personalResources) return project;
-  const personal = personalResources(
-    place.personalRoot,
-    new Set(project.map((skill) => skill.name)),
-    { none: true },
-  ).skills;
-  return [...project, ...personal];
-}
 
 /** Why a named skill was not served. */
 export type NotServedReason = "none" | "elsewhere" | "unreadable";
@@ -165,35 +111,58 @@ export type ResolvedSkill =
   | { name: string; dir: string; text: string; arguments?: string }
   | { name: string; notServed: NotServedReason };
 
-/** Each named skill as `place` serves it: its text and folder, or why not. */
-export function resolveNamedSkills(
+/** The text of the SKILL.md in `dir`, or why it was not served. */
+async function personalSkillText(dir: string): Promise<string | "unreadable"> {
+  const file = join(dir, "SKILL.md");
+  try {
+    if ((await stat(file)).size > PERSONAL_FILE_BYTES) return "unreadable";
+    return (await readFile(file, "utf8")).replace(/^\uFEFF/, "");
+  } catch {
+    return "unreadable";
+  }
+}
+
+/**
+ * Each named skill as `place` serves it, read now: its text and folder, or
+ * why not. The working copy's skills come as every client reads them
+ * (`projectResources`), so one linked outside it is not served; then the
+ * person's own under the opt-in, a project name winning. Plugin skills are
+ * not named this way.
+ */
+export async function resolveNamedSkills(
   named: readonly NamedSkill[],
   place: ServedSkillPlace | undefined,
-): ResolvedSkill[] {
+): Promise<ResolvedSkill[]> {
   if (!place || "elsewhere" in place)
     return named.map((skill) => ({
       name: skill.name,
       notServed: place ? ("elsewhere" as const) : ("none" as const),
     }));
-  const folders = new Map(servedSkillFolders(place).map((skill) => [skill.name, skill.dir]));
-  return named.map((skill): ResolvedSkill => {
-    const dir = folders.get(skill.name);
-    if (!dir) return { name: skill.name, notServed: "none" };
-    const file = join(dir, "SKILL.md");
-    try {
-      if (statSync(file).size > PERSONAL_FILE_BYTES)
-        return { name: skill.name, notServed: "unreadable" };
-      const text = readFileSync(file, "utf8").replace(/^﻿/, "");
-      return {
-        name: skill.name,
-        dir,
-        text,
-        ...(skill.arguments ? { arguments: skill.arguments } : {}),
-      };
-    } catch {
-      return { name: skill.name, notServed: "unreadable" };
-    }
-  });
+  if (named.length === 0) return [];
+  const project = new Map(
+    (await projectResources(place)).skills.map((skill) => [skill.name, skill] as const),
+  );
+  const personal = place.personalResources
+    ? new Map(
+        personalResources(place.personalRoot, new Set(project.keys()), { none: true }).skills.map(
+          (skill) => [skill.name, skill.dir] as const,
+        ),
+      )
+    : new Map<string, string>();
+  return Promise.all(
+    named.map(async (skill): Promise<ResolvedSkill> => {
+      const own = project.get(skill.name);
+      const dir = own?.dir ?? personal.get(skill.name);
+      if (!dir) return { name: skill.name, notServed: "none" };
+      const text = own
+        ? Buffer.byteLength(own.text) > PERSONAL_FILE_BYTES
+          ? "unreadable"
+          : own.text
+        : await personalSkillText(dir);
+      if (text === "unreadable") return { name: skill.name, notServed: "unreadable" };
+      return { name: skill.name, dir, text, ...(skill.arguments ? { arguments: skill.arguments } : {}) };
+    }),
+  );
 }
 
 // i18n-exempt: served to the crewmate's model, never shown

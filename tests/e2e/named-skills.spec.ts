@@ -57,8 +57,8 @@ function printShop(): string {
     ["deploy", DEPLOY],
     ["release-notes", RELEASE_NOTES],
   ] as const) {
-    mkdirSync(join(dir, ".claude", "skills", name), { recursive: true });
-    writeFileSync(join(dir, ".claude", "skills", name, "SKILL.md"), text);
+    mkdirSync(join(dir, ".agents", "skills", name), { recursive: true });
+    writeFileSync(join(dir, ".agents", "skills", name, "SKILL.md"), text);
   }
   git("add", "-A");
   git("commit", "-m", "init");

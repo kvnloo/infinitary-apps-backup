@@ -51,7 +51,11 @@ a project name winning.
 An administrator's `disableRepositorySkills` and `disablePersonalResources` keys still decide which exist.
 Plugin skills are not matched by name.
 
-Each served skill arrives whole in a `<named_skill>` tag naming its folder, read from its `SKILL.md` as the turn is composed, front matter included.
+Each served skill arrives whole in a `<named_skill>` tag naming its folder, front matter included.
+Its `SKILL.md` is read off the main thread before the turn is composed:
+a brief's when the brief is written,
+a Crewmate tab line's when the line is sent,
+and every skill the task's Crewmate tab lines named again when its conversation opens (`servedSkills.ts`).
 `$ARGUMENTS` becomes the words after `/name` as typed,
 code included;
 `$ARGUMENTS[N]` and `$N` become the Nth of those words counting from 0,

@@ -53,7 +53,7 @@ import { markNoticesRead } from "./priorityNotice";
 import { foldersBlock } from "./promptContext";
 import { noteSend } from "./repairConversations";
 import { reviewHandoffOf } from "./reportWakes";
-import { tabLineSkillsText } from "./servedSkills";
+import { readNamedSkills, tabLineSkills, tabLineSkillsText } from "./servedSkills";
 import { describeStatus } from "./settleService";
 import { toldInCrewmateTabLine } from "./threadWords";
 import { moveWaitingCommands } from "./waitingCommands";
@@ -1208,7 +1208,7 @@ export class CrewSteer {
         // The lane serves a row through `withStandingNow`; this native steer
         // skips the lane, so the skills a Crewmate tab line names ride here.
         const skills =
-          typeof body !== "string" ? tabLineSkillsText(body.facts, task.skillPlace) : undefined;
+          typeof body !== "string" ? tabLineSkillsText(body.facts, task.namedSkills) : undefined;
         const served = skills ? `${message}\n\n${skills}` : message;
         // Handled when the turn it landed in ends: ack rides turnComplete.
         const steered = this.steerIntoTurn(task, task.session, served + notice, [id], liveImages)
@@ -1718,6 +1718,13 @@ export class CrewSteer {
       const given = kept.length
         ? await crewmateFiles(this.core, taskId, textBlock, kept)
         : undefined;
+      const through = askedFromTheCommand() ? THROUGH_THE_COMMAND : undefined;
+      // The open session reads the skills this line names before the line is
+      // queued, so the turn that serves it finds their text already read.
+      const open = this.core.tasks.get(taskId);
+      const named = tabLineSkills({ words: text, captainText: words, ...(through ? { through } : {}) });
+      if (open?.skillPlace && named.length > 0)
+        open.namedSkills = await readNamedSkills(open.namedSkills, named, open.skillPlace);
       await this.steerCrewmate(
         taskId,
         {
@@ -1725,7 +1732,7 @@ export class CrewSteer {
             kind: "crewmate-tab-line",
             words: text,
             captainText: words,
-            ...(askedFromTheCommand() ? { through: THROUGH_THE_COMMAND } : {}),
+            ...(through ? { through } : {}),
             ...(notes ? { notes } : {}),
             ...(given ? { files: given } : {}),
           },

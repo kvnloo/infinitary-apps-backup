@@ -465,7 +465,7 @@ export class CrewBrief {
     // The captain's pictures sit right under the captain's words.
     if (pictures) sections.push([pictures]);
     // Then the skills those words named, read against what the open session is served.
-    const skills = briefSkillsText(
+    const skills = await briefSkillsText(
       this.options.tasks.get(taskId),
       this.host.skillPlaceOf?.(taskId),
     );

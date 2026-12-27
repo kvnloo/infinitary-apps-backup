@@ -97,11 +97,11 @@ describe("user-only skills (issue 1387)", () => {
 });
 
 describe("serving named skills (issue 1387)", () => {
-  it("serves each named SKILL.md whole with its arguments and folder filled in", () => {
+  it("serves each named SKILL.md whole with its arguments and folder filled in", async () => {
     const cwd = project({ deploy: DEPLOY, "release-notes": RELEASE_NOTES });
     const dir = join(cwd, ".claude", "skills", "deploy");
     const text = namedSkillsText(
-      resolveNamedSkills(skillNamesIn("/deploy staging and $release-notes"), { cwd }),
+      await resolveNamedSkills(skillNamesIn("/deploy staging and $release-notes"), { cwd }),
     );
     expect(text).toContain(`<named_skill name="deploy" folder=${JSON.stringify(dir)}>`);
     expect(text).toContain("Deploy staging and $release-notes to production:");
@@ -111,21 +111,21 @@ describe("serving named skills (issue 1387)", () => {
     expect(text).not.toContain("not served");
   });
 
-  it("puts arguments after a skill that names no place for them", () => {
+  it("puts arguments after a skill that names no place for them", async () => {
     const cwd = project({ "release-notes": RELEASE_NOTES });
     const text = namedSkillsText(
-      resolveNamedSkills(skillNamesIn("/release-notes for 2.4"), { cwd }),
+      await resolveNamedSkills(skillNamesIn("/release-notes for 2.4"), { cwd }),
     );
     expect(text).toContain("release-notes/changes/.\n\nARGUMENTS: for 2.4");
   });
 
-  it("fills $ARGUMENTS[N] and $N from the words, and keeps the captain's $ signs as typed", () => {
+  it("fills $ARGUMENTS[N] and $N from the words, and keeps the captain's $ signs as typed", async () => {
     const cwd = project({
       greet:
         "---\nname: greet\ndisable-model-invocation: true\n---\n\nGreet $0 in $ARGUMENTS[1]; all: $ARGUMENTS\n",
     });
     const text = namedSkillsText(
-      resolveNamedSkills(skillNamesIn(`/greet "Ana Lima" Portuguese $' $& costs`), { cwd }),
+      await resolveNamedSkills(skillNamesIn(`/greet "Ana Lima" Portuguese $' $& costs`), { cwd }),
     );
     expect(text).toContain(`Greet Ana Lima in Portuguese; all: "Ana Lima" Portuguese $' $& costs`);
     expect(text).not.toContain("ARGUMENTS:");
@@ -137,33 +137,33 @@ describe("serving named skills (issue 1387)", () => {
     ]);
   });
 
-  it("tells a restarted conversation the skills were named earlier", () => {
+  it("tells a restarted conversation the skills were named earlier", async () => {
     const cwd = project({ deploy: DEPLOY });
-    const text = namedSkillsText(resolveNamedSkills([{ name: "deploy" }], { cwd }), {
+    const text = namedSkillsText(await resolveNamedSkills([{ name: "deploy" }], { cwd }), {
       earlier: true,
     });
     expect(text).toContain("named these skills in the Crewmate tab earlier in this task");
     expect(text).not.toContain("in their own typed words");
   });
 
-  it("says why a named skill is not served", () => {
+  it("says why a named skill is not served", async () => {
     const cwd = project({ deploy: DEPLOY });
-    const missing = namedSkillsText(resolveNamedSkills([{ name: "lint" }], { cwd }));
+    const missing = namedSkillsText(await resolveNamedSkills([{ name: "lint" }], { cwd }));
     expect(missing).toContain("The captain also named the skill lint, which is not served");
     expect(missing).toContain("none of the working copy's skills has it");
     const off = namedSkillsText(
-      resolveNamedSkills([{ name: "deploy" }], { cwd, noRepositorySkills: true }),
+      await resolveNamedSkills([{ name: "deploy" }], { cwd, noRepositorySkills: true }),
     );
     expect(off).toContain("The captain also named the skill deploy, which is not served");
     const elsewhere = namedSkillsText(
-      resolveNamedSkills([{ name: "deploy" }], { elsewhere: true }),
+      await resolveNamedSkills([{ name: "deploy" }], { elsewhere: true }),
     );
     expect(elsewhere).toContain("your task runs on another computer");
   });
 
   // A working copy's skills load only from inside it, so a skill linked to a
   // folder elsewhere is never the project's own, named or not.
-  it("serves no skill whose folder leads outside the working copy", () => {
+  it("serves no skill whose folder leads outside the working copy", async () => {
     const cwd = project({});
     const elsewhere = project({});
     mkdirSync(join(elsewhere, "deploy"));
@@ -171,19 +171,19 @@ describe("serving named skills (issue 1387)", () => {
     const skills = join(cwd, ".claude", "skills");
     mkdirSync(skills, { recursive: true });
     symlinkSync(join(elsewhere, "deploy"), join(skills, "deploy"), "junction");
-    const text = namedSkillsText(resolveNamedSkills([{ name: "deploy" }], { cwd }));
+    const text = namedSkillsText(await resolveNamedSkills([{ name: "deploy" }], { cwd }));
     expect(text).toContain("The captain also named the skill deploy, which is not served");
     expect(text).not.toContain("Deploy  to production");
   });
 
-  it("serves the person's own skill only while Global instructions and skills is on", () => {
+  it("serves the person's own skill only while Global instructions and skills is on", async () => {
     const cwd = project({});
     const home = project({});
     const dir = join(home, ".claude", "skills", "deploy");
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, "SKILL.md"), DEPLOY);
     const on = namedSkillsText(
-      resolveNamedSkills([{ name: "deploy" }], {
+      await resolveNamedSkills([{ name: "deploy" }], {
         cwd,
         personalResources: true,
         personalRoot: home,
@@ -191,7 +191,7 @@ describe("serving named skills (issue 1387)", () => {
     );
     expect(on).toContain(`<named_skill name="deploy" folder=${JSON.stringify(dir)}>`);
     const off = namedSkillsText(
-      resolveNamedSkills([{ name: "deploy" }], { cwd, personalRoot: home }),
+      await resolveNamedSkills([{ name: "deploy" }], { cwd, personalRoot: home }),
     );
     expect(off).toContain("which is not served");
   });

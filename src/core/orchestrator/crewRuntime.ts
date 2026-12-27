@@ -8,6 +8,7 @@ import { type AppToolWordsMode, withAppToolWords } from "../axi/appToolWords";
 import type { OrderTooLongError } from "../connection/orderFrame";
 import type { CrewFolders } from "../prompts/crewGuides";
 import type { ServedSkillPlace } from "../session/namedSkills";
+import type { NamedSkillReads } from "./servedSkills";
 import type { OpenReads } from "../session/openReads";
 import type { BackgroundJobName, ModelSession } from "../session/session";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -259,6 +260,12 @@ export type TaskRuntime = {
    * against those alone (`namedSkills.ts`).
    */
   skillPlace?: ServedSkillPlace;
+  /**
+   * Each skill the task's Crewmate tab lines named, read from `skillPlace`
+   * when the conversation opened or when the line naming it was sent, so a
+   * turn composes its text without reading a file (`servedSkills.ts`).
+   */
+  namedSkills?: NamedSkillReads;
   workspace?: TaskWorkspace;
   session?: ModelSession;
   /** Why the current conversation opened, including ids minted on its first turn. */

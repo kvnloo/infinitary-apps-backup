@@ -3,6 +3,7 @@
  * path, shared by the plan-chain tests beside the orchestrator.
  */
 import type { RequiredAction } from "@shared/requiredActions";
+import { expect, vi } from "vitest";
 import type { CrewmateSpec } from "../../src/core/orchestrator/crewSession";
 import type { SpawnIntent } from "../../src/core/orchestrator/intentBrief";
 import { EMIT_CARD_TOOL } from "../../src/core/pi/cardTool";
@@ -125,7 +126,8 @@ export async function plannerWithPlanCard(
       ...more,
     },
   });
-  await tick();
+  // The brief reads the skills its ask named from disk, which the fake clock does not move.
+  await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(1));
   const emitCard = bindTool(EMIT_CARD_TOOL, h.specs.at(-1) as CrewmateSpec);
   const planCard = (fields: Record<string, unknown>) =>
     emitCard.run({
