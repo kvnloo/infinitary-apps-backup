@@ -43,12 +43,14 @@ export async function wayToSend(
   if (chosen && !ways[chosen])
     throw new MergeWayNotAllowed(
       "method",
+      // i18n-exempt: a refusal's English words, served to the crewmate; the person reads the catalog's kept line
       `this project's Merge method is ${WAY_WORDS[chosen]}, which its settings${forge.place ? ` on ${forge.place}` : ""} no longer allow, so ${forge.label(change)} was not sent; allow it there or change Merge method in Settings → Projects, then merge again`,
     );
   const way = chosen ?? changeMergeWay(ways);
   if (way) return way;
   throw new MergeWayNotAllowed(
     "no-method",
+    // i18n-exempt: a refusal's English words, served to the crewmate; the person reads the catalog's kept line
     `this project's settings${forge.place ? ` on ${forge.place}` : ""} allow none of a squash, a rebase merge or a merge commit, so ${forge.label(change)} was not sent; allow one of them there, then merge again`,
   );
 }
