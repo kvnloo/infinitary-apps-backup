@@ -7,6 +7,7 @@ import {
   fakeCrewmate,
   fakeCrewTimersEachTest,
   intentOf,
+  reboot,
   setup,
   tick,
 } from "../../../tests/helpers/crewHarness";
@@ -195,8 +196,19 @@ describe("skills the captain names reach the crewmate (issue 1387)", () => {
     expect(text).not.toContain("Deploy staging");
     // lint matched no skill and was reported on its own line; a restart does not repeat it.
     expect(text).not.toContain("lint, which is not served");
-    await h.supervisor.sessions.interruptCrewmate(taskId, "cancel");
+    // After the app restarts, the conversation that opens holds none of those
+    // reads and reads the skills again from the task's record as it opens.
+    h.supervisor.disposeAll();
+    const next = reboot(h, async () => fakeCrewmate(), { tasks: h.tasks, inbox: h.inbox });
+    next.setFirstmateHooks({ notifyOp: () => {}, retryConverse: () => {} });
+    await next.sessions.resumeTask(taskId, "lane-resume");
+    const [reopened] = next.sessions.withStandingNow(taskId, [restart]);
+    const reopenedText = reopened ? renderWake(reopened) : "";
+    expect(reopenedText).toContain("Deploy production and $lint to production:");
+    expect(reopenedText).not.toContain("Deploy staging");
+    await next.sessions.interruptCrewmate(taskId, "cancel");
     await tick();
+    next.disposeAll();
   });
 
   it("starts a review from the merge card without the skills the build's ask named", async () => {
