@@ -236,7 +236,9 @@ test.skipIf(!runsHere)(
       );
     }
   },
-  35_000,
+  // Its 30 readings each list every open file of the account, so its time grows
+  // with the programs a Mac runs: 26.8 s with about 3,400 of them.
+  135_000,
 );
 
 // INF-7973: descriptor checks run on 15-second deadlines, not 15 seconds after discovery finishes.
