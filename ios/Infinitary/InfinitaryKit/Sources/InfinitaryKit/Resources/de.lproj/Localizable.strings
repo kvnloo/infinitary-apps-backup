@@ -3520,6 +3520,7 @@
 "mergeRepairValidationEarlier" = "Früherer Nachweis: %1$@";
 "mergeRepairValidationLabel" = "Validierung der Korrektur";
 "mergeRepairValidationLine" = "Das Crewmitglied prüfte %2$@; die unabhängige Prüfung betraf %3$@, der frühere Validierungsnachweis %1$@.";
+"mergeReplaysWords" = "Jeder Commit wird einzeln neu aufgesetzt, daher stehen Titel und Beschreibung der Änderung nicht im Verlauf.";
 "mergeReviewChangesRunbook" = "%1$@ hat Änderungen am Pull Request angefordert. Deine Crew wartet auf dein Wort. Damit sie selbst auf Review-Kommentare eingeht, schalte Pull-Request-Kommentare unter Einstellungen, Leitfäden ein.";
 "mergeReviewChangesRunbookUnnamed" = "Jemand hat im Review Änderungen am Pull Request angefordert. Deine Crew wartet auf dein Wort. Damit sie selbst auf Review-Kommentare eingeht, schalte Pull-Request-Kommentare unter Einstellungen, Leitfäden ein.";
 "mergeRuleCodeQuality" = "Ergebnisse der Codequalität";
@@ -4946,6 +4947,8 @@
 "projectFilesMergeScopeRemoved" = "Das Zusammenführen setzt den Umfang dieses Repositorys auf den in der App gespeicherten zurück.";
 "projectFilesMergeSettings" = "Das Zusammenführen ändert die Einstellungsdatei des Projekts.";
 "projectFilesMergeTimes" = "Das Zusammenführen ändert den Namen oder die Zeiten der Regel %1$@.";
+"projectFilesMergeWay" = "Das Zusammenführen legt fest, wie dieses Repository eine Zusammenführung schreibt: %1$@.";
+"projectFilesMergeWayRemoved" = "Das Zusammenführen setzt die Schreibweise einer Zusammenführung für dieses Repository auf die in der App gespeicherte Wahl zurück.";
 "projectFilesMergeWorkingBranch" = "Das Zusammenführen setzt den Arbeitsbranch dieses Repositorys auf %1$@.";
 "projectFilesMergeWorkingBranchRemoved" = "Das Zusammenführen setzt den Arbeitsbranch dieses Repositorys auf den in der App gespeicherten zurück.";
 "projectFilesPending" = "Die Datei hat sich bei %1$@ durch eine Änderung geändert, die du nicht zusammengeführt hast. Die Automatisierung läuft mit dem Text, den du freigegeben hast, bis du diese Änderung übernimmst.";
@@ -8344,6 +8347,11 @@
 "settingsProjectsLabel" = "Projekte";
 "settingsProjectsMergeNotes" = "Hinweis zeigen, wenn Arbeit von selbst zusammengeführt wird";
 "settingsProjectsMergeNotesDescription" = "Ein: Arbeit, die von selbst zusammengeführt wird, hinterlässt dir einen Hinweis, was sich geändert hat. Aus: Sie hinterlässt keinen, und die Zusammenführung steht unter Aktivität und bei ihrer Aufgabe. Was fehlschlägt oder dich braucht, kommt immer als Karte.";
+"settingsProjectsMergeWay" = "Wie eine Zusammenführung geschrieben wird";
+"settingsProjectsMergeWayDescription" = "Wie die Arbeit einer fertigen Aufgabe geschrieben wird, wenn sie auf deinem Computer zusammengeführt wird. Ein Merge-Commit behält Titel und Beschreibung der Änderung im Verlauf. Beim Branch-Rebase fehlen sie.";
+"settingsProjectsMergeWayMerge" = "Branch-Zusammenführung";
+"settingsProjectsMergeWayRebase" = "Branch-Rebase";
+"settingsProjectsMergeWaySquash" = "Ein Commit pro Aufgabe";
 "settingsProjectsMoveChoose" = "Projekt wählen";
 "settingsProjectsMoveConfirm" = "Verschieben";
 "settingsProjectsMoveFailed" = "Dieses Repository konnte nicht verschoben werden.";
@@ -9434,6 +9442,7 @@
 "settleProblemUnknown" = "etwas ist schiefgelaufen – versuche es erneut";
 "settleProjectAddressChanged" = "Die Projektadresse hat sich geändert. Zeige eine neue Merge-Karte an.";
 "settleQueuedFor" = "seit %1$@ eingereiht";
+"settleRebaseRefused" = "konnte nicht auf den neuesten Stand gebracht werden – git hat nicht damit begonnen, der Grund steht in der Zeitleiste der Aufgabe";
 "settleReviewAuthorEarlierRest" = "Der Infinitary-Nachweis von @%1$@ nennt %3$@, nicht %2$@, die angebotene Version. Die App zeigt Worte aus der Beschreibung des Pull Requests; bestätigen kann sie sie nicht.";
 "settleReviewAuthorRecordRest" = "Der Infinitary-Nachweis von @%1$@ bei %5$@ sagt: Review bestanden, Live-Prüfung %4$@, %2$@ von %3$@ live. Die App zeigt Worte aus der Beschreibung des Pull Requests; bestätigen kann sie sie nicht.";
 "settleReviewBlocked" = "blockiert";
@@ -9454,6 +9463,7 @@
 "settleRunRest" = "Angeforderter Lauf %3$@ bei %2$@, den die App beobachtet; gelesen %1$@";
 "settleRunningFor" = "laufend seit %1$@";
 "settleSigning" = "Die Zusammenführung wird signiert. Wenn dein Signaturprogramm nach einer Passphrase oder Berührung fragt, antworte auf diesem Computer.";
+"settleTaskWorktreeUncommitted" = "der Ordner dieser Aufgabe hat Änderungen, die noch nicht committet sind – committe sie oder lege sie beiseite";
 "settleVerdictBaselineBlocked" = "Auch auf dem Hauptbranch kaputt";
 "settleVerdictFailsOnMain" = "Schlägt auch auf dem Hauptbranch fehl";
 "settleVerdictMainLine" = "Der neueste Lauf dieser Überprüfung auf dem Hauptbranch ist ebenfalls fehlgeschlagen, bei %2$@, gelesen %1$@; der Fehler liegt also außerhalb dieser Änderung. Die App beobachtet den Lauf auf dem Hauptbranch.";

@@ -26022,6 +26022,7 @@ ${startersHtml()}`;
     limit: costLimitSchema,
     source: _enum(["task", "project", "app"])
   });
+  const mergeWaySchema = _enum(["merge", "squash", "rebase"]);
   const loadDemandSchema = object({
     cpu: number$1().finite().positive(),
     memoryBytes: number$1().int().positive().max(Number.MAX_SAFE_INTEGER)
@@ -29067,19 +29068,22 @@ ${startersHtml()}`;
     rigor: rigorSchema.optional(),
     requireChecks: boolean().optional(),
     workingBranch: workingBranchSchema.optional(),
+    mergeWay: mergeWaySchema.optional(),
     ownPlaceCommands: array(string().trim().min(1)).optional()
   });
   const PROJECT_FILE_SETTING_KEYS = [
     "scope",
     "rigor",
     "requireChecks",
-    "workingBranch"
+    "workingBranch",
+    "mergeWay"
   ];
   const projectFileSettingsSchema = strictObject({
     scope: string().optional(),
     rigor: rigorSchema.optional(),
     requireChecks: boolean().optional(),
-    workingBranch: string().optional()
+    workingBranch: string().optional(),
+    mergeWay: mergeWaySchema.optional()
   });
   strictObject({
     commit: commitSchema,
@@ -29103,7 +29107,8 @@ ${startersHtml()}`;
       rigor: rigorSchema.nullable(),
       requireChecks: boolean(),
       /** Absent from an older home, which kept no working branch. */
-      workingBranch: string().nullable().optional()
+      workingBranch: string().nullable().optional(),
+      mergeWay: mergeWaySchema.nullable().optional()
     }),
     pending: object({ commit: string(), settings: projectFileSettingsSchema }).optional()
   });
@@ -29233,6 +29238,8 @@ ${startersHtml()}`;
      * an empty setting keeps the host's default branch.
      */
     workingBranch: workingBranchSchema.nullable().optional(),
+    /** Settings → Projects' How a merge is written; null returns to a merge commit. */
+    mergeWay: mergeWaySchema.nullable().optional(),
     /**
      * The project page's Account, shown once its host holds two accounts
      * (docs/forge.md, "Several accounts on one host"): the host's permanent
@@ -29244,7 +29251,7 @@ ${startersHtml()}`;
     forgeAccount: string().min(1).max(100).nullable().optional()
   }).strict().refine((patch) => Object.values(patch).some((value) => value !== void 0), {
     // i18n-exempt: a tool answer served to the first mate
-    message: "pass delivery, autonomy, decisionCards, mergeNotes, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, reviewGate, workingBranch, forgeAccount, or several"
+    message: "pass delivery, autonomy, decisionCards, mergeNotes, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, reviewGate, workingBranch, mergeWay, forgeAccount, or several"
   });
   const noChecksRecordSchema = object({
     at: number$1(),
@@ -29356,6 +29363,8 @@ ${startersHtml()}`;
      * offered onto; absent, the host's default branch.
      */
     workingBranch: workingBranchSchema.optional(),
+    /** How a merge is written here; absent, a merge commit. */
+    mergeWay: mergeWaySchema.optional(),
     /**
      * Whether a runbook that is on at the home offers batched pull requests,
      * so the project may newly choose them (`deliveryChoices`); absent from an
@@ -30731,12 +30740,22 @@ ${startersHtml()}`;
       line: /* @__PURE__ */ saidPart("settleProblemDetachedHead")
     },
     {
+      // A rebase git never started, such as a hook or a lock refusing: the raw
+      // line names no file to resolve, so the feed says what happened instead.
+      test: (error2) => /^Rebasing .+ onto .+ failed: /m.test(error2),
+      line: /* @__PURE__ */ saidPart("settleRebaseRefused")
+    },
+    {
       test: (error2) => /hit a conflict; resolve it manually/.test(error2),
       line: /* @__PURE__ */ saidPart("settleProblemLocalConflict")
     },
     {
       test: (error2) => /^\S+ is checked out at .+; switch that folder to another branch first\./m.test(error2),
       line: /* @__PURE__ */ saidPart("settleBranchOpenElsewhere")
+    },
+    {
+      test: (error2) => /^The task's worktree has uncommitted changes/m.test(error2),
+      line: /* @__PURE__ */ saidPart("settleTaskWorktreeUncommitted")
     }
   ];
   const REVIEW_COPY_RULES = [

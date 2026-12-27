@@ -217,10 +217,6 @@ const GIT_RULES: readonly WordedRule[] = [
     test: (error) => /^The task's worktree has uncommitted changes/m.test(error),
     line: saidPart("settleTaskWorktreeUncommitted"),
   },
-  {
-    test: (error) => /^The task's worktree is on .+, not /.test(error),
-    line: saidPart("settleTaskWorktreeOtherBranch"),
-  },
 ];
 
 /**

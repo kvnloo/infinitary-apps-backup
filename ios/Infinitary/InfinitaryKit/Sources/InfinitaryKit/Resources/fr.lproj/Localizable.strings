@@ -3520,6 +3520,7 @@
 "mergeRepairValidationEarlier" = "Preuve antérieure : %1$@";
 "mergeRepairValidationLabel" = "Validation de la réparation";
 "mergeRepairValidationLine" = "Le membre d’équipage a vérifié %2$@ ; la revue indépendante a examiné %3$@ et le relevé de validation précédent concerne %1$@.";
+"mergeReplaysWords" = "Chaque commit est rejoué : le titre et la description du changement ne sont pas écrits dans l’historique.";
 "mergeReviewChangesRunbook" = "%1$@ a demandé des modifications sur la demande de tirage. Votre équipage attend votre consigne. Pour qu’il réponde seul aux commentaires de revue, activez Commentaires de demande de tirage dans Réglages, Procédures.";
 "mergeReviewChangesRunbookUnnamed" = "Un relecteur a demandé des modifications sur la demande de tirage. Votre équipage attend votre consigne. Pour qu’il réponde seul aux commentaires de revue, activez Commentaires de demande de tirage dans Réglages, Procédures.";
 "mergeRuleCodeQuality" = "résultats de la qualité du code";
@@ -4946,6 +4947,8 @@
 "projectFilesMergeScopeRemoved" = "La fusion rend à ce dépôt le périmètre enregistré dans l’app.";
 "projectFilesMergeSettings" = "La fusion modifie le fichier de réglages du projet.";
 "projectFilesMergeTimes" = "La fusion modifie le nom ou les horaires de la règle %1$@.";
+"projectFilesMergeWay" = "La fusion règle l’écriture d’une fusion dans ce dépôt : %1$@.";
+"projectFilesMergeWayRemoved" = "La fusion rend à l’écriture d’une fusion de ce dépôt le choix enregistré dans l’app.";
 "projectFilesMergeWorkingBranch" = "La fusion règle la branche de travail de ce dépôt sur %1$@.";
 "projectFilesMergeWorkingBranchRemoved" = "La fusion rend à ce dépôt la branche de travail enregistrée dans l’app.";
 "projectFilesPending" = "Le fichier a changé au commit %1$@, dans une modification que vous n'avez pas fusionnée. L'automatisation utilise le texte que vous avez approuvé jusqu'à ce que vous appliquiez cette modification.";
@@ -8344,6 +8347,11 @@
 "settingsProjectsLabel" = "Projets";
 "settingsProjectsMergeNotes" = "Afficher une note quand un travail fusionne seul";
 "settingsProjectsMergeNotesDescription" = "Activé : un travail qui fusionne seul vous laisse une note sur ce qui a changé. Désactivé : il n’en laisse aucune, et la fusion apparaît dans Activité et sur sa tâche. Ce qui échoue ou a besoin de vous arrive en carte dans les deux cas.";
+"settingsProjectsMergeWay" = "Comment une fusion est écrite";
+"settingsProjectsMergeWayDescription" = "Comment le travail d’une tâche terminée est écrit lorsqu’il est fusionné sur votre ordinateur. Un commit de fusion garde dans l’historique le titre et la description du changement. Le rebasage de branches les laisse de côté.";
+"settingsProjectsMergeWayMerge" = "Fusion de branches";
+"settingsProjectsMergeWayRebase" = "Rebasage de branches";
+"settingsProjectsMergeWaySquash" = "Un commit par tâche";
 "settingsProjectsMoveChoose" = "Choisir un projet";
 "settingsProjectsMoveConfirm" = "Déplacer";
 "settingsProjectsMoveFailed" = "Impossible de déplacer ce dépôt.";
@@ -9434,6 +9442,7 @@
 "settleProblemUnknown" = "un problème est survenu – réessayez";
 "settleProjectAddressChanged" = "L’adresse du projet a changé. Affichez une nouvelle carte de fusion.";
 "settleQueuedFor" = "en attente depuis %1$@";
+"settleRebaseRefused" = "impossible de le mettre à jour – git ne l'a pas commencé, la raison figure dans la chronologie de la tâche";
 "settleReviewAuthorEarlierRest" = "Le relevé Infinitary de @%1$@ nomme %3$@, pas %2$@, la version proposée. L'application montre des mots de la description de la demande ; elle ne peut pas les confirmer.";
 "settleReviewAuthorRecordRest" = "Le relevé Infinitary de @%1$@ à %5$@ indique revue réussie et validation en direct %4$@, %2$@ sur %3$@ en direct. L'application montre des mots de la description de la demande ; elle ne peut pas les confirmer.";
 "settleReviewBlocked" = "bloquée";
@@ -9454,6 +9463,7 @@
 "settleRunRest" = "Exécution %3$@ demandée sur %2$@, que l’app surveille ; lue %1$@";
 "settleRunningFor" = "en cours depuis %1$@";
 "settleSigning" = "Signature de la fusion en cours. Si votre programme de signature demande une phrase secrète ou un contact, répondez-lui sur cet ordinateur.";
+"settleTaskWorktreeUncommitted" = "le dossier de cette tâche a des modifications non validées – validez-les ou mettez-les de côté d'abord";
 "settleVerdictBaselineBlocked" = "Cassé aussi sur la branche principale";
 "settleVerdictFailsOnMain" = "Échoue aussi sur la branche principale";
 "settleVerdictMainLine" = "La dernière exécution de cette vérification sur la branche principale a aussi échoué, sur %2$@, lue %1$@ : l’échec est donc extérieur à cette modification ; l’app surveille l’exécution de la branche principale.";

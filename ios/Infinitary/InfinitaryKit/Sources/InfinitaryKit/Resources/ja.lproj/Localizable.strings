@@ -3520,6 +3520,7 @@
 "mergeRepairValidationEarlier" = "以前の検証結果：%1$@";
 "mergeRepairValidationLabel" = "修復の検証";
 "mergeRepairValidationLine" = "クルーは %2$@ を確認しました。独立レビューの対象は %3$@、以前の検証記録の対象は %1$@ です。";
+"mergeReplaysWords" = "コミットを1つずつ適用し直すため、変更のタイトルと説明は履歴に書き込まれません。";
 "mergeReviewChangesRunbook" = "%1$@ がプルリクエストに変更を求めました。クルーはあなたの指示を待ちます。レビューのコメントにクルーが自分で対応するようにするには、設定のランブックで「プルリクエストのコメント」をオンにしてください。";
 "mergeReviewChangesRunbookUnnamed" = "レビュアーがプルリクエストに変更を求めました。クルーはあなたの指示を待ちます。レビューのコメントにクルーが自分で対応するようにするには、設定のランブックで「プルリクエストのコメント」をオンにしてください。";
 "mergeRuleCodeQuality" = "コード品質の結果";
@@ -4946,6 +4947,8 @@
 "projectFilesMergeScopeRemoved" = "マージすると、このリポジトリの範囲がアプリに保存されたものに戻ります。";
 "projectFilesMergeSettings" = "マージするとプロジェクトの設定ファイルが変わります。";
 "projectFilesMergeTimes" = "マージするとルール「%1$@」の名前または時刻が変わります。";
+"projectFilesMergeWay" = "マージすると、このリポジトリのマージの書き方が「%1$@」になります。";
+"projectFilesMergeWayRemoved" = "マージすると、このリポジトリのマージの書き方がアプリに保存された設定に戻ります。";
 "projectFilesMergeWorkingBranch" = "マージすると、このリポジトリの作業ブランチが%1$@になります。";
 "projectFilesMergeWorkingBranchRemoved" = "マージすると、このリポジトリの作業ブランチがアプリに保存されたものに戻ります。";
 "projectFilesPending" = "あなたがマージしていない変更で、コミット %1$@ でファイルが変わりました。この変更を適用するまで、自動化はあなたが承認したテキストで実行されます。";
@@ -8344,6 +8347,11 @@
 "settingsProjectsLabel" = "プロジェクト";
 "settingsProjectsMergeNotes" = "作業が自動でマージされたらお知らせを表示";
 "settingsProjectsMergeNotesDescription" = "オンにすると、自動でマージされた作業の変更内容をお知らせで伝えます。オフにするとお知らせは出ず、マージはアクティビティとそのタスクに表示されます。失敗したことやあなたが必要なことは、どちらの場合もカードで届きます。";
+"settingsProjectsMergeWay" = "マージの書き方";
+"settingsProjectsMergeWayDescription" = "完了したタスクの作業を、このコンピュータでマージするときの書き方です。マージコミットは、変更のタイトルと説明を履歴に残します。ブランチのリベースでは、どちらも残りません。";
+"settingsProjectsMergeWayMerge" = "ブランチのマージ";
+"settingsProjectsMergeWayRebase" = "ブランチのリベース";
+"settingsProjectsMergeWaySquash" = "タスクごとに1コミット";
 "settingsProjectsMoveChoose" = "プロジェクトを選択";
 "settingsProjectsMoveConfirm" = "移動";
 "settingsProjectsMoveFailed" = "このリポジトリを移動できませんでした。";
@@ -9434,6 +9442,7 @@
 "settleProblemUnknown" = "問題が発生しました - もう一度お試しください";
 "settleProjectAddressChanged" = "プロジェクトのアドレスが変更されました。新しいマージカードを表示してください。";
 "settleQueuedFor" = "%1$@待機中";
+"settleRebaseRefused" = "最新の状態にできませんでした。git が処理を始めず、理由はタスクのタイムラインにあります";
 "settleReviewAuthorEarlierRest" = "@%1$@ の Infinitary の記録が示すのは %3$@ で、提示中のバージョン %2$@ ではありません。アプリはプルリクエストの説明にある言葉を表示しているだけで、確かめることはできません。";
 "settleReviewAuthorRecordRest" = "%5$@ 時点の @%1$@ の Infinitary の記録では、レビューは合格、実地検証は %4$@、%3$@ 件中 %2$@ 件が実地です。アプリはプルリクエストの説明にある言葉を表示しているだけで、確かめることはできません。";
 "settleReviewBlocked" = "ブロック";
@@ -9454,6 +9463,7 @@
 "settleRunRest" = "%2$@ で依頼した実行 %3$@ をアプリが見守っています。取得：%1$@";
 "settleRunningFor" = "%1$@実行中";
 "settleSigning" = "マージに署名しています。署名プログラムがパスフレーズやタッチを求めたら、このコンピューターで応じてください。";
+"settleTaskWorktreeUncommitted" = "このタスクのフォルダーに未コミットの変更があります。コミットするか退避してください";
 "settleVerdictBaselineBlocked" = "メインブランチでも壊れている";
 "settleVerdictFailsOnMain" = "メインブランチでも失敗";
 "settleVerdictMainLine" = "メインブランチでのこのチェックの最新の実行も %2$@ で失敗しました（取得：%1$@）。そのため失敗はこの変更の外にあります。アプリはメインブランチでのこのチェックの実行を見守っています。";

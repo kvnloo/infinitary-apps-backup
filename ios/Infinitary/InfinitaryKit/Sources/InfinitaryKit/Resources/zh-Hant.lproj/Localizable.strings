@@ -3520,6 +3520,7 @@
 "mergeRepairValidationEarlier" = "先前的驗證：%1$@";
 "mergeRepairValidationLabel" = "修復驗證";
 "mergeRepairValidationLine" = "船員檢查了 %2$@；獨立審查針對 %3$@，先前的驗證記錄對應 %1$@。";
+"mergeReplaysWords" = "提交會逐一重播，因此變更的標題和說明不會寫入歷史。";
 "mergeReviewChangesRunbook" = "%1$@ 要求修改這個 pull request。你的船員會等你的指示。若要讓它自行回應審查留言，請在設定的作業手冊中開啟「pull request 留言」。";
 "mergeReviewChangesRunbookUnnamed" = "一位審查者要求修改這個 pull request。你的船員會等你的指示。若要讓它自行回應審查留言，請在設定的作業手冊中開啟「pull request 留言」。";
 "mergeRuleCodeQuality" = "程式碼品質結果";
@@ -4946,6 +4947,8 @@
 "projectFilesMergeScopeRemoved" = "合併後，此存放庫的範圍恢復為應用程式中儲存的範圍。";
 "projectFilesMergeSettings" = "合併會變更專案的設定檔。";
 "projectFilesMergeTimes" = "合併會變更規則「%1$@」的名稱或時間。";
+"projectFilesMergeWay" = "合併後，此存放庫的合併寫法設為「%1$@」。";
+"projectFilesMergeWayRemoved" = "合併後，此存放庫的合併寫法恢復為應用程式中儲存的選項。";
 "projectFilesMergeWorkingBranch" = "合併後，此存放庫的工作分支設為%1$@。";
 "projectFilesMergeWorkingBranchRemoved" = "合併後，此存放庫的工作分支恢復為應用程式中儲存的分支。";
 "projectFilesPending" = "檔案在提交 %1$@ 中被變更，這項變更不是你合併的。在你套用這項變更之前，自動化會執行你核准過的文字。";
@@ -8344,6 +8347,11 @@
 "settingsProjectsLabel" = "專案";
 "settingsProjectsMergeNotes" = "工作自行合併時顯示便箋";
 "settingsProjectsMergeNotesDescription" = "開啟時，自行合併的工作會留一張便箋，告訴你改了什麼。關閉時不留便箋，合併會顯示在動態和它的任務中。失敗的事或需要你處理的事，無論開關都會以卡片送達。";
+"settingsProjectsMergeWay" = "合併的寫法";
+"settingsProjectsMergeWayDescription" = "已完成任務的工作在你的電腦上合併時如何寫入。合併提交會在歷史中保留變更的標題和說明。分支 rebase 則不會保留。";
+"settingsProjectsMergeWayMerge" = "分支合併";
+"settingsProjectsMergeWayRebase" = "分支 rebase";
+"settingsProjectsMergeWaySquash" = "每個任務一個提交";
 "settingsProjectsMoveChoose" = "選擇專案";
 "settingsProjectsMoveConfirm" = "移動";
 "settingsProjectsMoveFailed" = "無法移動這個存放庫。";
@@ -9434,6 +9442,7 @@
 "settleProblemUnknown" = "出了點問題，請再試一次";
 "settleProjectAddressChanged" = "專案位址已變更。請顯示一張新的合併卡片。";
 "settleQueuedFor" = "已排入佇列 %1$@";
+"settleRebaseRefused" = "無法更新到最新，git 沒有開始，原因在任務的動態裡";
 "settleReviewAuthorEarlierRest" = "@%1$@ 的 Infinitary 紀錄指的是 %3$@，不是待合併的版本 %2$@。應用程式顯示的是 pull request 描述裡的文字，無法確認。";
 "settleReviewAuthorRecordRest" = "@%1$@ 在 %5$@ 的 Infinitary 紀錄說：審查通過，實際驗證 %4$@，%3$@ 項中 %2$@ 項實測。應用程式顯示的是 pull request 描述裡的文字，無法確認。";
 "settleReviewBlocked" = "受阻";
@@ -9454,6 +9463,7 @@
 "settleRunRest" = "在 %2$@ 請求的執行 %3$@，Infinitary 正在關注；%1$@讀取";
 "settleRunningFor" = "已執行 %1$@";
 "settleSigning" = "正在為合併簽署。如果你的簽署程式要求輸入密碼短語或觸碰，請在這台電腦上回應。";
+"settleTaskWorktreeUncommitted" = "這個任務的資料夾有尚未提交的變更，請先提交或暫存它們";
 "settleVerdictBaselineBlocked" = "主分支上也已損壞";
 "settleVerdictFailsOnMain" = "主分支上也未通過";
 "settleVerdictMainLine" = "主分支上這項檢查最新的一次執行也未通過，版本 %2$@，%1$@讀取，所以失敗與這項變更無關；Infinitary 會關注主分支上的這項檢查。";

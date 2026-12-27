@@ -3654,6 +3654,7 @@ public enum PhoneMessages {
     public static func `mergeRepairValidationEarlier`(`result`: String) -> String { PhoneWords.format("mergeRepairValidationEarlier", [`result`]) }
     public static func `mergeRepairValidationLabel`() -> String { PhoneWords.format("mergeRepairValidationLabel", []) }
     public static func `mergeRepairValidationLine`(`proof`: String, `repair`: String, `review`: String) -> String { PhoneWords.format("mergeRepairValidationLine", [`proof`, `repair`, `review`]) }
+    public static func `mergeReplaysWords`() -> String { PhoneWords.format("mergeReplaysWords", []) }
     public static func `mergeReviewChangesRunbook`(`who`: String) -> String { PhoneWords.format("mergeReviewChangesRunbook", [`who`]) }
     public static func `mergeReviewChangesRunbookUnnamed`() -> String { PhoneWords.format("mergeReviewChangesRunbookUnnamed", []) }
     public static func `mergeRuleCodeQuality`() -> String { PhoneWords.format("mergeRuleCodeQuality", []) }
@@ -5126,6 +5127,8 @@ public enum PhoneMessages {
     public static func `projectFilesMergeScopeRemoved`() -> String { PhoneWords.format("projectFilesMergeScopeRemoved", []) }
     public static func `projectFilesMergeSettings`() -> String { PhoneWords.format("projectFilesMergeSettings", []) }
     public static func `projectFilesMergeTimes`(`rule`: String) -> String { PhoneWords.format("projectFilesMergeTimes", [`rule`]) }
+    public static func `projectFilesMergeWay`(`way`: String) -> String { PhoneWords.format("projectFilesMergeWay", [`way`]) }
+    public static func `projectFilesMergeWayRemoved`() -> String { PhoneWords.format("projectFilesMergeWayRemoved", []) }
     public static func `projectFilesMergeWorkingBranch`(`branch`: String) -> String { PhoneWords.format("projectFilesMergeWorkingBranch", [`branch`]) }
     public static func `projectFilesMergeWorkingBranchRemoved`() -> String { PhoneWords.format("projectFilesMergeWorkingBranchRemoved", []) }
     public static func `projectFilesPending`(`commit`: String) -> String { PhoneWords.format("projectFilesPending", [`commit`]) }
@@ -8645,6 +8648,11 @@ public enum PhoneMessages {
     public static func `settingsProjectsLabel`() -> String { PhoneWords.format("settingsProjectsLabel", []) }
     public static func `settingsProjectsMergeNotes`() -> String { PhoneWords.format("settingsProjectsMergeNotes", []) }
     public static func `settingsProjectsMergeNotesDescription`() -> String { PhoneWords.format("settingsProjectsMergeNotesDescription", []) }
+    public static func `settingsProjectsMergeWay`() -> String { PhoneWords.format("settingsProjectsMergeWay", []) }
+    public static func `settingsProjectsMergeWayDescription`() -> String { PhoneWords.format("settingsProjectsMergeWayDescription", []) }
+    public static func `settingsProjectsMergeWayMerge`() -> String { PhoneWords.format("settingsProjectsMergeWayMerge", []) }
+    public static func `settingsProjectsMergeWayRebase`() -> String { PhoneWords.format("settingsProjectsMergeWayRebase", []) }
+    public static func `settingsProjectsMergeWaySquash`() -> String { PhoneWords.format("settingsProjectsMergeWaySquash", []) }
     public static func `settingsProjectsMoveChoose`() -> String { PhoneWords.format("settingsProjectsMoveChoose", []) }
     public static func `settingsProjectsMoveConfirm`() -> String { PhoneWords.format("settingsProjectsMoveConfirm", []) }
     public static func `settingsProjectsMoveFailed`() -> String { PhoneWords.format("settingsProjectsMoveFailed", []) }
@@ -9762,6 +9770,7 @@ public enum PhoneMessages {
     public static func `settleProblemUnknown`() -> String { PhoneWords.format("settleProblemUnknown", []) }
     public static func `settleProjectAddressChanged`() -> String { PhoneWords.format("settleProjectAddressChanged", []) }
     public static func `settleQueuedFor`(`duration`: String) -> String { PhoneWords.format("settleQueuedFor", [`duration`]) }
+    public static func `settleRebaseRefused`() -> String { PhoneWords.format("settleRebaseRefused", []) }
     public static func `settleReviewAuthorEarlierRest`(`handle`: String, `offered`: String, `version`: String) -> String { PhoneWords.format("settleReviewAuthorEarlierRest", [`handle`, `offered`, `version`]) }
     public static func `settleReviewAuthorRecordRest`(`handle`: String, `live`: String, `total`: String, `verdict`: String, `version`: String) -> String { PhoneWords.format("settleReviewAuthorRecordRest", [`handle`, `live`, `total`, `verdict`, `version`]) }
     public static func `settleReviewBlocked`() -> String { PhoneWords.format("settleReviewBlocked", []) }
@@ -9782,6 +9791,7 @@ public enum PhoneMessages {
     public static func `settleRunRest`(`age`: String, `head`: String, `run`: String) -> String { PhoneWords.format("settleRunRest", [`age`, `head`, `run`]) }
     public static func `settleRunningFor`(`duration`: String) -> String { PhoneWords.format("settleRunningFor", [`duration`]) }
     public static func `settleSigning`() -> String { PhoneWords.format("settleSigning", []) }
+    public static func `settleTaskWorktreeUncommitted`() -> String { PhoneWords.format("settleTaskWorktreeUncommitted", []) }
     public static func `settleVerdictBaselineBlocked`() -> String { PhoneWords.format("settleVerdictBaselineBlocked", []) }
     public static func `settleVerdictFailsOnMain`() -> String { PhoneWords.format("settleVerdictFailsOnMain", []) }
     public static func `settleVerdictMainLine`(`age`: String, `head`: String) -> String { PhoneWords.format("settleVerdictMainLine", [`age`, `head`]) }
@@ -14505,6 +14515,7 @@ extension PhoneWords {
         "mergeRepairValidationEarlier": ["result"],
         "mergeRepairValidationLabel": [],
         "mergeRepairValidationLine": ["proof", "repair", "review"],
+        "mergeReplaysWords": [],
         "mergeReviewChangesRunbook": ["who"],
         "mergeReviewChangesRunbookUnnamed": [],
         "mergeRuleCodeQuality": [],
@@ -15977,6 +15988,8 @@ extension PhoneWords {
         "projectFilesMergeScopeRemoved": [],
         "projectFilesMergeSettings": [],
         "projectFilesMergeTimes": ["rule"],
+        "projectFilesMergeWay": ["way"],
+        "projectFilesMergeWayRemoved": [],
         "projectFilesMergeWorkingBranch": ["branch"],
         "projectFilesMergeWorkingBranchRemoved": [],
         "projectFilesPending": ["commit"],
@@ -19496,6 +19509,11 @@ extension PhoneWords {
         "settingsProjectsLabel": [],
         "settingsProjectsMergeNotes": [],
         "settingsProjectsMergeNotesDescription": [],
+        "settingsProjectsMergeWay": [],
+        "settingsProjectsMergeWayDescription": [],
+        "settingsProjectsMergeWayMerge": [],
+        "settingsProjectsMergeWayRebase": [],
+        "settingsProjectsMergeWaySquash": [],
         "settingsProjectsMoveChoose": [],
         "settingsProjectsMoveConfirm": [],
         "settingsProjectsMoveFailed": [],
@@ -20613,6 +20631,7 @@ extension PhoneWords {
         "settleProblemUnknown": [],
         "settleProjectAddressChanged": [],
         "settleQueuedFor": ["duration"],
+        "settleRebaseRefused": [],
         "settleReviewAuthorEarlierRest": ["handle", "offered", "version"],
         "settleReviewAuthorRecordRest": ["handle", "live", "total", "verdict", "version"],
         "settleReviewBlocked": [],
@@ -20633,6 +20652,7 @@ extension PhoneWords {
         "settleRunRest": ["age", "head", "run"],
         "settleRunningFor": ["duration"],
         "settleSigning": [],
+        "settleTaskWorktreeUncommitted": [],
         "settleVerdictBaselineBlocked": [],
         "settleVerdictFailsOnMain": [],
         "settleVerdictMainLine": ["age", "head"],

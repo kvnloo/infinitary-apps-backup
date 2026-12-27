@@ -3520,6 +3520,7 @@
 "mergeRepairValidationEarlier" = "Dřívější důkaz: %1$@";
 "mergeRepairValidationLabel" = "Ověření opravy";
 "mergeRepairValidationLine" = "Autor změny zkontroloval verzi %2$@; nezávislé posouzení četlo verzi %3$@ a dřívější záznam ověření se týká verze %1$@.";
+"mergeReplaysWords" = "Každý commit se přehraje, takže název a popis změny se do historie nezapíšou.";
 "mergeReviewChangesRunbook" = "%1$@ požaduje změny v pull requestu. Vaše posádka čeká na vaše slovo. Pokud má na komentáře z posouzení odpovídat sama, zapněte „Komentáře k pull requestům“ v Nastavení v části Postupy.";
 "mergeReviewChangesRunbookUnnamed" = "Posuzovatel požaduje změny v pull requestu. Vaše posádka čeká na vaše slovo. Pokud má na komentáře z posouzení odpovídat sama, zapněte „Komentáře k pull requestům“ v Nastavení v části Postupy.";
 "mergeRuleCodeQuality" = "výsledky kvality kódu";
@@ -4946,6 +4947,8 @@
 "projectFilesMergeScopeRemoved" = "Sloučení vrátí rozsah tohoto repozitáře na ten, který je uložený v aplikaci.";
 "projectFilesMergeSettings" = "Sloučení změní soubor nastavení projektu.";
 "projectFilesMergeTimes" = "Sloučení změní název nebo časy pravidla %1$@.";
+"projectFilesMergeWay" = "Sloučení nastaví způsob zápisu sloučení v tomto repozitáři: %1$@.";
+"projectFilesMergeWayRemoved" = "Sloučení vrátí způsob zápisu sloučení v tomto repozitáři na volbu uloženou v aplikaci.";
 "projectFilesMergeWorkingBranch" = "Sloučení nastaví pracovní větev tohoto repozitáře na %1$@.";
 "projectFilesMergeWorkingBranchRemoved" = "Sloučení vrátí pracovní větev tohoto repozitáře na tu, která je uložená v aplikaci.";
 "projectFilesPending" = "Soubor se změnil ve verzi %1$@, a to ve změně, která nebyla sloučena. Automatizace pracuje s vámi schváleným textem, dokud tuto změnu nepoužijete.";
@@ -8344,6 +8347,11 @@
 "settingsProjectsLabel" = "Projekty";
 "settingsProjectsMergeNotes" = "Ukázat oznámení, když se práce sloučí sama";
 "settingsProjectsMergeNotesDescription" = "Zapnuto: práce, která se sloučí sama, vám nechá oznámení o tom, co se změnilo. Vypnuto: nenechá žádné, sloučení uvidíte v Aktivitě a u jejího úkolu. Vše, co selže nebo vás potřebuje, přijde v obou případech jako karta.";
+"settingsProjectsMergeWay" = "Jak se zapíše sloučení";
+"settingsProjectsMergeWayDescription" = "Jak se zapíše práce dokončeného úkolu, když se sloučí ve vašem počítači. Merge commit uchová v historii název a popis změny. Rebase větví je vynechá.";
+"settingsProjectsMergeWayMerge" = "Slučování větví";
+"settingsProjectsMergeWayRebase" = "Rebase větví";
+"settingsProjectsMergeWaySquash" = "Jeden commit na úkol";
 "settingsProjectsMoveChoose" = "Vyberte projekt";
 "settingsProjectsMoveConfirm" = "Přesunout";
 "settingsProjectsMoveFailed" = "Tento repozitář se nepodařilo přesunout.";
@@ -9434,6 +9442,7 @@
 "settleProblemUnknown" = "něco se pokazilo – zkuste to znovu";
 "settleProjectAddressChanged" = "Adresa projektu se změnila. Zobrazte novou kartu sloučení.";
 "settleQueuedFor" = "ve frontě %1$@";
+"settleRebaseRefused" = "nepodařilo se ji aktualizovat – git s tím nezačal a důvod je na časové ose úkolu";
 "settleReviewAuthorEarlierRest" = "Záznam Infinitary uživatele @%1$@ uvádí verzi %3$@, ne nabízenou verzi %2$@. Aplikace zobrazuje slova z popisu pull requestu; ověřit je nemůže.";
 "settleReviewAuthorRecordRest" = "Záznam Infinitary uživatele @%1$@ u verze %5$@ uvádí: posouzení prošlo, ověření naživo %4$@, %2$@ z %3$@ naživo. Aplikace zobrazuje slova z popisu pull requestu; ověřit je nemůže.";
 "settleReviewBlocked" = "blokováno";
@@ -9454,6 +9463,7 @@
 "settleRunRest" = "Vyžádaný běh %3$@ na %2$@, který aplikace sleduje; načteno %1$@";
 "settleRunningFor" = "běží %1$@";
 "settleSigning" = "Sloučení se podepisuje. Pokud váš podepisovací program žádá o heslovou frázi nebo dotyk, odpovězte mu na tomto počítači.";
+"settleTaskWorktreeUncommitted" = "složka úkolu má úpravy, které ještě nejsou commitnuté – nejdřív je commitněte nebo odložte stranou";
 "settleVerdictBaselineBlocked" = "Rozbité i na hlavní větvi";
 "settleVerdictFailsOnMain" = "Selhává i na hlavní větvi";
 "settleVerdictMainLine" = "Nejnovější běh této kontroly na hlavní větvi také selhal, na %2$@, načteno %1$@, takže selhání leží mimo tuto změnu; aplikace běh na hlavní větvi sleduje.";

@@ -4039,6 +4039,7 @@
     <string name="mergeRepairValidationEarlier">Earlier proof: %1$s</string>
     <string name="mergeRepairValidationLabel">Repair validation</string>
     <string name="mergeRepairValidationLine">The builder checked %2$s; independent review read %3$s, and the earlier validation record is for %1$s.</string>
+    <string name="mergeReplaysWords">Each commit is replayed, so the change\'s title and description are not written into the history.</string>
     <string name="mergeReviewChangesRunbook">%1$s asked for changes on the pull request. Your crew waits for your word. To let it answer review comments on its own, turn on Pull request comments in Settings, Runbooks.</string>
     <string name="mergeReviewChangesRunbookUnnamed">A reviewer asked for changes on the pull request. Your crew waits for your word. To let it answer review comments on its own, turn on Pull request comments in Settings, Runbooks.</string>
     <string name="mergeRuleCodeQuality">code quality results</string>
@@ -5649,6 +5650,8 @@
     <string name="projectFilesMergeScopeRemoved">Merging returns this repository\'s scope to the one saved in the app.</string>
     <string name="projectFilesMergeSettings">Merging changes the project\'s settings file.</string>
     <string name="projectFilesMergeTimes">Merging changes the %1$s rule\'s name or times.</string>
+    <string name="projectFilesMergeWay">Merging sets how this repository writes a merge: %1$s.</string>
+    <string name="projectFilesMergeWayRemoved">Merging returns how this repository writes a merge to the choice saved in the app.</string>
     <string name="projectFilesMergeWorkingBranch">Merging sets this repository\'s working branch to %1$s.</string>
     <string name="projectFilesMergeWorkingBranchRemoved">Merging returns this repository\'s working branch to the one saved in the app.</string>
     <string name="projectFilesPending">The file changed at %1$s in a change you did not merge. The automation runs the text you approved until you apply this change.</string>
@@ -9531,6 +9534,11 @@
     <string name="settingsProjectsLabel">Projects</string>
     <string name="settingsProjectsMergeNotes">Show a note when work merges on its own</string>
     <string name="settingsProjectsMergeNotesDescription">On, work that merges on its own leaves you a note about what changed. Off, it leaves none: the merge shows in Activity and on its task. Anything that fails or needs you comes as a card either way.</string>
+    <string name="settingsProjectsMergeWay">How a merge is written</string>
+    <string name="settingsProjectsMergeWayDescription">How a finished task\'s work is written when it merges on your computer. A merge commit keeps the change\'s title and description in the history. Branch rebasing leaves them out.</string>
+    <string name="settingsProjectsMergeWayMerge">Branch merging</string>
+    <string name="settingsProjectsMergeWayRebase">Branch rebasing</string>
+    <string name="settingsProjectsMergeWaySquash">One commit per task</string>
     <string name="settingsProjectsMoveChoose">Choose a project</string>
     <string name="settingsProjectsMoveConfirm">Move</string>
     <string name="settingsProjectsMoveFailed">Could not move this repository.</string>
@@ -10729,6 +10737,7 @@
     <string name="settleProblemUnknown">something went wrong - try again</string>
     <string name="settleProjectAddressChanged">The project address changed. Show a new merge card.</string>
     <string name="settleQueuedFor">queued for %1$s</string>
+    <string name="settleRebaseRefused">could not bring it up to date - git would not start it, and the reason is on the task\'s timeline</string>
     <string name="settleReviewAuthorEarlierRest">\@%1$s\'s Infinitary record names %3$s, not %2$s, the version on offer. The app shows words from the pull request\'s description; it cannot confirm them.</string>
     <string name="settleReviewAuthorRecordRest">\@%1$s\'s Infinitary record at %5$s says review passed and live validation %4$s, %2$s of %3$s live. The app shows words from the pull request\'s description; it cannot confirm them.</string>
     <string name="settleReviewBlocked">blocked</string>
@@ -10749,6 +10758,7 @@
     <string name="settleRunRest">Requested run %3$s at %2$s, which the app watches; read %1$s</string>
     <string name="settleRunningFor">running for %1$s</string>
     <string name="settleSigning">Signing the merge. If your signing program asks for a passphrase or a touch, answer it on this computer.</string>
+    <string name="settleTaskWorktreeUncommitted">the task\'s folder has edits that are not committed yet - commit or set them aside first</string>
     <string name="settleVerdictBaselineBlocked">Broken on main too</string>
     <string name="settleVerdictFailsOnMain">Fails on main too</string>
     <string name="settleVerdictMainLine">Main\'s newest run of this check failed too, at %2$s, read %1$s, so the failure is outside this change; the app watches main\'s run of it.</string>
