@@ -162,3 +162,49 @@ export const movingCrew =
       ],
     };
   };
+
+export const INSIDE_TITLE = "write the website's page with nothing shared";
+export const INSIDE_REPORT = "The page is committed inside its container.";
+export const INSIDE_COMMIT = "feat: the page kept inside the container";
+export const INSIDE_PAGE = "<p>Written where nothing is shared</p>\n";
+
+/**
+ * A crewmate whose working copy is in its container too: its own file tools
+ * write and read a page there, its shell commits it and leaves a proof in the
+ * task's evidence folder, and a stop leaves another as the task closes.
+ */
+export const insideCrew =
+  (answered: string[]): Scenario =>
+  () =>
+  ({ body, isFirstmate, wantsStream }) => {
+    if (isFirstmate || !wantsStream || !body.includes(INSIDE_TITLE)) return undefined;
+    const { readings, pending } = browserShellMessages(providerMessages(body));
+    if (pending) return { text: "" };
+    const finished = readings.filter(({ role }) => role === "tool").map(({ text }) => text);
+    answered.splice(0, Number.POSITIVE_INFINITY, ...finished);
+    const evidence = evidenceFolder(body);
+    const steps: ScriptedCall[] = [
+      { name: "write", args: { path: "page.html", content: INSIDE_PAGE } },
+      { name: "read", args: { path: "page.html" } },
+      {
+        name: "bash",
+        args: {
+          command: [
+            "exec 2>&1",
+            'echo "== page"; cat page.html',
+            `git add page.html && git -c user.name=Crew -c user.email=crew@localhost commit -q -m '${INSIDE_COMMIT}'`,
+            `cat page.html > ${quoted(`${evidence}/proof.html`)}`,
+            'echo "== end"',
+          ].join("\n"),
+        },
+      },
+      appCommand(
+        `infinitary-stops-axi add --label 'keep the page' ${quoted(`cp page.html ${quoted(`${evidence}/stopped.html`)}`)}`,
+      ),
+      appCommand(
+        `infinitary-task-axi report --text '${INSIDE_REPORT}' --summary '${INSIDE_REPORT}'`,
+      ),
+    ];
+    const next = steps[finished.length];
+    return next ? { calls: [next] } : { text: "done" };
+  };

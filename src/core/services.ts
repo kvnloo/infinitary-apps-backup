@@ -783,6 +783,7 @@ async function buildServices(
     runsInside: (taskId) => Boolean(tasks.get(taskId)?.runsIn),
     load: loadLine,
     sample: sampleHere,
+    copyInside: standIns.copyInside,
     log: (line) => console.warn(`[environments] ${line}`),
   });
   const { browserData, readBrowsers, browserDisabled } = startHomeBrowsers({

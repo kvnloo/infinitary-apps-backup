@@ -13,7 +13,16 @@ import {
   withoutSignIn,
 } from "./cloneSettings";
 import { git, inheritWorktreeRemotes, taskRemoteName } from "./git";
+import {
+  bringOut,
+  checkOutInside,
+  configureInside,
+  giveInside,
+  type InsideCopy,
+  insideCopyOf,
+} from "./insideCopy";
 import { lacking, localFetch } from "./localFetch";
+import { stashesOf } from "./stashes";
 import { type TaskClone, taskCloneAt, taskCloneFile } from "./taskCloneFile";
 import { cloneRefPrefix, cloneTreeRefFor, PROJECT_BRANCH_REF } from "./workspaceRefs";
 import { pathExists } from "./worktreeLink";
@@ -107,13 +116,16 @@ export type BranchApart = { branch: string; tip: string };
  * left alone, the clone's own tip goes on a ref of the task's, the clone gets
  * the project's on `PROJECT_BRANCH_REF` for its crewmate to merge, and the
  * answer says so.
+ *
+ * `copy` is the task's copy inside for a caller that is about to destroy it;
+ * any other leaves it to be found.
  */
-export function syncTaskClone(cwd: string): Promise<BranchApart | undefined> {
+export function syncTaskClone(cwd: string, copy?: InsideCopy): Promise<BranchApart | undefined> {
   if (!taskCloneAt(cwd)) return Promise.resolve(undefined);
   return turns.run(resolve(cwd), async () => {
     // Read again: a move to another branch may have been queued before this.
     const now = taskCloneAt(cwd);
-    return now && (await pathExists(cwd)) ? bringHome(cwd, now) : undefined;
+    return now && (await pathExists(cwd)) ? bringHome(cwd, now, copy) : undefined;
   });
 }
 
@@ -129,7 +141,10 @@ export async function bringTaskBranch(cwd: string): Promise<void> {
 async function bringHome(
   cwd: string,
   { taskId, repoDir, branch }: TaskClone,
+  copy?: InsideCopy,
 ): Promise<BranchApart | undefined> {
+  const inside = copy ?? (await insideCopyOf(taskId));
+  if (inside) await bringOut(cwd, inside);
   const gitDir = await ownGitDir(cwd);
   const read = (args: string[]) => git(gitDir, args).catch(() => "");
   const heads = new Map(
@@ -147,7 +162,7 @@ async function bringHome(
     `refs/heads/${branch}`,
   ]).catch(() => "");
   const head = await read(["rev-parse", "--verify", "--quiet", "HEAD^{commit}"]);
-  const tips = new Set([head, ...heads.values(), ...(await stashes(gitDir))]);
+  const tips = new Set([head, ...heads.values(), ...(await stashesOf(gitDir))]);
   tips.delete("");
   // Work rewritten inside, as by an amend, replaces only a tip it was brought as: that the
   // clone holds the commits says nothing, since one kept apart was given them.
@@ -175,8 +190,11 @@ async function bringHome(
       (await git(gitDir, ["rev-list", "--count", "-1", sha, "--not", "--remotes"])) !== "0"
     )
       bring.push(`+${sha}:${prefix}${sha}`);
-  if (apart) await localFetch(gitDir, repoDir, [`+${here}:${PROJECT_BRANCH_REF}`]);
-  else if (own && own !== here) await noteBroughtTip(cwd, own);
+  if (apart) {
+    await localFetch(gitDir, repoDir, [`+${here}:${PROJECT_BRANCH_REF}`]);
+    if (inside) await giveInside(cwd, inside, [PROJECT_BRANCH_REF]);
+  }
+  if (own && own !== here && !apart) await noteBroughtTip(cwd, own);
   await localFetch(repoDir, await cloneRepository(cwd), bring);
   for (const sha of kept)
     if (!tips.has(sha)) await git(repoDir, ["update-ref", "-d", `${prefix}${sha}`]);
@@ -188,15 +206,6 @@ function isAncestor(gitDir: string, older: string, newer: string): Promise<boole
     (base) => base === older,
     () => false,
   );
-}
-
-/** Every stash the repository holds. One it cannot read fails the caller, which may be about to delete the folder. */
-async function stashes(gitDir: string): Promise<string[]> {
-  const newest = await git(gitDir, ["for-each-ref", "--format=%(objectname)", "refs/stash"]);
-  if (!newest) return [];
-  // Named as a revision by "--": in the git folder, `refs/stash` is a file too.
-  const all = await git(gitDir, ["reflog", "show", "--format=%H", "refs/stash", "--"]);
-  return [newest, ...all.split("\n")];
 }
 
 /** The commits of the clone at `cwd` that are on none of the project's own refs, as last brought. */
@@ -234,8 +243,27 @@ export async function withTree<T>(cwd: string, tree: string, use: () => Promise<
  * out, as a brief may name a branch that went since.
  */
 export async function giveToClone(cwd: string, names: readonly string[]): Promise<void> {
-  const clone = taskCloneAt(cwd);
-  if (!clone) return;
+  if (!taskCloneAt(cwd)) return;
+  await withCloneTurn(cwd, (clone, inside) => give(cwd, clone, names, inside));
+}
+
+/** Runs `work` between the clone's syncs, with the task's copy inside when its work is there. */
+export function withCloneTurn<T>(
+  cwd: string,
+  work: (clone: TaskClone, inside: InsideCopy | undefined) => Promise<T>,
+): Promise<T | undefined> {
+  return turns.run(resolve(cwd), async () => {
+    const clone = taskCloneAt(cwd);
+    return clone ? work(clone, await insideCopyOf(clone.taskId)) : undefined;
+  });
+}
+
+async function give(
+  cwd: string,
+  clone: TaskClone,
+  names: readonly string[],
+  inside: InsideCopy | undefined,
+): Promise<void> {
   const given: string[] = [];
   for (const name of names) {
     if (/^[0-9a-f]{40,64}$/.test(name)) given.push(`+${name}:refs/infinitary/given/${name}`);
@@ -247,6 +275,28 @@ export async function giveToClone(cwd: string, names: readonly string[]): Promis
     }
   }
   await localFetch(await ownGitDir(cwd), clone.repoDir, given);
+  if (inside)
+    await giveInside(
+      cwd,
+      inside,
+      given.map((refspec) => refspec.slice(refspec.indexOf(":") + 1)),
+    );
+}
+
+/**
+ * Checks out the branch in the clone at `cwd`, moved to `at` when that is
+ * given: a commit the clone was given. The copy inside goes first, since a
+ * command works there and can hold an edit that refuses it.
+ */
+export async function checkOutClone(cwd: string, branch: string, at?: string): Promise<void> {
+  const here = () =>
+    git(cwd, ["checkout", "--quiet", ...(at ? ["-B", branch, at] : [branch])]).then(() => {});
+  if (!taskCloneAt(cwd)) return here();
+  await withCloneTurn(cwd, async (_, inside) => {
+    if (inside) await checkOutInside(inside, branch, at);
+    // The next sync brings what the copy inside holds now, the branch included.
+    else await here();
+  });
 }
 
 function holds(repoDir: string, ref: string): Promise<boolean> {
@@ -262,7 +312,12 @@ export async function bindCloneRemote(
   remote: { origin: string; pushOrigin?: string } | undefined,
   branch: string,
 ): Promise<void> {
-  if (remote && taskCloneAt(cwd)) await inheritWorktreeRemotes(cwd, cwd, remote, branch);
+  if (!remote || !taskCloneAt(cwd)) return;
+  await withCloneTurn(cwd, async (_, inside) => {
+    await inheritWorktreeRemotes(cwd, cwd, remote, branch);
+    const sections = [`remote.${taskRemoteName(branch)}`, `branch.${branch}`];
+    if (inside) await configureInside(cwd, inside, sections);
+  });
 }
 
 /**

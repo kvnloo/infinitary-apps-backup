@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "copy-inside-environment",
+      "reason": "Internal: a task's working copy can live inside its container with no folder shared, which virtual machines and cloud sandboxes will need. Every container app offered today shares folders, so no task uses it yet and nothing a person sees changes."
+    }
+  ]
+}
