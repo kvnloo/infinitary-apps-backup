@@ -1990,10 +1990,11 @@ It also holds a listed name and a name under a listed suffix tunnelling to their
 `privateSites.test.ts` holds the list's file, what an entry may be and each change being heard, `destinations.test.ts` a listed site opening over http and https from any page and never by its address, and `taskBrowsers.reading.test.ts` a crewmate opening a listed site, its pages reaching it, an unreadable list keeping the last read, and a Remove refusing its pages at once and asking the guard to end its connections; `placedCallbacks.test.ts` holds the home's answer to a computer that runs work, `placedBrowsers.test.ts` the home sending each change to a computer with an open browser, and again when one is back in reach, and only logging an older one's refusal, and whether the captain's window is on that computer with each take and input, and an ask's answer refused for an older one, `actions.test.ts` the Allow card, and `cardActions.test.ts` its click landing on Integrations.
 `tests/e2e/hidden-task-browsers.spec.ts` turns Hide task browsers on by keys and finds it on after a restart;
 `chromeEngine.profiles.integration.test.ts` holds a hidden Chrome's pictures,
-live view and second page,
+live view, second page and paste and copy,
 and a kept sign-in as the profile's Chrome starts hidden and with its window by turns;
 `browsers.test.ts` (`src/core/helper/`) holds the home's choice on a computer that runs work,
 out of reach and across a restart included.
+`chromeEngine.openPages.bounded.test.ts` holds that a change never closes an open page, in every order of up to three opens and sign-outs, and that a page says truly whether its Chrome is hidden.
 `tests/e2e/private-sites.spec.ts` has the first mate offer the Allow card, the captain's key on Allow add the site and land on Integrations with the box in focus, and the captain open the field with + Site, add a suffix with Enter, be refused an address with its reason, close the field with Escape, and remove the first site by key, each change saved.
 `taskBrowsers.reading.test.ts` also holds public websites through the guard and its refusals' words, each kind of answer's lead among them, and the certificate, sign-in box and client certificate refusals.
 `taskBrowsers.view.test.ts` holds a second page opening, taking the crewmate's commands, each page's refs refused on the other, switching back and closing itself, the two-page cap and a refused popup, the captain's pick of a page and the view following the current page.

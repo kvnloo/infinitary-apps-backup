@@ -11,7 +11,9 @@ import { type ChromeEngine, type ChromeEngineOptions, createChromeEngine } from 
 //
 // The rule, in one sentence: whatever order task browsers open and close, sites are signed out and
 // Hide task browsers changes, a change never closes a page that is open or opening, and a browser
-// opened while nothing else is open or under way starts the way the setting says.
+// opened while nothing else is open or under way starts the way the setting says. Each page also
+// says truly whether its Chrome is hidden, which is how the crewmate hears why Google refused it
+// ("Google's sign-in").
 //
 // Bounded check: every order of up to three opens and sign-outs, each with the setting on or off,
 // on the real engine and its real pipe, with each of Chrome's slow answers (its start, the kept
@@ -170,6 +172,8 @@ async function run(profileDir: string, order: readonly Step[]): Promise<Step[]> 
         const chrome =
           by && by.kind !== "built-in" ? started[Number(by.version.split(".").at(-1))] : undefined;
         open.set(own, { page, chrome });
+        if ((by?.kind !== "built-in" && by?.hidden === true) !== chrome?.hidden)
+          wrong.push(`browser ${own} says wrongly whether its Chrome is hidden`);
         if (alone && chrome?.hidden !== hidden)
           wrong.push(`browser ${own} opened alone with the setting's old answer`);
       },
