@@ -133752,7 +133752,7 @@ var PhoneCardCatalog = (function(exports) {
       case "ar":
         return `رصيد باقاتك على كل حاسوب من حواسيبك`;
       case "cs":
-        return `limity tvých plánů na každém z tvých počítačů`;
+        return `limity vašich tarifů na každém z vašich počítačů`;
       case "de":
         return `das Kontingent deiner Tarife auf jedem deiner Computer`;
       case "es":
