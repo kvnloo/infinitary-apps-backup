@@ -32,7 +32,6 @@ import { secretsMoveRefusal } from "../settings/secretsMove";
 import { searchableCard } from "./cardSearchRows";
 import { cardStage } from "./cardStage";
 import { callRefusal, mainMessageRefusal } from "./composer";
-import { quietWaitingCards } from "./quietMode";
 import { shownCardSections } from "./sectionSearchRows";
 import {
   cardFindable,
@@ -85,7 +84,6 @@ export type RefusalState = Pick<
       | "letThroughCardIds"
       | "letThroughFocus"
       | "goingAsideCardIds"
-      | "quietMode"
       | "cardAnswers"
       | "newPass"
       | "conversation"
@@ -639,12 +637,6 @@ const REFUSALS: Readonly<
   // This window's own music, wherever the first mate lives.
   "ambient.toggle": () => null,
   "private.toggle": () => null,
-  "cards.quiet": () => null,
-  "cards.quiet-show": (s) => {
-    if (s.view !== "home") return m.refuseSettingsIsOpen();
-    if (!s.quietMode) return m.refuseQuietModeIsOff();
-    return quietWaitingCards(s).length > 0 ? null : m.refuseNoCardIsWaitingInQuietMode();
-  },
   "ambient.style": () => null,
   "crew-grouping.computer": () => null,
   "crew-grouping.project": () => null,

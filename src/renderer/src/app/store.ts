@@ -563,11 +563,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
     window.infinitary.cards.onCards((cards) => get().applyCards(cards));
     // The project focus holds other projects' cards back (docs/project-focus.md "The card stack").
     projectFocus.subscribe(() => get().applyHold());
-    // Quiet mode holds every card back while on (docs/quiet-mode.md), and a
-    // card that arrived while the person typed comes once they stop.
-    useShellStore.subscribe((state, previous) => {
-      if (state.quietMode !== previous.quietMode) get().applyHold();
-    });
+    // A card that arrived while the person typed comes once they stop (docs/typing-hold.md).
     followTypingHold(
       () => get().typingHeldCardIds.length > 0,
       () => get().releaseTypingHold(),

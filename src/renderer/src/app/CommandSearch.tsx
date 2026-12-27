@@ -35,7 +35,6 @@ import { type CommandRow, commandRows, selectedSearchIndex, stepSelection } from
 import { useCrewGroupingShown } from "./crewGroupingShown";
 import { type FirstMateSearchRow, firstMateSearchRows } from "./firstMateSearchRows";
 import { useProjectFocus } from "./projectFocus";
-import { quietWaitingCards } from "./quietMode";
 import { type SectionSearchRow, sectionIdentity, sectionSearchRows } from "./sectionSearchRows";
 import { type SettingSearchRow, settingSearchRows } from "./settingSearchRows";
 import { closeCommandSearch, runWindowCommand, windowCommandRefusal } from "./shellCommands";
@@ -164,7 +163,7 @@ function SearchPanel({
       );
   const cards = includeCards
     ? cardSearchRows(
-        { ...shell, quietCardIds: quietWaitingCards(shell).map((card) => card.id) },
+        shell,
         query,
         (card) => {
           const task = cardTaskOf(card);

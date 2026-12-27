@@ -3,10 +3,10 @@ import type { Scenario } from "../mockProvider";
 /**
  * First mate cards each raised on its own ask and held until the journey
  * lets it go (`releaseThreadAnswer`), so a journey can set the window up -
- * quiet mode on, words typed, the window left - before a card arrives, and
- * read the arrival as an order, not a race (tests/e2e/quiet-mode.spec.ts).
+ * words typed in the message box or a card's reply - before a card arrives,
+ * and read the arrival as an order, not a race (tests/e2e/typing-hold.spec.ts).
  */
-export const QUIET_CARDS = {
+export const HELD_CARDS = {
   tide: {
     ask: "raise the tide card when I say",
     id: "tide-card",
@@ -33,11 +33,11 @@ export const QUIET_CARDS = {
   },
 } as const;
 
-export const quietHeld: Scenario =
+export const typingHeld: Scenario =
   () =>
   ({ isFirstmate, wantsStream, latestUserTail, hasToolResults }) => {
     if (!isFirstmate || !wantsStream || hasToolResults) return undefined;
-    const card = Object.values(QUIET_CARDS).find(({ ask }) => latestUserTail.includes(ask));
+    const card = Object.values(HELD_CARDS).find(({ ask }) => latestUserTail.includes(ask));
     if (!card) return undefined;
     return {
       threadHeld: [

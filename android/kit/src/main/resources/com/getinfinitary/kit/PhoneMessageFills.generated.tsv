@@ -1530,10 +1530,6 @@ commandCardsPreviousQuestion
 commandCardsPreviousTab		
 commandCardsPreviousTabWords		
 commandCardsQuestionWords		
-commandCardsQuiet		
-commandCardsQuietShow		
-commandCardsQuietShowWords		
-commandCardsQuietWords		
 commandCardsReviewModel		
 commandCardsReviewModelWords		
 commandCardsSelectWords		
@@ -5922,7 +5918,6 @@ refuseNoCardAsksForCapture
 refuseNoCardInThisProjectIsPutAside	count	count
 refuseNoCardIsShown		
 refuseNoCardIsShownOrPutAside		
-refuseNoCardIsWaitingInQuietMode		
 refuseNoCardThreadIsReadAboveIts		
 refuseNoCardsAreOpen		
 refuseNoMessageToRevert		
@@ -5934,7 +5929,6 @@ refuseNoUpdateIsAvailable
 refuseNoUpdateIsSavingWorkNow		
 refuseNothingIsBeingFound		
 refuseOnlyOneFirstMate		
-refuseQuietModeIsOff		
 refuseRunbooksFolderOn	computer	
 refuseSecretsIsNotInThisBuild		
 refuseSecretsTab		
@@ -6504,8 +6498,6 @@ settingsAppearanceCrewNotGrouped
 settingsAppearanceKeepMaximized		
 settingsAppearanceKeepMaximizedDescription		
 settingsAppearanceOwnLook	computer,place	
-settingsAppearanceQuietMode		
-settingsAppearanceQuietModeDescription		
 settingsAppearanceSideBySide		
 settingsAppearanceSideBySideDescription		
 settingsAppearanceSize		
@@ -8272,7 +8264,6 @@ settingsPlaceWordsKeyboardPreset
 settingsPlaceWordsNotifications		
 settingsPlaceWordsPrivateDetails		
 settingsPlaceWordsPurge		
-settingsPlaceWordsQuietMode		
 settingsPlaceWordsReset		
 settingsPlaceWordsSize		
 settingsPlaceWordsSound		
@@ -9776,7 +9767,6 @@ shellCardSearchGroup
 shellCardSearchHeld		
 shellCardSearchLabel		
 shellCardSearchNew		
-shellCardSearchQuiet		
 shellCardSearchShown		
 shellCardSearchUpdateHere		
 shellCardSearchUpdateThere	mac	
@@ -9889,9 +9879,6 @@ shellPromptTranscribingShort
 shellPromptVoice	key	
 shellPromptVoiceShort	key	
 shellPromptVoiceShortest	key	
-shellQuietMarker		
-shellQuietMarkerShow	count	count
-shellQuietMarkerWaiting	count	count
 shellReducedMotionChangeLinux		
 shellReducedMotionChangeMac		
 shellReducedMotionChangeMacDisplay		

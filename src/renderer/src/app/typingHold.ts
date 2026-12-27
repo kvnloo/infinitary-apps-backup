@@ -29,10 +29,10 @@ function typingField(): HTMLElement | null {
 }
 
 /**
- * Whether the person is typing in this window now (docs/quiet-mode.md,
- * "While the person types"), so a card that arrives waits off the stage
- * until they stop: the window has focus, a text field of this page holds the
- * caret and words, and words went into it within the pause.
+ * Whether the person is typing in this window now (docs/typing-hold.md), so
+ * a card that arrives waits off the stage until they stop: the window has
+ * focus, a text field of this page holds the caret and words, and words went
+ * into it within the pause.
  *
  * A card's own frame is left out: the window cannot see its keys or words,
  * and a card in front already keeps the stage while the person types in it

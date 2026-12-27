@@ -192,20 +192,6 @@ Votre second ne met une carte de côté que lorsque vous le lui demandez, et peu
 Vous pouvez désigner la carte avec vos propres mots, même une carte fermée, qui revient en lecture seule ; quand vos mots correspondent à plusieurs cartes, il vous demande laquelle vous voulez dire.
 Une carte affichée dans la carte d’une automatisation se déplace avec cette carte.
 
-## Mode silencieux {#quiet-mode}
-
-Le mode silencieux empêche les nouvelles cartes d’apparaître d’elles-mêmes pendant que vous écrivez ou lancez du travail.
-Activez-le avec **Mode silencieux** dans Réglages, Apparence, avec **Activer ou désactiver le mode silencieux** dans la recherche de commandes, ou en le demandant à votre second.
-Tant qu’il est activé, chaque carte attend dans sa tâche au lieu de la pile, et votre équipage continue de travailler.
-L’activer retire aussi de la pile les cartes devant vous, si bien que la fenêtre revient à la zone de message.
-Le haut de la fenêtre affiche **Silence** avant le bouton de son, avec le nombre de cartes en attente, par exemple **Silence · 3 en attente**.
-Ce nombre ne compte pas les cartes que le projet sélectionné masque.
-Appuyez dessus, ou choisissez **Afficher les cartes en attente en mode silencieux** dans la recherche de commandes, pour amener toutes les cartes en attente sur la pile, la première devant.
-Pour voir une carte à la fois, cliquez sur sa tâche dans Tâches ou sur sa notification, choisissez-la sous **Cartes** dans la recherche de commandes, où elle indique **Mode silencieux**, ou demandez à votre second de la montrer.
-Une carte amenée ainsi reste sur la pile tant que le mode silencieux reste activé.
-Désactiver le mode silencieux ramène toutes les cartes en attente, et celle arrivée pendant qu’il était activé revient non lue.
-Vos téléphones et tablettes continuent d’afficher les cartes comme avant.
-
 ## Agrandir une carte {#maximizing-a-card}
 
 **Agrandir la carte**, les flèches juste avant le moins dans le coin d’une carte, donne à la carte toute la hauteur de la fenêtre pour une longue lecture ; **Restaurer la carte** ou Échap lui rend sa taille habituelle.

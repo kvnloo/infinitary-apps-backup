@@ -192,20 +192,6 @@ Tu primer oficial aparta una tarjeta solo cuando se lo pides, y puede traer de v
 Puedes nombrar la tarjeta con tus propias palabras, incluso una cerrada, que vuelve solo para leer; cuando tus palabras encajan con más de una tarjeta, te pregunta a cuál te refieres.
 Una tarjeta que se muestra dentro de la tarjeta de una automatización se mueve con esa tarjeta.
 
-## Modo silencioso {#quiet-mode}
-
-El modo silencioso evita que las tarjetas nuevas aparezcan solas mientras escribes o empiezas un trabajo.
-Actívalo con **Modo silencioso** en Configuración, Apariencia, con **Activar o desactivar el modo silencioso** en la búsqueda de comandos, o pidiéndoselo a tu primer oficial.
-Mientras está activado, cada tarjeta espera en su tarea en lugar de en la pila, y tu tripulación sigue trabajando.
-Al activarlo, también salen de la pila las tarjetas que tienes delante, así que la ventana vuelve al cuadro de mensaje.
-La parte superior de la ventana muestra **Silencio** antes del botón de sonido, con cuántas tarjetas esperan, por ejemplo **Silencio · 3 en espera**.
-La cuenta no incluye las tarjetas que oculta el enfoque del proyecto.
-Púlsalo, o elige **Mostrar las tarjetas en espera en modo silencioso** en la búsqueda de comandos, para traer a la pila todas las tarjetas en espera, la primera al frente.
-Para ver una tarjeta a la vez, haz clic en su tarea en Tareas o en su notificación, elígela en **Tarjetas** en la búsqueda de comandos, donde dice **Modo silencioso**, o pide a tu primer oficial que la muestre.
-Una tarjeta que traes así se queda en la pila mientras el modo silencioso siga activado.
-Al desactivar el modo silencioso vuelven todas las tarjetas en espera, y la que llegó mientras estaba activado vuelve sin leer.
-Tus teléfonos y tabletas siguen mostrando las tarjetas como antes.
-
 ## Maximizar una tarjeta {#maximizing-a-card}
 
 **Maximizar la tarjeta**, las flechas justo antes del menos en la esquina de una tarjeta, le da a la tarjeta toda la altura de la ventana para una lectura larga; **Restaurar la tarjeta** o Esc le devuelve su tamaño habitual.

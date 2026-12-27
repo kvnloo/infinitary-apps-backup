@@ -1445,10 +1445,6 @@
 "commandCardsPreviousTab" = "Перейти на предыдущую вкладку";
 "commandCardsPreviousTabWords" = "задача, вкладка";
 "commandCardsQuestionWords" = "решение, выбрать, вариант, ответ, перейти";
-"commandCardsQuiet" = "Включить или выключить тихий режим";
-"commandCardsQuietShow" = "Показать карточки, ждущие в тихом режиме";
-"commandCardsQuietShowWords" = "тихо, ждут, вернуть, показать, карточки, число";
-"commandCardsQuietWords" = "тихо, не беспокоить, фокус, удержать, всплывать, прерывать, карточки, ждут";
 "commandCardsReviewModel" = "Выбрать модель для проверки этой карточки";
 "commandCardsReviewModelWords" = "модель, критика, проверка, тщательно, выбрать, уровень, меню";
 "commandCardsSelectWords" = "Выделить текст в карточке";
@@ -5692,7 +5688,6 @@
 "refuseNoCardAsksForCapture" = "Ни одна карточка не просит камеру или микрофон";
 "refuseNoCardIsShown" = "Ни одна карточка не показана";
 "refuseNoCardIsShownOrPutAside" = "Нет показанных или убранных в сторону карточек";
-"refuseNoCardIsWaitingInQuietMode" = "В тихом режиме не ждёт ни одной карточки";
 "refuseNoCardThreadIsReadAboveIts" = "Ни одна переписка карточки не прокручена выше последнего сообщения";
 "refuseNoCardsAreOpen" = "Открытых карточек нет";
 "refuseNoMessageToRevert" = "Нет сообщения, которое можно отозвать: прошло больше минуты или его уже отозвали";
@@ -5704,7 +5699,6 @@
 "refuseNoUpdateIsSavingWorkNow" = "Сейчас никакое обновление не сохраняет работу";
 "refuseNothingIsBeingFound" = "Поиск в этой карточке не идёт";
 "refuseOnlyOneFirstMate" = "Здесь хранится только один старпом";
-"refuseQuietModeIsOff" = "Тихий режим выключен";
 "refuseRunbooksFolderOn" = "Папка ваших руководств находится на компьютере %1$@";
 "refuseSecretsIsNotInThisBuild" = "Раздела «Секреты» нет в этой сборке";
 "refuseSecretsTab" = "Секреты";
@@ -6257,8 +6251,6 @@
 "settingsAppearanceKeepMaximized" = "Оставлять карточки развёрнутыми";
 "settingsAppearanceKeepMaximizedDescription" = "Если развернуть карточку, все карточки остаются развёрнутыми, пока вы не вернёте одной из них прежний размер.";
 "settingsAppearanceOwnLook" = "Задано только для одного компьютера: %2$@. У компьютера %1$@ своё оформление.";
-"settingsAppearanceQuietMode" = "Тихий режим";
-"settingsAppearanceQuietModeDescription" = "Новые карточки ждут в своих задачах, а не появляются сами. На верхней панели видно их число; нажмите на него, чтобы их увидеть.";
 "settingsAppearanceSideBySide" = "Показывать виды рядом в широких окнах";
 "settingsAppearanceSideBySideDescription" = "В широком окне список, карточка и разговор показываются колонками.";
 "settingsAppearanceSize" = "Размер";
@@ -7984,7 +7976,6 @@
 "settingsPlaceWordsNotifications" = "уведомления, оповещения, баннеры";
 "settingsPlaceWordsPrivateDetails" = "конфиденциальность, почта, IP-адрес, ключ, демонстрация экрана, трансляция, запись, скрыть";
 "settingsPlaceWordsPurge" = "удалить, стереть, очистить, место на диске";
-"settingsPlaceWordsQuietMode" = "не беспокоить, фокус, всплывать, прерывать, карточки, ждут";
 "settingsPlaceWordsReset" = "начать заново, стереть, заводские";
 "settingsPlaceWordsSize" = "масштаб, увеличение, размер текста, больше, меньше";
 "settingsPlaceWordsSound" = "звук, аудио, музыка";
@@ -9450,7 +9441,6 @@
 "shellCardSearchHeld" = "Другой проект";
 "shellCardSearchLabel" = "Поиск открытых карточек";
 "shellCardSearchNew" = "Новая";
-"shellCardSearchQuiet" = "Тихий режим";
 "shellCardSearchShown" = "Показана";
 "shellCardSearchUpdateHere" = "Обновите Infinitary на этом компьютере, чтобы вносить изменения";
 "shellCardSearchUpdateThere" = "Обновите Infinitary на компьютере %1$@, чтобы вносить изменения";
@@ -9560,7 +9550,6 @@
 "shellPromptVoice" = "введите текст или нажмите/удерживайте правый %1$@, чтобы говорить";
 "shellPromptVoiceShort" = "нажмите/удерживайте правый %1$@, чтобы говорить";
 "shellPromptVoiceShortest" = "правый %1$@ — говорить";
-"shellQuietMarker" = "Тихо";
 "shellReducedMotionChangeLinux" = "Чтобы изменить это, снова включите анимацию в настройках специальных возможностей вашей среды рабочего стола.";
 "shellReducedMotionChangeMac" = "Чтобы изменить это, откройте Системные настройки › Универсальный доступ › Движение › Уменьшить движение.";
 "shellReducedMotionChangeMacDisplay" = "Чтобы изменить это, откройте Системные настройки › Универсальный доступ › Дисплей › Уменьшить движение.";

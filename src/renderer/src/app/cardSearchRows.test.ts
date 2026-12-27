@@ -71,12 +71,11 @@ it("lists stack cards before put-aside and held cards, with one state each", () 
   ]);
 });
 
-// Issue #1801: each card quiet mode holds waits in its task, where search
-// finds it by that name; one held while the person types comes as new.
-it("names a held card by what holds it: quiet mode, typing or another project", () => {
+// Issue #1801: a card held while the person types comes as new once they
+// stop, so search names it New rather than another project's.
+it("names a card held while the person types as new, and one the focus holds by its project", () => {
   const states = (state: Partial<CardSearchState>) =>
     cardSearchRows({ ...shell, ...state }, "pricing", () => ({})).map(({ context }) => context);
-  expect(states({ quietCardIds: ["held"] })).toEqual(["Quiet mode"]);
   expect(states({ typingHeldCardIds: ["held"] })).toEqual(["New"]);
   expect(states({})).toEqual(["Other project"]);
 });

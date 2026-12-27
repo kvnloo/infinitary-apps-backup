@@ -192,20 +192,6 @@ Seu imediato só deixa um cartão de lado quando você pede, e pode trazer de vo
 Você pode citar o cartão com suas próprias palavras, até um cartão fechado, que volta só para leitura; quando suas palavras servem para mais de um cartão, ele pergunta qual você quer dizer.
 Um cartão mostrado dentro do cartão de uma automação se move junto com esse cartão.
 
-## Modo silencioso {#quiet-mode}
-
-O modo silencioso impede que novos cartões apareçam sozinhos enquanto você escreve ou começa um trabalho.
-Ative-o com **Modo silencioso** em Ajustes, Aparência, com **Ativar ou desativar o modo silencioso** na busca de comandos, ou pedindo ao seu imediato.
-Enquanto ele está ativado, cada cartão espera na sua tarefa em vez de na pilha, e sua tripulação continua trabalhando.
-Ao ativá-lo, os cartões à sua frente também saem da pilha, e a janela volta para a caixa de mensagem.
-O topo da janela mostra **Silêncio** antes do botão de som, com quantos cartões esperam, como **Silêncio · 3 aguardando**.
-A contagem deixa de fora os cartões que o foco do projeto mantém ocultos.
-Clique nele, ou escolha **Mostrar os cartões aguardando no modo silencioso** na busca de comandos, para trazer todos os cartões que esperam para a pilha, com o primeiro à frente.
-Para ver um cartão de cada vez, clique na tarefa dele em Tarefas ou na notificação dele, escolha-o em **Cartões** na busca de comandos, onde ele diz **Modo silencioso**, ou peça ao seu imediato para mostrá-lo.
-Um cartão trazido assim fica na pilha enquanto o modo silencioso continuar ativado.
-Desativar o modo silencioso traz de volta todos os cartões que esperam, e o que chegou enquanto ele estava ativado volta como não lido.
-Seus celulares e tablets continuam mostrando cartões como antes.
-
 ## Maximizar um cartão {#maximizing-a-card}
 
 **Maximizar o cartão**, as setas logo antes do menos no canto de um cartão, dá ao cartão toda a altura da janela para uma leitura longa; **Restaurar o cartão** ou Esc devolve o tamanho habitual.

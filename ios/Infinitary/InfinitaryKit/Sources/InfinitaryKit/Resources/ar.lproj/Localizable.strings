@@ -1445,10 +1445,6 @@
 "commandCardsPreviousTab" = "علامة التبويب السابقة";
 "commandCardsPreviousTabWords" = "مهمة, علامة تبويب";
 "commandCardsQuestionWords" = "قرار, اختيار, خيار, إجابة, انتقال";
-"commandCardsQuiet" = "تشغيل الوضع الهادئ أو إيقافه";
-"commandCardsQuietShow" = "عرض البطاقات المنتظرة في الوضع الهادئ";
-"commandCardsQuietShowWords" = "هادئ, انتظار, إحضار, عرض, بطاقات, عدد";
-"commandCardsQuietWords" = "هادئ, عدم الإزعاج, تركيز, تأجيل, منبثقة, مقاطعة, بطاقات, انتظار";
 "commandCardsReviewModel" = "اختر نموذجًا لمراجعة هذه البطاقة";
 "commandCardsReviewModelWords" = "نموذج، انتقاد، مراجعة، بعناية، اختيار، مستوى، قائمة";
 "commandCardsSelectWords" = "تحديد كلمات في البطاقة";
@@ -5692,7 +5688,6 @@
 "refuseNoCardAsksForCapture" = "لا توجد بطاقة تطلب الكاميرا أو الميكروفون";
 "refuseNoCardIsShown" = "لا توجد بطاقة معروضة";
 "refuseNoCardIsShownOrPutAside" = "لا توجد بطاقة معروضة أو موضوعة جانبًا";
-"refuseNoCardIsWaitingInQuietMode" = "لا توجد بطاقة منتظرة في الوضع الهادئ";
 "refuseNoCardThreadIsReadAboveIts" = "لا توجد سلسلة بطاقة مقروءة حتى ما قبل أحدث رسائلها";
 "refuseNoCardsAreOpen" = "لا توجد بطاقات مفتوحة";
 "refuseNoMessageToRevert" = "لا توجد رسالة للتراجع عنها: مرّت عليها أكثر من دقيقة أو تم التراجع عنها";
@@ -5704,7 +5699,6 @@
 "refuseNoUpdateIsSavingWorkNow" = "لا يوجد تحديث يحفظ العمل الآن";
 "refuseNothingIsBeingFound" = "لا يجري البحث عن شيء في هذه البطاقة";
 "refuseOnlyOneFirstMate" = "لا يوجد هنا سوى نائب قبطان واحد";
-"refuseQuietModeIsOff" = "الوضع الهادئ متوقف";
 "refuseRunbooksFolderOn" = "مجلد أدلة التشغيل على %1$@";
 "refuseSecretsIsNotInThisBuild" = "الأسرار غير موجودة في هذا الإصدار";
 "refuseSecretsTab" = "الأسرار";
@@ -6257,8 +6251,6 @@
 "settingsAppearanceKeepMaximized" = "إبقاء البطاقات مكبّرة";
 "settingsAppearanceKeepMaximizedDescription" = "بعد تكبير بطاقة، تبقى كل البطاقات مكبّرة حتى تعيد إحداها إلى حجمها.";
 "settingsAppearanceOwnLook" = "مضبوط على %2$@ فقط. يحتفظ %1$@ بإعداده الخاص.";
-"settingsAppearanceQuietMode" = "الوضع الهادئ";
-"settingsAppearanceQuietModeDescription" = "تنتظر البطاقات الجديدة في مهامها بدلًا من الظهور من تلقاء نفسها. يعدّها الشريط العلوي؛ اضغط عليه لرؤيتها.";
 "settingsAppearanceSideBySide" = "عرض طرق العرض جنبًا إلى جنب في النوافذ العريضة";
 "settingsAppearanceSideBySideDescription" = "في نافذة عريضة، تظهر القائمة والبطاقة والمحادثة كأعمدة.";
 "settingsAppearanceSize" = "الحجم";
@@ -7984,7 +7976,6 @@
 "settingsPlaceWordsNotifications" = "إشعارات, تنبيهات, لافتات";
 "settingsPlaceWordsPrivateDetails" = "الخصوصية, بريد إلكتروني, عنوان IP, مفتاح, مشاركة الشاشة, بث, تسجيل, إخفاء";
 "settingsPlaceWordsPurge" = "حذف, مسح, تنظيف, مساحة القرص";
-"settingsPlaceWordsQuietMode" = "عدم الإزعاج, تركيز, منبثقة, مقاطعة, بطاقات, انتظار";
 "settingsPlaceWordsReset" = "البدء من جديد, مسح, ضبط المصنع";
 "settingsPlaceWordsSize" = "تكبير, مقياس, حجم النص, أكبر, أصغر";
 "settingsPlaceWordsSound" = "صوت, صوتيات, موسيقى";
@@ -9450,7 +9441,6 @@
 "shellCardSearchHeld" = "مشروع آخر";
 "shellCardSearchLabel" = "البحث عن البطاقات المفتوحة";
 "shellCardSearchNew" = "جديدة";
-"shellCardSearchQuiet" = "الوضع الهادئ";
 "shellCardSearchShown" = "معروضة";
 "shellCardSearchUpdateHere" = "حدّث Infinitary على هذا الكمبيوتر لإجراء تغييرات";
 "shellCardSearchUpdateThere" = "حدّث Infinitary على %1$@ لإجراء تغييرات";
@@ -9560,7 +9550,6 @@
 "shellPromptVoice" = "اكتب، أو اضغط على %1$@ الأيمن أو استمر بالضغط للتحدث";
 "shellPromptVoiceShort" = "اضغط على %1$@ الأيمن أو استمر بالضغط للتحدث";
 "shellPromptVoiceShortest" = "تحدث بالضغط على %1$@ الأيمن";
-"shellQuietMarker" = "هادئ";
 "shellReducedMotionChangeLinux" = "لتغيير ذلك، أعِد تشغيل الحركات في إعدادات تسهيلات الاستخدام لسطح المكتب.";
 "shellReducedMotionChangeMac" = "لتغيير ذلك، افتح إعدادات النظام › تسهيلات الاستخدام › الحركة › تقليل الحركة.";
 "shellReducedMotionChangeMacDisplay" = "لتغيير ذلك، افتح إعدادات النظام › تسهيلات الاستخدام › شاشة العرض › تقليل الحركة.";
