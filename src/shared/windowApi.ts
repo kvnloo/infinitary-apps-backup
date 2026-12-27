@@ -12,7 +12,7 @@ import type {
   AutomationWatchPreview,
   AutomationWatchPreviewOptions,
 } from "./automation";
-import type { BatchAnswer } from "./batches";
+import type { BatchAnswer, MergeWays } from "./batches";
 import type { CallAsk, SharedCall } from "./callShare";
 import type { CaptureKinds, CaptureStarted } from "./capture";
 import type { CardDraft, CardDraftChange, CardDraftChanged } from "./cardDrafts";
@@ -483,6 +483,8 @@ export type FirstmateApi = SignInsApi & {
     offerFolder: (path: string) => Promise<FolderOffer>;
     /** The tasks still on a project; any of them blocks `remove`. */
     removal: (repoId: string) => Promise<RepoRemoval>;
+    /** The merges the project allows where it lives; null where its host has none to read. */
+    mergeWays: (repoId: string) => Promise<MergeWays | null>;
     /** Takes the project off the list; its folder stays. Refused while tasks are on it. */
     remove: (repoId: string) => Promise<{ id: string; name: string }>;
     /** Moves repositories into another project, keeping their settings and their tasks' keys (docs/fleet.md). */

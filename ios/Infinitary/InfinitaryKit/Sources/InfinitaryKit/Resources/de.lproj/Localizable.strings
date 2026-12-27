@@ -4876,6 +4876,7 @@
 "projectsFolderNotBundled" = "%1$@ konnte nicht gebündelt werden: %2$@.";
 "projectsForgeAccountUpdate" = "%1$@ muss aktualisiert werden, bevor er an einem Projekt arbeiten kann, das eines von mehreren Konten auf seinem Code-Host verwendet.";
 "projectsHost" = "der Host des Projekts";
+"projectsMergeWayNotAllowed" = "Dieses Projekt erlaubt diese Merge-Methode nicht. Wähle eine, die es erlaubt.";
 "projectsMoveAfterNew" = "Ein eigenes Projekt (%1$@)";
 "projectsMoveAfterRevive" = "Wieder ein eigenes Projekt (%1$@)";
 "projectsMoveApply" = "Verschiebung anwenden";
@@ -8229,6 +8230,13 @@
 "settingsProjectsLabel" = "Projekte";
 "settingsProjectsMergeNotes" = "Hinweis zeigen, wenn Arbeit von selbst zusammengeführt wird";
 "settingsProjectsMergeNotesDescription" = "Ein: Arbeit, die von selbst zusammengeführt wird, hinterlässt dir einen Hinweis, was sich geändert hat. Aus: Sie hinterlässt keinen, und die Zusammenführung steht unter Aktivität und bei ihrer Aufgabe. Was fehlschlägt oder dich braucht, kommt immer als Karte.";
+"settingsProjectsMergeWay" = "Merge-Methode";
+"settingsProjectsMergeWayCommit" = "Merge-Commit";
+"settingsProjectsMergeWayDefault" = "Standard";
+"settingsProjectsMergeWayDescription" = "Wie Pull Requests hier zusammengeführt werden, auf deinen Klick oder von selbst. Standard ist ein Squash, wo das Projekt ihn erlaubt, dann ein Rebase-Merge, dann ein Merge-Commit.";
+"settingsProjectsMergeWayRebase" = "Rebase";
+"settingsProjectsMergeWaySquash" = "Squash";
+"settingsProjectsMergeWayUnread" = "Die erlaubten Merge-Methoden dieses Projekts konnten nicht gelesen werden.";
 "settingsProjectsMoveChoose" = "Projekt wählen";
 "settingsProjectsMoveConfirm" = "Verschieben";
 "settingsProjectsMoveFailed" = "Dieses Repository konnte nicht verschoben werden.";

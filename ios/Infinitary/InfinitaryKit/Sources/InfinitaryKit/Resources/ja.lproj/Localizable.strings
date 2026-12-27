@@ -4876,6 +4876,7 @@
 "projectsFolderNotBundled" = "%1$@ をバンドルできませんでした: %2$@。";
 "projectsForgeAccountUpdate" = "コードのホストで複数あるアカウントの 1 つを使うプロジェクトで作業する前に、%1$@ を更新する必要があります。";
 "projectsHost" = "プロジェクトのホスト";
+"projectsMergeWayNotAllowed" = "このプロジェクトはそのマージ方法を許可していません。許可されている方法を選んでください。";
 "projectsMoveAfterNew" = "単独のプロジェクト（%1$@）";
 "projectsMoveAfterRevive" = "再び単独のプロジェクト（%1$@）";
 "projectsMoveApply" = "移動を適用";
@@ -8229,6 +8230,13 @@
 "settingsProjectsLabel" = "プロジェクト";
 "settingsProjectsMergeNotes" = "作業が自動でマージされたらお知らせを表示";
 "settingsProjectsMergeNotesDescription" = "オンにすると、自動でマージされた作業の変更内容をお知らせで伝えます。オフにするとお知らせは出ず、マージはアクティビティとそのタスクに表示されます。失敗したことやあなたが必要なことは、どちらの場合もカードで届きます。";
+"settingsProjectsMergeWay" = "マージ方法";
+"settingsProjectsMergeWayCommit" = "マージコミット";
+"settingsProjectsMergeWayDefault" = "デフォルト";
+"settingsProjectsMergeWayDescription" = "ここのプルリクエストを、クリック時や自動でマージするときの方法です。デフォルトは、プロジェクトが許可していればスカッシュ、次にリベースマージ、次にマージコミットです。";
+"settingsProjectsMergeWayRebase" = "リベース";
+"settingsProjectsMergeWaySquash" = "スカッシュ";
+"settingsProjectsMergeWayUnread" = "このプロジェクトが許可するマージ方法を読み込めませんでした。";
 "settingsProjectsMoveChoose" = "プロジェクトを選択";
 "settingsProjectsMoveConfirm" = "移動";
 "settingsProjectsMoveFailed" = "このリポジトリを移動できませんでした。";

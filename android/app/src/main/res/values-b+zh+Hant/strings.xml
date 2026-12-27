@@ -5419,6 +5419,7 @@
     <string name="projectsFolderNotBundled">無法打包 %1$s：%2$s。</string>
     <string name="projectsForgeAccountUpdate">必須先更新 %1$s，它才能處理在程式碼主機上使用多個帳號之一的專案。</string>
     <string name="projectsHost">專案的主機</string>
+    <string name="projectsMergeWayNotAllowed">此專案不允許該合併方式。請選擇它允許的方式。</string>
     <string name="projectsMoveAfterNew">單獨的專案（%1$s）</string>
     <string name="projectsMoveAfterRevive">重新成為單獨的專案（%1$s）</string>
     <string name="projectsMoveApply">套用移動</string>
@@ -9120,6 +9121,13 @@
     <string name="settingsProjectsLabel">專案</string>
     <string name="settingsProjectsMergeNotes">工作自行合併時顯示便箋</string>
     <string name="settingsProjectsMergeNotesDescription">開啟時，自行合併的工作會留一張便箋，告訴你改了什麼。關閉時不留便箋，合併會顯示在動態和它的任務中。失敗的事或需要你處理的事，無論開關都會以卡片送達。</string>
+    <string name="settingsProjectsMergeWay">合併方式</string>
+    <string name="settingsProjectsMergeWayCommit">合併提交</string>
+    <string name="settingsProjectsMergeWayDefault">預設</string>
+    <string name="settingsProjectsMergeWayDescription">這裡的 pull request 如何合併，無論是你按下或自行合併。預設：專案允許時用壓縮合併，否則用 rebase 合併，再否則用合併提交。</string>
+    <string name="settingsProjectsMergeWayRebase">rebase 合併</string>
+    <string name="settingsProjectsMergeWaySquash">壓縮合併</string>
+    <string name="settingsProjectsMergeWayUnread">無法讀取此專案允許的合併方式。</string>
     <string name="settingsProjectsMoveChoose">選擇專案</string>
     <string name="settingsProjectsMoveConfirm">移動</string>
     <string name="settingsProjectsMoveFailed">無法移動這個存放庫。</string>

@@ -5779,6 +5779,7 @@
     <string name="projectsFolderNotBundled">Não foi possível empacotar %1$s: %2$s.</string>
     <string name="projectsForgeAccountUpdate">%1$s precisa ser atualizado antes de poder trabalhar em um projeto que usa uma de várias contas no host de código dele.</string>
     <string name="projectsHost">o host do projeto</string>
+    <string name="projectsMergeWayNotAllowed">Este projeto não permite esse método de mesclagem. Escolha um que ele permita.</string>
     <string name="projectsMoveAfterNew">Um projeto próprio (%1$s)</string>
     <string name="projectsMoveAfterRevive">Seu próprio projeto de novo (%1$s)</string>
     <string name="projectsMoveApply">Aplicar mudança</string>
@@ -9712,6 +9713,13 @@
     <string name="settingsProjectsLabel">Projetos</string>
     <string name="settingsProjectsMergeNotes">Mostrar uma nota quando o trabalho é mesclado por conta própria</string>
     <string name="settingsProjectsMergeNotesDescription">Ativado: o trabalho mesclado por conta própria deixa uma nota sobre o que mudou. Desativado: não deixa nenhuma, e a mesclagem aparece em Atividade e na tarefa. O que falha ou precisa de você chega como cartão nos dois casos.</string>
+    <string name="settingsProjectsMergeWay">Método de mesclagem</string>
+    <string name="settingsProjectsMergeWayCommit">Commit de mesclagem</string>
+    <string name="settingsProjectsMergeWayDefault">Padrão</string>
+    <string name="settingsProjectsMergeWayDescription">Como as solicitações de pull são mescladas aqui, no seu clique ou por conta própria. O padrão é squash quando o projeto permite, depois mesclagem com rebase, depois commit de mesclagem.</string>
+    <string name="settingsProjectsMergeWayRebase">Rebase</string>
+    <string name="settingsProjectsMergeWaySquash">Squash</string>
+    <string name="settingsProjectsMergeWayUnread">Não foi possível ler os métodos de mesclagem que este projeto permite.</string>
     <string name="settingsProjectsMoveChoose">Escolha um projeto</string>
     <string name="settingsProjectsMoveConfirm">Mover</string>
     <string name="settingsProjectsMoveFailed">Não foi possível mover este repositório.</string>

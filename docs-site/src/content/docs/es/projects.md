@@ -257,6 +257,12 @@ Si el servicio del proyecto rechaza los borradores, la solicitud no se abre hast
 
 Con este ajuste desactivado, puedes enviar a revisión un borrador existente de la tarea sin aprobar su fusión.
 
+**Método de fusión** aparece en un proyecto cuyos cambios pasan por solicitudes de incorporación de cambios, salvo que se agrupen en lotes.
+Define cómo se fusiona cada solicitud allí, con tu clic o por su cuenta: **Squash**, **Cambio de base (rebase)** o **Confirmación de fusión**, y ofrece solo lo que el proyecto permite donde está alojado.
+**Por defecto** usa squash si está permitido, luego fusión con cambio de base y luego confirmación de fusión.
+También puedes pedirle a tu primer oficial que lo ajuste.
+Si el proyecto deja de permitir tu elección, la fusión espera y no se envía nada hasta que la permitas allí o cambies el ajuste.
+
 **Tarjetas de decisión** decide quién responde las tarjetas de decisión de un tripulante en este repositorio.
 **Preguntarme**, la opción predeterminada, te espera en cada tarjeta.
 **Recomendar por defecto** sigue esperándote, con las respuestas recomendadas de cada tarjeta ya marcadas, así que un toque en su opción sugerida las acepta.

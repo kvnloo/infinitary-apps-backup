@@ -4876,6 +4876,7 @@
 "projectsFolderNotBundled" = "%1$@ could not be bundled: %2$@.";
 "projectsForgeAccountUpdate" = "%1$@ must be updated before it can work on a project that uses one of several accounts on its code host.";
 "projectsHost" = "the project's host";
+"projectsMergeWayNotAllowed" = "This project does not allow that merge method. Choose one it allows.";
 "projectsMoveAfterNew" = "A project of its own (%1$@)";
 "projectsMoveAfterRevive" = "Its own project again (%1$@)";
 "projectsMoveApply" = "Apply move";
@@ -8229,6 +8230,13 @@
 "settingsProjectsLabel" = "Projects";
 "settingsProjectsMergeNotes" = "Show a note when work merges on its own";
 "settingsProjectsMergeNotesDescription" = "On, work that merges on its own leaves you a note about what changed. Off, it leaves none: the merge shows in Activity and on its task. Anything that fails or needs you comes as a card either way.";
+"settingsProjectsMergeWay" = "Merge method";
+"settingsProjectsMergeWayCommit" = "Merge commit";
+"settingsProjectsMergeWayDefault" = "Default";
+"settingsProjectsMergeWayDescription" = "How pull requests here are merged, on your click or on their own. Default takes a squash where the project allows one, then a rebase merge, then a merge commit.";
+"settingsProjectsMergeWayRebase" = "Rebase";
+"settingsProjectsMergeWaySquash" = "Squash";
+"settingsProjectsMergeWayUnread" = "Could not read which merge methods this project allows.";
 "settingsProjectsMoveChoose" = "Choose a project";
 "settingsProjectsMoveConfirm" = "Move";
 "settingsProjectsMoveFailed" = "Could not move this repository.";

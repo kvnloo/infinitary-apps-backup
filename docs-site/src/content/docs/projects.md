@@ -257,6 +257,12 @@ Where the project's host refuses drafts, the pull request does not open until yo
 
 With this setting off, a task can still send its existing draft for review without approving a merge.
 
+**Merge method** shows for a project whose changes go through pull requests, unless they are batched.
+It sets how every pull request there is merged, on your click or on its own: **Squash**, **Rebase** or **Merge commit**, offering only what the project allows where it lives.
+**Default** takes a squash where allowed, then a rebase merge, then a merge commit.
+You can also ask your first mate to set it.
+If the project later stops allowing your choice, the merge waits and nothing is sent until you allow it there or change the setting.
+
 **Decision cards** decides who answers a crewmate's decision cards in this repository.
 **Ask me**, the default, waits for you on every card.
 **Recommend defaults** still waits for you, with each card's recommended answers already picked, so one press of its suggested choice accepts them.

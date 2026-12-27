@@ -5419,6 +5419,7 @@
     <string name="projectsFolderNotBundled">无法打包 %1$s：%2$s。</string>
     <string name="projectsForgeAccountUpdate">必须先更新 %1$s，它才能处理在代码托管平台上使用多个账户之一的项目。</string>
     <string name="projectsHost">项目的托管平台</string>
+    <string name="projectsMergeWayNotAllowed">此项目不允许该合并方式。请选择它允许的方式。</string>
     <string name="projectsMoveAfterNew">单独的项目（%1$s）</string>
     <string name="projectsMoveAfterRevive">重新成为单独的项目（%1$s）</string>
     <string name="projectsMoveApply">应用移动</string>
@@ -9120,6 +9121,13 @@
     <string name="settingsProjectsLabel">项目</string>
     <string name="settingsProjectsMergeNotes">工作自动合并时显示便笺</string>
     <string name="settingsProjectsMergeNotesDescription">开启时，自动合并的工作会留一张便笺，告诉你改了什么。关闭时不留便笺，合并会显示在动态和它的任务中。失败的事或需要你处理的事，无论开关都会以卡片送达。</string>
+    <string name="settingsProjectsMergeWay">合并方式</string>
+    <string name="settingsProjectsMergeWayCommit">合并提交</string>
+    <string name="settingsProjectsMergeWayDefault">默认</string>
+    <string name="settingsProjectsMergeWayDescription">这里的拉取请求如何合并，无论是你点击还是自动合并。默认：项目允许时用压缩合并，否则用变基合并，再否则用合并提交。</string>
+    <string name="settingsProjectsMergeWayRebase">变基合并</string>
+    <string name="settingsProjectsMergeWaySquash">压缩合并</string>
+    <string name="settingsProjectsMergeWayUnread">无法读取此项目允许的合并方式。</string>
     <string name="settingsProjectsMoveChoose">选择项目</string>
     <string name="settingsProjectsMoveConfirm">移动</string>
     <string name="settingsProjectsMoveFailed">无法移动这个仓库。</string>

@@ -4876,6 +4876,7 @@
 "projectsFolderNotBundled" = "Не удалось упаковать %1$@: %2$@.";
 "projectsForgeAccountUpdate" = "Компьютер %1$@ нужно обновить, прежде чем он сможет работать над проектом, который использует один из нескольких аккаунтов на своём хостинге кода.";
 "projectsHost" = "хостинг проекта";
+"projectsMergeWayNotAllowed" = "Проект не разрешает этот способ слияния. Выберите разрешённый.";
 "projectsMoveAfterNew" = "Отдельный проект (%1$@)";
 "projectsMoveAfterRevive" = "Снова отдельный проект (%1$@)";
 "projectsMoveApply" = "Перенести";
@@ -8229,6 +8230,13 @@
 "settingsProjectsLabel" = "Проекты";
 "settingsProjectsMergeNotes" = "Показывать заметку, когда работа сливается сама";
 "settingsProjectsMergeNotesDescription" = "Включено: работа, которая слилась сама, оставляет вам заметку о том, что изменилось. Выключено: заметки нет, а слияние видно в разделе «Активность» и в его задаче. Всё, что не удалось или требует вас, в любом случае приходит карточкой.";
+"settingsProjectsMergeWay" = "Способ слияния";
+"settingsProjectsMergeWayCommit" = "Коммит слияния";
+"settingsProjectsMergeWayDefault" = "По умолчанию";
+"settingsProjectsMergeWayDescription" = "Как здесь сливаются пул-реквесты: по вашему щелчку или сами. По умолчанию — squash, если проект его разрешает, затем слияние с перебазированием, затем коммит слияния.";
+"settingsProjectsMergeWayRebase" = "Перебазирование";
+"settingsProjectsMergeWaySquash" = "Squash";
+"settingsProjectsMergeWayUnread" = "Не удалось прочитать, какие способы слияния разрешает проект.";
 "settingsProjectsMoveChoose" = "Выберите проект";
 "settingsProjectsMoveConfirm" = "Переместить";
 "settingsProjectsMoveFailed" = "Не удалось переместить этот репозиторий.";

@@ -21,6 +21,7 @@
   "projectsFolderNotBundled": "No se pudo empaquetar {path}: {reason}.",
   "projectsForgeAccountUpdate": "{name} debe actualizarse antes de poder trabajar en un proyecto que usa una de varias cuentas en el sitio que aloja su código.",
   "projectsHost": "el sitio que aloja el proyecto",
+  "projectsMergeWayNotAllowed": "Este proyecto no permite ese método de fusión. Elige uno que permita.",
   "projectsMoveAfterNew": "Un proyecto propio ({key})",
   "projectsMoveAfterRevive": "De nuevo su propio proyecto ({key})",
   "projectsMoveApply": "Aplicar traslado",

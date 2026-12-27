@@ -593,7 +593,7 @@ export class ChangeMerge {
         if (lined) return lined;
       }
       // The merge the project allows, read where it lives before anything is sent.
-      const way = await wayToSend(forge, publishedChange);
+      const way = await wayToSend(forge, publishedChange, repo?.mergeWay ?? undefined);
       const held = guard?.held?.();
       if (held) return guidanceOutcome(held);
       send = await sendMerge(forge, publishedChange, publishedChange.headSha, way, {

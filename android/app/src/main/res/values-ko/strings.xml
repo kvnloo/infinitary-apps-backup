@@ -5419,6 +5419,7 @@
     <string name="projectsFolderNotBundled">%1$s을(를) 번들로 만들 수 없습니다: %2$s.</string>
     <string name="projectsForgeAccountUpdate">코드 호스트에서 여러 계정 중 하나를 쓰는 프로젝트에서 작업하려면 먼저 %1$s을(를) 업데이트해야 해요.</string>
     <string name="projectsHost">프로젝트 호스트</string>
+    <string name="projectsMergeWayNotAllowed">이 프로젝트는 그 병합 방식을 허용하지 않아요. 허용하는 방식을 골라 주세요.</string>
     <string name="projectsMoveAfterNew">별도 프로젝트(%1$s)</string>
     <string name="projectsMoveAfterRevive">다시 별도 프로젝트(%1$s)</string>
     <string name="projectsMoveApply">이동 적용</string>
@@ -9120,6 +9121,13 @@
     <string name="settingsProjectsLabel">프로젝트</string>
     <string name="settingsProjectsMergeNotes">작업이 알아서 병합되면 알림 보기</string>
     <string name="settingsProjectsMergeNotesDescription">켜면 알아서 병합된 작업이 무엇이 바뀌었는지 알림을 남겨요. 끄면 알림을 남기지 않고, 병합은 활동과 해당 작업에 표시돼요. 실패했거나 선장님이 필요한 일은 어느 쪽이든 카드로 와요.</string>
+    <string name="settingsProjectsMergeWay">병합 방식</string>
+    <string name="settingsProjectsMergeWayCommit">병합 커밋</string>
+    <string name="settingsProjectsMergeWayDefault">기본값</string>
+    <string name="settingsProjectsMergeWayDescription">선장님이 클릭하거나 알아서 병합될 때 이 프로젝트의 끌어오기 요청을 병합하는 방식이에요. 기본값은 프로젝트가 허용하면 스쿼시, 그다음 리베이스 병합, 그다음 병합 커밋이에요.</string>
+    <string name="settingsProjectsMergeWayRebase">리베이스</string>
+    <string name="settingsProjectsMergeWaySquash">스쿼시</string>
+    <string name="settingsProjectsMergeWayUnread">이 프로젝트가 허용하는 병합 방식을 읽지 못했어요.</string>
     <string name="settingsProjectsMoveChoose">프로젝트 선택</string>
     <string name="settingsProjectsMoveConfirm">옮기기</string>
     <string name="settingsProjectsMoveFailed">이 저장소를 옮길 수 없어요.</string>

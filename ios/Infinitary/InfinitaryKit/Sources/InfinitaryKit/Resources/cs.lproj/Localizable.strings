@@ -4876,6 +4876,7 @@
 "projectsFolderNotBundled" = "%1$@ se nepodařilo zabalit: %2$@.";
 "projectsForgeAccountUpdate" = "Počítač %1$@ je třeba aktualizovat, než bude moct pracovat na projektu, který u svého hostitele používá jeden z několika účtů.";
 "projectsHost" = "hostitel projektu";
+"projectsMergeWayNotAllowed" = "Projekt tento způsob sloučení nedovoluje. Vyberte některý z dovolených.";
 "projectsMoveAfterNew" = "Samostatný projekt (%1$@)";
 "projectsMoveAfterRevive" = "Znovu samostatný projekt (%1$@)";
 "projectsMoveApply" = "Provést přesun";
@@ -8229,6 +8230,13 @@
 "settingsProjectsLabel" = "Projekty";
 "settingsProjectsMergeNotes" = "Ukázat oznámení, když se práce sloučí sama";
 "settingsProjectsMergeNotesDescription" = "Zapnuto: práce, která se sloučí sama, vám nechá oznámení o tom, co se změnilo. Vypnuto: nenechá žádné, sloučení uvidíte v Aktivitě a u jejího úkolu. Vše, co selže nebo vás potřebuje, přijde v obou případech jako karta.";
+"settingsProjectsMergeWay" = "Způsob sloučení";
+"settingsProjectsMergeWayCommit" = "Merge commit";
+"settingsProjectsMergeWayDefault" = "Výchozí";
+"settingsProjectsMergeWayDescription" = "Jak se tu slučují pull requesty, po vašem kliknutí i samy. Výchozí je squash, pokud ho projekt dovoluje, pak rebase merge a pak merge commit.";
+"settingsProjectsMergeWayRebase" = "Rebase";
+"settingsProjectsMergeWaySquash" = "Squash";
+"settingsProjectsMergeWayUnread" = "Nepodařilo se načíst, jaké způsoby sloučení projekt dovoluje.";
 "settingsProjectsMoveChoose" = "Vyberte projekt";
 "settingsProjectsMoveConfirm" = "Přesunout";
 "settingsProjectsMoveFailed" = "Tento repozitář se nepodařilo přesunout.";

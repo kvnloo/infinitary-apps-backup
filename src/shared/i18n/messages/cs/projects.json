@@ -23,6 +23,7 @@
   "projectsFolderNotBundled": "{path} se nepodařilo zabalit: {reason}.",
   "projectsForgeAccountUpdate": "Počítač {name} je třeba aktualizovat, než bude moct pracovat na projektu, který u svého hostitele používá jeden z několika účtů.",
   "projectsHost": "hostitel projektu",
+  "projectsMergeWayNotAllowed": "Projekt tento způsob sloučení nedovoluje. Vyberte některý z dovolených.",
   "projectsMoveAfterNew": "Samostatný projekt ({key})",
   "projectsMoveAfterRevive": "Znovu samostatný projekt ({key})",
   "projectsMoveApply": "Provést přesun",

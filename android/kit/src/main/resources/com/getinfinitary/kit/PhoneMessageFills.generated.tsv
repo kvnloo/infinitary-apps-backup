@@ -5055,6 +5055,7 @@ projectsFolderMoveFirst
 projectsFolderNotBundled	path,reason	
 projectsForgeAccountUpdate	name	
 projectsHost		
+projectsMergeWayNotAllowed		
 projectsMoveAfterNew	key	
 projectsMoveAfterRevive	key	
 projectsMoveApply		
@@ -8524,6 +8525,13 @@ settingsProjectsIntro
 settingsProjectsLabel		
 settingsProjectsMergeNotes		
 settingsProjectsMergeNotesDescription		
+settingsProjectsMergeWay		
+settingsProjectsMergeWayCommit		
+settingsProjectsMergeWayDefault		
+settingsProjectsMergeWayDescription		
+settingsProjectsMergeWayRebase		
+settingsProjectsMergeWaySquash		
+settingsProjectsMergeWayUnread		
 settingsProjectsMoveChoose		
 settingsProjectsMoveConfirm		
 settingsProjectsMoveFailed		

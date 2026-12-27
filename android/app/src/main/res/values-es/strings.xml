@@ -5779,6 +5779,7 @@
     <string name="projectsFolderNotBundled">No se pudo empaquetar %1$s: %2$s.</string>
     <string name="projectsForgeAccountUpdate">%1$s debe actualizarse antes de poder trabajar en un proyecto que usa una de varias cuentas en el sitio que aloja su código.</string>
     <string name="projectsHost">el sitio que aloja el proyecto</string>
+    <string name="projectsMergeWayNotAllowed">Este proyecto no permite ese método de fusión. Elige uno que permita.</string>
     <string name="projectsMoveAfterNew">Un proyecto propio (%1$s)</string>
     <string name="projectsMoveAfterRevive">De nuevo su propio proyecto (%1$s)</string>
     <string name="projectsMoveApply">Aplicar traslado</string>
@@ -9712,6 +9713,13 @@
     <string name="settingsProjectsLabel">Proyectos</string>
     <string name="settingsProjectsMergeNotes">Mostrar una nota cuando el trabajo se fusiona por su cuenta</string>
     <string name="settingsProjectsMergeNotesDescription">Activado: el trabajo que se fusiona por su cuenta te deja una nota con lo que cambió. Desactivado: no deja ninguna, y la fusión aparece en Actividad y en su tarea. Lo que falla o te necesita llega como tarjeta en ambos casos.</string>
+    <string name="settingsProjectsMergeWay">Método de fusión</string>
+    <string name="settingsProjectsMergeWayCommit">Confirmación de fusión</string>
+    <string name="settingsProjectsMergeWayDefault">Por defecto</string>
+    <string name="settingsProjectsMergeWayDescription">Cómo se fusionan aquí las solicitudes de incorporación de cambios, con tu clic o por su cuenta. Por defecto: squash si el proyecto lo permite, luego fusión con cambio de base y luego confirmación de fusión.</string>
+    <string name="settingsProjectsMergeWayRebase">Cambio de base (rebase)</string>
+    <string name="settingsProjectsMergeWaySquash">Squash</string>
+    <string name="settingsProjectsMergeWayUnread">No se pudieron leer los métodos de fusión que permite este proyecto.</string>
     <string name="settingsProjectsMoveChoose">Elige un proyecto</string>
     <string name="settingsProjectsMoveConfirm">Mover</string>
     <string name="settingsProjectsMoveFailed">No se pudo mover este repositorio.</string>

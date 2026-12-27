@@ -541,6 +541,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:repos:batch-control": (repoId, control, wake?: boolean) =>
       services.batches.controlOrThrow(repoId, control, wake),
     "inf:batches:list": () => batchesViewOf(services),
+    "inf:repos:merge-ways": (repoId) => services.repos.mergeWays(repoId),
     "inf:repos:configure": async (repoId, changes) => {
       if (changes.contributionDestination !== undefined) {
         const { contributionDestination, ...rest } = changes;

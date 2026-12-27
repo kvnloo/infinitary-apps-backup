@@ -5061,6 +5061,7 @@ public enum PhoneMessages {
     public static func `projectsFolderNotBundled`(`path`: String, `reason`: String) -> String { PhoneWords.format("projectsFolderNotBundled", [`path`, `reason`]) }
     public static func `projectsForgeAccountUpdate`(`name`: String) -> String { PhoneWords.format("projectsForgeAccountUpdate", [`name`]) }
     public static func `projectsHost`() -> String { PhoneWords.format("projectsHost", []) }
+    public static func `projectsMergeWayNotAllowed`() -> String { PhoneWords.format("projectsMergeWayNotAllowed", []) }
     public static func `projectsMoveAfterNew`(`key`: String) -> String { PhoneWords.format("projectsMoveAfterNew", [`key`]) }
     public static func `projectsMoveAfterRevive`(`key`: String) -> String { PhoneWords.format("projectsMoveAfterRevive", [`key`]) }
     public static func `projectsMoveApply`() -> String { PhoneWords.format("projectsMoveApply", []) }
@@ -8530,6 +8531,13 @@ public enum PhoneMessages {
     public static func `settingsProjectsLabel`() -> String { PhoneWords.format("settingsProjectsLabel", []) }
     public static func `settingsProjectsMergeNotes`() -> String { PhoneWords.format("settingsProjectsMergeNotes", []) }
     public static func `settingsProjectsMergeNotesDescription`() -> String { PhoneWords.format("settingsProjectsMergeNotesDescription", []) }
+    public static func `settingsProjectsMergeWay`() -> String { PhoneWords.format("settingsProjectsMergeWay", []) }
+    public static func `settingsProjectsMergeWayCommit`() -> String { PhoneWords.format("settingsProjectsMergeWayCommit", []) }
+    public static func `settingsProjectsMergeWayDefault`() -> String { PhoneWords.format("settingsProjectsMergeWayDefault", []) }
+    public static func `settingsProjectsMergeWayDescription`() -> String { PhoneWords.format("settingsProjectsMergeWayDescription", []) }
+    public static func `settingsProjectsMergeWayRebase`() -> String { PhoneWords.format("settingsProjectsMergeWayRebase", []) }
+    public static func `settingsProjectsMergeWaySquash`() -> String { PhoneWords.format("settingsProjectsMergeWaySquash", []) }
+    public static func `settingsProjectsMergeWayUnread`() -> String { PhoneWords.format("settingsProjectsMergeWayUnread", []) }
     public static func `settingsProjectsMoveChoose`() -> String { PhoneWords.format("settingsProjectsMoveChoose", []) }
     public static func `settingsProjectsMoveConfirm`() -> String { PhoneWords.format("settingsProjectsMoveConfirm", []) }
     public static func `settingsProjectsMoveFailed`() -> String { PhoneWords.format("settingsProjectsMoveFailed", []) }
@@ -15781,6 +15789,7 @@ extension PhoneWords {
         "projectsFolderNotBundled": ["path", "reason"],
         "projectsForgeAccountUpdate": ["name"],
         "projectsHost": [],
+        "projectsMergeWayNotAllowed": [],
         "projectsMoveAfterNew": ["key"],
         "projectsMoveAfterRevive": ["key"],
         "projectsMoveApply": [],
@@ -19250,6 +19259,13 @@ extension PhoneWords {
         "settingsProjectsLabel": [],
         "settingsProjectsMergeNotes": [],
         "settingsProjectsMergeNotesDescription": [],
+        "settingsProjectsMergeWay": [],
+        "settingsProjectsMergeWayCommit": [],
+        "settingsProjectsMergeWayDefault": [],
+        "settingsProjectsMergeWayDescription": [],
+        "settingsProjectsMergeWayRebase": [],
+        "settingsProjectsMergeWaySquash": [],
+        "settingsProjectsMergeWayUnread": [],
         "settingsProjectsMoveChoose": [],
         "settingsProjectsMoveConfirm": [],
         "settingsProjectsMoveFailed": [],

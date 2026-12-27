@@ -257,6 +257,12 @@ Si l’hébergeur du projet refuse les brouillons, la demande de tirage ne s’o
 
 Même si ce réglage est désactivé, vous pouvez envoyer un brouillon existant de la tâche en revue sans approuver sa fusion.
 
+**Méthode de fusion** apparaît pour un projet dont les changements passent par des demandes de tirage, sauf s’ils sont regroupés en lots.
+Elle règle comment chaque demande y est fusionnée, à votre clic ou seule : **Squash**, **Rebasage (rebase)** ou **Commit de fusion**, en ne proposant que ce que le projet autorise là où il est hébergé.
+**Par défaut** prend un squash s’il est autorisé, puis une fusion par rebasage, puis un commit de fusion.
+Vous pouvez aussi demander à votre second de la régler.
+Si le projet cesse d’autoriser votre choix, la fusion attend et rien n’est envoyé tant que vous ne l’y autorisez pas ou ne changez pas le réglage.
+
 **Cartes de décision** décide qui répond aux cartes de décision d’un équipier dans ce dépôt.
 **Me demander**, le réglage par défaut, vous attend sur chaque carte.
 **Proposer les choix par défaut** vous attend toujours, avec les réponses recommandées de chaque carte déjà cochées : un clic sur son option proposée les accepte.

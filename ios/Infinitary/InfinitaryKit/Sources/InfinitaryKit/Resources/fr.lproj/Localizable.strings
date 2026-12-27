@@ -4876,6 +4876,7 @@
 "projectsFolderNotBundled" = "%1$@ n’a pas pu être empaqueté : %2$@.";
 "projectsForgeAccountUpdate" = "%1$@ doit être mis à jour avant de pouvoir travailler sur un projet qui utilise l’un de plusieurs comptes sur son hébergeur de code.";
 "projectsHost" = "l’hébergeur du projet";
+"projectsMergeWayNotAllowed" = "Ce projet n’autorise pas cette méthode de fusion. Choisissez-en une qu’il autorise.";
 "projectsMoveAfterNew" = "Un projet à part (%1$@)";
 "projectsMoveAfterRevive" = "De nouveau son propre projet (%1$@)";
 "projectsMoveApply" = "Appliquer le déplacement";
@@ -8229,6 +8230,13 @@
 "settingsProjectsLabel" = "Projets";
 "settingsProjectsMergeNotes" = "Afficher une note quand un travail fusionne seul";
 "settingsProjectsMergeNotesDescription" = "Activé : un travail qui fusionne seul vous laisse une note sur ce qui a changé. Désactivé : il n’en laisse aucune, et la fusion apparaît dans Activité et sur sa tâche. Ce qui échoue ou a besoin de vous arrive en carte dans les deux cas.";
+"settingsProjectsMergeWay" = "Méthode de fusion";
+"settingsProjectsMergeWayCommit" = "Commit de fusion";
+"settingsProjectsMergeWayDefault" = "Par défaut";
+"settingsProjectsMergeWayDescription" = "Comment les demandes de tirage sont fusionnées ici, à votre clic ou seules. Par défaut : un squash si le projet le permet, sinon une fusion par rebasage, puis un commit de fusion.";
+"settingsProjectsMergeWayRebase" = "Rebasage (rebase)";
+"settingsProjectsMergeWaySquash" = "Squash";
+"settingsProjectsMergeWayUnread" = "Impossible de lire les méthodes de fusion que ce projet autorise.";
 "settingsProjectsMoveChoose" = "Choisir un projet";
 "settingsProjectsMoveConfirm" = "Déplacer";
 "settingsProjectsMoveFailed" = "Impossible de déplacer ce dépôt.";

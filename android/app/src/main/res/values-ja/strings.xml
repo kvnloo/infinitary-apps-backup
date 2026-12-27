@@ -5419,6 +5419,7 @@
     <string name="projectsFolderNotBundled">%1$s をバンドルできませんでした: %2$s。</string>
     <string name="projectsForgeAccountUpdate">コードのホストで複数あるアカウントの 1 つを使うプロジェクトで作業する前に、%1$s を更新する必要があります。</string>
     <string name="projectsHost">プロジェクトのホスト</string>
+    <string name="projectsMergeWayNotAllowed">このプロジェクトはそのマージ方法を許可していません。許可されている方法を選んでください。</string>
     <string name="projectsMoveAfterNew">単独のプロジェクト（%1$s）</string>
     <string name="projectsMoveAfterRevive">再び単独のプロジェクト（%1$s）</string>
     <string name="projectsMoveApply">移動を適用</string>
@@ -9120,6 +9121,13 @@
     <string name="settingsProjectsLabel">プロジェクト</string>
     <string name="settingsProjectsMergeNotes">作業が自動でマージされたらお知らせを表示</string>
     <string name="settingsProjectsMergeNotesDescription">オンにすると、自動でマージされた作業の変更内容をお知らせで伝えます。オフにするとお知らせは出ず、マージはアクティビティとそのタスクに表示されます。失敗したことやあなたが必要なことは、どちらの場合もカードで届きます。</string>
+    <string name="settingsProjectsMergeWay">マージ方法</string>
+    <string name="settingsProjectsMergeWayCommit">マージコミット</string>
+    <string name="settingsProjectsMergeWayDefault">デフォルト</string>
+    <string name="settingsProjectsMergeWayDescription">ここのプルリクエストを、クリック時や自動でマージするときの方法です。デフォルトは、プロジェクトが許可していればスカッシュ、次にリベースマージ、次にマージコミットです。</string>
+    <string name="settingsProjectsMergeWayRebase">リベース</string>
+    <string name="settingsProjectsMergeWaySquash">スカッシュ</string>
+    <string name="settingsProjectsMergeWayUnread">このプロジェクトが許可するマージ方法を読み込めませんでした。</string>
     <string name="settingsProjectsMoveChoose">プロジェクトを選択</string>
     <string name="settingsProjectsMoveConfirm">移動</string>
     <string name="settingsProjectsMoveFailed">このリポジトリを移動できませんでした。</string>

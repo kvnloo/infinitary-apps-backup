@@ -5959,6 +5959,7 @@
     <string name="projectsFolderNotBundled">Nie udało się spakować %1$s: %2$s.</string>
     <string name="projectsForgeAccountUpdate">Komputer %1$s wymaga aktualizacji, zanim będzie mógł pracować nad projektem, który używa jednego z kilku kont na swoim hostingu kodu.</string>
     <string name="projectsHost">hosting projektu</string>
+    <string name="projectsMergeWayNotAllowed">Ten projekt nie pozwala na ten sposób scalania. Wybierz taki, na który pozwala.</string>
     <string name="projectsMoveAfterNew">Własny projekt (%1$s)</string>
     <string name="projectsMoveAfterRevive">Znowu własny projekt (%1$s)</string>
     <string name="projectsMoveApply">Zastosuj przeniesienie</string>
@@ -10008,6 +10009,13 @@
     <string name="settingsProjectsLabel">Projekty</string>
     <string name="settingsProjectsMergeNotes">Pokazuj notatkę, gdy praca scali się samodzielnie</string>
     <string name="settingsProjectsMergeNotesDescription">Włączone: praca, która scali się samodzielnie, zostawia ci notatkę o tym, co się zmieniło. Wyłączone: nie zostawia żadnej, a scalenie widać w Aktywności i przy jego zadaniu. To, co się nie uda lub wymaga ciebie, zawsze przychodzi jako karta.</string>
+    <string name="settingsProjectsMergeWay">Sposób scalania</string>
+    <string name="settingsProjectsMergeWayCommit">Commit scalający</string>
+    <string name="settingsProjectsMergeWayDefault">Domyślnie</string>
+    <string name="settingsProjectsMergeWayDescription">Jak scalane są tu pull requesty, po twoim kliknięciu lub samodzielnie. Domyślnie: squash, jeśli projekt na to pozwala, potem scalenie ze zmianą bazy, potem commit scalający.</string>
+    <string name="settingsProjectsMergeWayRebase">Zmiana bazy</string>
+    <string name="settingsProjectsMergeWaySquash">Squash</string>
+    <string name="settingsProjectsMergeWayUnread">Nie udało się odczytać, na jakie sposoby scalania pozwala ten projekt.</string>
     <string name="settingsProjectsMoveChoose">Wybierz projekt</string>
     <string name="settingsProjectsMoveConfirm">Przenieś</string>
     <string name="settingsProjectsMoveFailed">Nie udało się przenieść tego repozytorium.</string>

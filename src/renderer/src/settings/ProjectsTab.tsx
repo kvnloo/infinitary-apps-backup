@@ -62,6 +62,7 @@ function applyPatch(repo: RepoView, patch: RepoPolicyPatch): RepoView {
       : {}),
     autonomy: patch.autonomy ?? repo.autonomy,
     rigor: patch.rigor === undefined ? repo.rigor : patch.rigor,
+    mergeWay: patch.mergeWay === undefined ? repo.mergeWay : patch.mergeWay,
     workingBranch:
       patch.workingBranch === undefined ? repo.workingBranch : (patch.workingBranch ?? undefined),
     decisionCards: patch.decisionCards ?? repo.decisionCards,

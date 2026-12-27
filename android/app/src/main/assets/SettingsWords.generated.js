@@ -27161,6 +27161,7 @@ ${events}` : prompt;
     rebase: boolean(),
     merge: boolean()
   });
+  const mergeWaySchema = mergeWaysSchema.keyof();
   const finishedBatchSchema = object({
     number: number().int().positive(),
     url: string().nullable().optional(),
@@ -31279,6 +31280,12 @@ ${events}` : prompt;
      */
     reviewGate: boolean().optional(),
     /**
+     * Settings → Projects' Merge method (docs/forge.md, "A requested merge"):
+     * the merge every pull request of the project's own takes. It must be one
+     * the project allows where it lives. Null goes back to the default order.
+     */
+    mergeWay: mergeWaySchema.nullable().optional(),
+    /**
      * Settings → Projects' Working branch: the branch new work starts from,
      * is brought up to date with, and is offered onto. Null clears it, and
      * an empty setting keeps the host's default branch.
@@ -31295,7 +31302,7 @@ ${events}` : prompt;
     forgeAccount: string().min(1).max(100).nullable().optional()
   }).strict().refine((patch) => Object.values(patch).some((value) => value !== void 0), {
     // i18n-exempt: a tool answer served to the first mate
-    message: "pass delivery, autonomy, decisionCards, mergeNotes, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, reviewGate, workingBranch, forgeAccount, or several"
+    message: "pass delivery, autonomy, decisionCards, mergeNotes, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, reviewGate, mergeWay, workingBranch, forgeAccount, or several"
   });
   const noChecksRecordSchema = object({
     at: number(),
@@ -31402,6 +31409,12 @@ ${events}` : prompt;
      * found (`reviewGateRecordSchema`); absent while nothing says so.
      */
     reviewGate: reviewGateRecordSchema.optional(),
+    /**
+     * The merge the person chose for the project's pull requests; null, the
+     * default order (`changeMergeWay`). Absent from an older home, where
+     * Settings shows no Merge method.
+     */
+    mergeWay: mergeWaySchema.nullable().optional(),
     /**
      * The branch new work starts from, is brought up to date with, and is
      * offered onto; absent, the host's default branch.

@@ -5959,6 +5959,7 @@
     <string name="projectsFolderNotBundled">%1$s se nepodařilo zabalit: %2$s.</string>
     <string name="projectsForgeAccountUpdate">Počítač %1$s je třeba aktualizovat, než bude moct pracovat na projektu, který u svého hostitele používá jeden z několika účtů.</string>
     <string name="projectsHost">hostitel projektu</string>
+    <string name="projectsMergeWayNotAllowed">Projekt tento způsob sloučení nedovoluje. Vyberte některý z dovolených.</string>
     <string name="projectsMoveAfterNew">Samostatný projekt (%1$s)</string>
     <string name="projectsMoveAfterRevive">Znovu samostatný projekt (%1$s)</string>
     <string name="projectsMoveApply">Provést přesun</string>
@@ -10008,6 +10009,13 @@
     <string name="settingsProjectsLabel">Projekty</string>
     <string name="settingsProjectsMergeNotes">Ukázat oznámení, když se práce sloučí sama</string>
     <string name="settingsProjectsMergeNotesDescription">Zapnuto: práce, která se sloučí sama, vám nechá oznámení o tom, co se změnilo. Vypnuto: nenechá žádné, sloučení uvidíte v Aktivitě a u jejího úkolu. Vše, co selže nebo vás potřebuje, přijde v obou případech jako karta.</string>
+    <string name="settingsProjectsMergeWay">Způsob sloučení</string>
+    <string name="settingsProjectsMergeWayCommit">Merge commit</string>
+    <string name="settingsProjectsMergeWayDefault">Výchozí</string>
+    <string name="settingsProjectsMergeWayDescription">Jak se tu slučují pull requesty, po vašem kliknutí i samy. Výchozí je squash, pokud ho projekt dovoluje, pak rebase merge a pak merge commit.</string>
+    <string name="settingsProjectsMergeWayRebase">Rebase</string>
+    <string name="settingsProjectsMergeWaySquash">Squash</string>
+    <string name="settingsProjectsMergeWayUnread">Nepodařilo se načíst, jaké způsoby sloučení projekt dovoluje.</string>
     <string name="settingsProjectsMoveChoose">Vyberte projekt</string>
     <string name="settingsProjectsMoveConfirm">Přesunout</string>
     <string name="settingsProjectsMoveFailed">Tento repozitář se nepodařilo přesunout.</string>

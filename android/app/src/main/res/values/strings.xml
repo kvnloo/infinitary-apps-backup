@@ -5599,6 +5599,7 @@
     <string name="projectsFolderNotBundled">%1$s could not be bundled: %2$s.</string>
     <string name="projectsForgeAccountUpdate">%1$s must be updated before it can work on a project that uses one of several accounts on its code host.</string>
     <string name="projectsHost">the project\'s host</string>
+    <string name="projectsMergeWayNotAllowed">This project does not allow that merge method. Choose one it allows.</string>
     <string name="projectsMoveAfterNew">A project of its own (%1$s)</string>
     <string name="projectsMoveAfterRevive">Its own project again (%1$s)</string>
     <string name="projectsMoveApply">Apply move</string>
@@ -9416,6 +9417,13 @@
     <string name="settingsProjectsLabel">Projects</string>
     <string name="settingsProjectsMergeNotes">Show a note when work merges on its own</string>
     <string name="settingsProjectsMergeNotesDescription">On, work that merges on its own leaves you a note about what changed. Off, it leaves none: the merge shows in Activity and on its task. Anything that fails or needs you comes as a card either way.</string>
+    <string name="settingsProjectsMergeWay">Merge method</string>
+    <string name="settingsProjectsMergeWayCommit">Merge commit</string>
+    <string name="settingsProjectsMergeWayDefault">Default</string>
+    <string name="settingsProjectsMergeWayDescription">How pull requests here are merged, on your click or on their own. Default takes a squash where the project allows one, then a rebase merge, then a merge commit.</string>
+    <string name="settingsProjectsMergeWayRebase">Rebase</string>
+    <string name="settingsProjectsMergeWaySquash">Squash</string>
+    <string name="settingsProjectsMergeWayUnread">Could not read which merge methods this project allows.</string>
     <string name="settingsProjectsMoveChoose">Choose a project</string>
     <string name="settingsProjectsMoveConfirm">Move</string>
     <string name="settingsProjectsMoveFailed">Could not move this repository.</string>

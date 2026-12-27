@@ -27,6 +27,7 @@
   "projectsFolderNotBundled": "تعذّر تجميع {path}: {reason}.",
   "projectsForgeAccountUpdate": "يجب تحديث {name} قبل أن يتمكن من العمل على مشروع يستخدم أحد عدة حسابات على مستضيف الشيفرة الخاص به.",
   "projectsHost": "مستضيف المشروع",
+  "projectsMergeWayNotAllowed": "لا يسمح هذا المشروع بطريقة الدمج هذه. اختر طريقة يسمح بها.",
   "projectsMoveAfterNew": "مشروع مستقل ({key})",
   "projectsMoveAfterRevive": "مشروعه المستقل مجددًا ({key})",
   "projectsMoveApply": "تطبيق النقل",

@@ -139508,6 +139508,41 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `the project's host`;
   }
+  function projectsMergeWayNotAllowed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يسمح هذا المشروع بطريقة الدمج هذه. اختر طريقة يسمح بها.`;
+      case "cs":
+        return `Projekt tento způsob sloučení nedovoluje. Vyberte některý z dovolených.`;
+      case "de":
+        return `Dieses Projekt erlaubt diese Merge-Methode nicht. Wähle eine, die es erlaubt.`;
+      case "es":
+        return `Este proyecto no permite ese método de fusión. Elige uno que permita.`;
+      case "fr":
+        return `Ce projet n’autorise pas cette méthode de fusion. Choisissez-en une qu’il autorise.`;
+      case "ja":
+        return `このプロジェクトはそのマージ方法を許可していません。許可されている方法を選んでください。`;
+      case "ko":
+        return `이 프로젝트는 그 병합 방식을 허용하지 않아요. 허용하는 방식을 골라 주세요.`;
+      case "pl":
+        return `Ten projekt nie pozwala na ten sposób scalania. Wybierz taki, na który pozwala.`;
+      case "pt-BR":
+        return `Este projeto não permite esse método de mesclagem. Escolha um que ele permita.`;
+      case "ru":
+        return `Проект не разрешает этот способ слияния. Выберите разрешённый.`;
+      case "vi":
+        return `Dự án này không cho phép cách gộp đó. Hãy chọn cách mà dự án cho phép.`;
+      case "zh-Hans":
+        return `此项目不允许该合并方式。请选择它允许的方式。`;
+      case "zh-Hant":
+        return `此專案不允許該合併方式。請選擇它允許的方式。`;
+      case "en-XA":
+        return `[Ţĥîš þŕöĵéçţ ðöéš ñöţ áļļöŵ ţĥáţ ɱéŕĝé ɱéţĥöð. Çĥööšé öñé îţ áļļöŵš. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This project does not allow that merge method. Choose one it allows.‬`;
+    }
+    return `This project does not allow that merge method. Choose one it allows.`;
+  }
   function projectsMoveAfterNew(input) {
     const key = input.key;
     switch (currentLanguage()) {
@@ -273938,6 +273973,251 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `On, work that merges on its own leaves you a note about what changed. Off, it leaves none: the merge shows in Activity and on its task. Anything that fails or needs you comes as a card either way.`;
   }
+  function settingsProjectsMergeWay() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `طريقة الدمج`;
+      case "cs":
+        return `Způsob sloučení`;
+      case "de":
+        return `Merge-Methode`;
+      case "es":
+        return `Método de fusión`;
+      case "fr":
+        return `Méthode de fusion`;
+      case "ja":
+        return `マージ方法`;
+      case "ko":
+        return `병합 방식`;
+      case "pl":
+        return `Sposób scalania`;
+      case "pt-BR":
+        return `Método de mesclagem`;
+      case "ru":
+        return `Способ слияния`;
+      case "vi":
+        return `Cách gộp`;
+      case "zh-Hans":
+        return `合并方式`;
+      case "zh-Hant":
+        return `合併方式`;
+      case "en-XA":
+        return `[Ṁéŕĝé ɱéţĥöð ~~~~]`;
+      case "ar-XB":
+        return `‮Merge method‬`;
+    }
+    return `Merge method`;
+  }
+  function settingsProjectsMergeWayCommit() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إيداع دمج`;
+      case "cs":
+        return `Merge commit`;
+      case "de":
+        return `Merge-Commit`;
+      case "es":
+        return `Confirmación de fusión`;
+      case "fr":
+        return `Commit de fusion`;
+      case "ja":
+        return `マージコミット`;
+      case "ko":
+        return `병합 커밋`;
+      case "pl":
+        return `Commit scalający`;
+      case "pt-BR":
+        return `Commit de mesclagem`;
+      case "ru":
+        return `Коммит слияния`;
+      case "vi":
+        return `Commit gộp`;
+      case "zh-Hans":
+        return `合并提交`;
+      case "zh-Hant":
+        return `合併提交`;
+      case "en-XA":
+        return `[Ṁéŕĝé çöɱɱîţ ~~~~]`;
+      case "ar-XB":
+        return `‮Merge commit‬`;
+    }
+    return `Merge commit`;
+  }
+  function settingsProjectsMergeWayDefault() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الافتراضي`;
+      case "cs":
+        return `Výchozí`;
+      case "de":
+        return `Standard`;
+      case "es":
+        return `Por defecto`;
+      case "fr":
+        return `Par défaut`;
+      case "ja":
+        return `デフォルト`;
+      case "ko":
+        return `기본값`;
+      case "pl":
+        return `Domyślnie`;
+      case "pt-BR":
+        return `Padrão`;
+      case "ru":
+        return `По умолчанию`;
+      case "vi":
+        return `Mặc định`;
+      case "zh-Hans":
+        return `默认`;
+      case "zh-Hant":
+        return `預設`;
+      case "en-XA":
+        return `[Ðéƒáûļţ ~~~]`;
+      case "ar-XB":
+        return `‮Default‬`;
+    }
+    return `Default`;
+  }
+  function settingsProjectsMergeWayDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كيف تُدمج طلبات السحب هنا، بنقرتك أو تلقائيًا. الافتراضي: squash إن سمح المشروع به، ثم الدمج بإعادة التأسيس (rebase)، ثم إيداع دمج.`;
+      case "cs":
+        return `Jak se tu slučují pull requesty, po vašem kliknutí i samy. Výchozí je squash, pokud ho projekt dovoluje, pak rebase merge a pak merge commit.`;
+      case "de":
+        return `Wie Pull Requests hier zusammengeführt werden, auf deinen Klick oder von selbst. Standard ist ein Squash, wo das Projekt ihn erlaubt, dann ein Rebase-Merge, dann ein Merge-Commit.`;
+      case "es":
+        return `Cómo se fusionan aquí las solicitudes de incorporación de cambios, con tu clic o por su cuenta. Por defecto: squash si el proyecto lo permite, luego fusión con cambio de base y luego confirmación de fusión.`;
+      case "fr":
+        return `Comment les demandes de tirage sont fusionnées ici, à votre clic ou seules. Par défaut : un squash si le projet le permet, sinon une fusion par rebasage, puis un commit de fusion.`;
+      case "ja":
+        return `ここのプルリクエストを、クリック時や自動でマージするときの方法です。デフォルトは、プロジェクトが許可していればスカッシュ、次にリベースマージ、次にマージコミットです。`;
+      case "ko":
+        return `선장님이 클릭하거나 알아서 병합될 때 이 프로젝트의 끌어오기 요청을 병합하는 방식이에요. 기본값은 프로젝트가 허용하면 스쿼시, 그다음 리베이스 병합, 그다음 병합 커밋이에요.`;
+      case "pl":
+        return `Jak scalane są tu pull requesty, po twoim kliknięciu lub samodzielnie. Domyślnie: squash, jeśli projekt na to pozwala, potem scalenie ze zmianą bazy, potem commit scalający.`;
+      case "pt-BR":
+        return `Como as solicitações de pull são mescladas aqui, no seu clique ou por conta própria. O padrão é squash quando o projeto permite, depois mesclagem com rebase, depois commit de mesclagem.`;
+      case "ru":
+        return `Как здесь сливаются пул-реквесты: по вашему щелчку или сами. По умолчанию — squash, если проект его разрешает, затем слияние с перебазированием, затем коммит слияния.`;
+      case "vi":
+        return `Cách gộp pull request ở đây, khi bạn bấm hoặc khi tự động. Mặc định: squash nếu dự án cho phép, rồi gộp kiểu rebase, rồi commit gộp.`;
+      case "zh-Hans":
+        return `这里的拉取请求如何合并，无论是你点击还是自动合并。默认：项目允许时用压缩合并，否则用变基合并，再否则用合并提交。`;
+      case "zh-Hant":
+        return `這裡的 pull request 如何合併，無論是你按下或自行合併。預設：專案允許時用壓縮合併，否則用 rebase 合併，再否則用合併提交。`;
+      case "en-XA":
+        return `[Ĥöŵ þûļļ ŕéǫûéšţš ĥéŕé áŕé ɱéŕĝéð, öñ ýöûŕ çļîçķ öŕ öñ ţĥéîŕ öŵñ. Ðéƒáûļţ ţáķéš á šǫûášĥ ŵĥéŕé ţĥé þŕöĵéçţ áļļöŵš öñé, ţĥéñ á ŕéƀášé ɱéŕĝé, ţĥéñ á ɱéŕĝé çöɱɱîţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮How pull requests here are merged, on your click or on their own. Default takes a squash where the project allows one, then a rebase merge, then a merge commit.‬`;
+    }
+    return `How pull requests here are merged, on your click or on their own. Default takes a squash where the project allows one, then a rebase merge, then a merge commit.`;
+  }
+  function settingsProjectsMergeWayRebase() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعادة التأسيس (rebase)`;
+      case "cs":
+        return `Rebase`;
+      case "de":
+        return `Rebase`;
+      case "es":
+        return `Cambio de base (rebase)`;
+      case "fr":
+        return `Rebasage (rebase)`;
+      case "ja":
+        return `リベース`;
+      case "ko":
+        return `리베이스`;
+      case "pl":
+        return `Zmiana bazy`;
+      case "pt-BR":
+        return `Rebase`;
+      case "ru":
+        return `Перебазирование`;
+      case "vi":
+        return `Rebase`;
+      case "zh-Hans":
+        return `变基合并`;
+      case "zh-Hant":
+        return `rebase 合併`;
+      case "en-XA":
+        return `[Ŕéƀášé ~~]`;
+      case "ar-XB":
+        return `‮Rebase‬`;
+    }
+    return `Rebase`;
+  }
+  function settingsProjectsMergeWaySquash() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `squash`;
+      case "cs":
+        return `Squash`;
+      case "de":
+        return `Squash`;
+      case "es":
+        return `Squash`;
+      case "fr":
+        return `Squash`;
+      case "ja":
+        return `スカッシュ`;
+      case "ko":
+        return `스쿼시`;
+      case "pl":
+        return `Squash`;
+      case "pt-BR":
+        return `Squash`;
+      case "ru":
+        return `Squash`;
+      case "vi":
+        return `Squash`;
+      case "zh-Hans":
+        return `压缩合并`;
+      case "zh-Hant":
+        return `壓縮合併`;
+      case "en-XA":
+        return `[Šǫûášĥ ~~]`;
+      case "ar-XB":
+        return `‮Squash‬`;
+    }
+    return `Squash`;
+  }
+  function settingsProjectsMergeWayUnread() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّرت قراءة طرق الدمج التي يسمح بها هذا المشروع.`;
+      case "cs":
+        return `Nepodařilo se načíst, jaké způsoby sloučení projekt dovoluje.`;
+      case "de":
+        return `Die erlaubten Merge-Methoden dieses Projekts konnten nicht gelesen werden.`;
+      case "es":
+        return `No se pudieron leer los métodos de fusión que permite este proyecto.`;
+      case "fr":
+        return `Impossible de lire les méthodes de fusion que ce projet autorise.`;
+      case "ja":
+        return `このプロジェクトが許可するマージ方法を読み込めませんでした。`;
+      case "ko":
+        return `이 프로젝트가 허용하는 병합 방식을 읽지 못했어요.`;
+      case "pl":
+        return `Nie udało się odczytać, na jakie sposoby scalania pozwala ten projekt.`;
+      case "pt-BR":
+        return `Não foi possível ler os métodos de mesclagem que este projeto permite.`;
+      case "ru":
+        return `Не удалось прочитать, какие способы слияния разрешает проект.`;
+      case "vi":
+        return `Không đọc được dự án này cho phép những cách gộp nào.`;
+      case "zh-Hans":
+        return `无法读取此项目允许的合并方式。`;
+      case "zh-Hant":
+        return `無法讀取此專案允許的合併方式。`;
+      case "en-XA":
+        return `[Çöûļð ñöţ ŕéáð ŵĥîçĥ ɱéŕĝé ɱéţĥöðš ţĥîš þŕöĵéçţ áļļöŵš. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not read which merge methods this project allows.‬`;
+    }
+    return `Could not read which merge methods this project allows.`;
+  }
   function settingsProjectsMoveChoose() {
     switch (currentLanguage()) {
       case "ar":
@@ -361744,6 +362024,7 @@ var PhoneCardCatalog = (function(exports) {
     projectsFolderNotBundled,
     projectsForgeAccountUpdate,
     projectsHost,
+    projectsMergeWayNotAllowed,
     projectsMoveAfterNew,
     projectsMoveAfterRevive,
     projectsMoveApply,
@@ -365213,6 +365494,13 @@ var PhoneCardCatalog = (function(exports) {
     settingsProjectsLabel,
     settingsProjectsMergeNotes,
     settingsProjectsMergeNotesDescription,
+    settingsProjectsMergeWay,
+    settingsProjectsMergeWayCommit,
+    settingsProjectsMergeWayDefault,
+    settingsProjectsMergeWayDescription,
+    settingsProjectsMergeWayRebase,
+    settingsProjectsMergeWaySquash,
+    settingsProjectsMergeWayUnread,
     settingsProjectsMoveChoose,
     settingsProjectsMoveConfirm,
     settingsProjectsMoveFailed,
@@ -371064,6 +371352,7 @@ var PhoneCardCatalog = (function(exports) {
     "projectsFolderNotBundled": ["path", "reason"],
     "projectsForgeAccountUpdate": ["name"],
     "projectsHost": [],
+    "projectsMergeWayNotAllowed": [],
     "projectsMoveAfterNew": ["key"],
     "projectsMoveAfterRevive": ["key"],
     "projectsMoveApply": [],
@@ -374533,6 +374822,13 @@ var PhoneCardCatalog = (function(exports) {
     "settingsProjectsLabel": [],
     "settingsProjectsMergeNotes": [],
     "settingsProjectsMergeNotesDescription": [],
+    "settingsProjectsMergeWay": [],
+    "settingsProjectsMergeWayCommit": [],
+    "settingsProjectsMergeWayDefault": [],
+    "settingsProjectsMergeWayDescription": [],
+    "settingsProjectsMergeWayRebase": [],
+    "settingsProjectsMergeWaySquash": [],
+    "settingsProjectsMergeWayUnread": [],
     "settingsProjectsMoveChoose": [],
     "settingsProjectsMoveConfirm": [],
     "settingsProjectsMoveFailed": [],
@@ -380389,6 +380685,7 @@ var PhoneCardCatalog = (function(exports) {
     projectsFolderNotBundled,
     projectsForgeAccountUpdate,
     projectsHost,
+    projectsMergeWayNotAllowed,
     projectsMoveAfterNew,
     projectsMoveAfterRevive,
     projectsMoveApply,
@@ -383858,6 +384155,13 @@ var PhoneCardCatalog = (function(exports) {
     settingsProjectsLabel,
     settingsProjectsMergeNotes,
     settingsProjectsMergeNotesDescription,
+    settingsProjectsMergeWay,
+    settingsProjectsMergeWayCommit,
+    settingsProjectsMergeWayDefault,
+    settingsProjectsMergeWayDescription,
+    settingsProjectsMergeWayRebase,
+    settingsProjectsMergeWaySquash,
+    settingsProjectsMergeWayUnread,
     settingsProjectsMoveChoose,
     settingsProjectsMoveConfirm,
     settingsProjectsMoveFailed,

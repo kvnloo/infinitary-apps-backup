@@ -23,6 +23,7 @@
   "projectsFolderNotBundled": "Nie udało się spakować {path}: {reason}.",
   "projectsForgeAccountUpdate": "Komputer {name} wymaga aktualizacji, zanim będzie mógł pracować nad projektem, który używa jednego z kilku kont na swoim hostingu kodu.",
   "projectsHost": "hosting projektu",
+  "projectsMergeWayNotAllowed": "Ten projekt nie pozwala na ten sposób scalania. Wybierz taki, na który pozwala.",
   "projectsMoveAfterNew": "Własny projekt ({key})",
   "projectsMoveAfterRevive": "Znowu własny projekt ({key})",
   "projectsMoveApply": "Zastosuj przeniesienie",

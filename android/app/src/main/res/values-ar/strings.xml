@@ -6319,6 +6319,7 @@
     <string name="projectsFolderNotBundled">تعذّر تجميع %1$s: %2$s.</string>
     <string name="projectsForgeAccountUpdate">يجب تحديث %1$s قبل أن يتمكن من العمل على مشروع يستخدم أحد عدة حسابات على مستضيف الشيفرة الخاص به.</string>
     <string name="projectsHost">مستضيف المشروع</string>
+    <string name="projectsMergeWayNotAllowed">لا يسمح هذا المشروع بطريقة الدمج هذه. اختر طريقة يسمح بها.</string>
     <string name="projectsMoveAfterNew">مشروع مستقل (%1$s)</string>
     <string name="projectsMoveAfterRevive">مشروعه المستقل مجددًا (%1$s)</string>
     <string name="projectsMoveApply">تطبيق النقل</string>
@@ -10600,6 +10601,13 @@
     <string name="settingsProjectsLabel">المشاريع</string>
     <string name="settingsProjectsMergeNotes">إظهار ملاحظة عندما يُدمج العمل تلقائيًا</string>
     <string name="settingsProjectsMergeNotesDescription">عند التفعيل، يترك لك العمل الذي يُدمج تلقائيًا ملاحظة بما تغيّر. عند الإيقاف، لا يترك أي ملاحظة: يظهر الدمج في النشاط وفي مهمته. وفي الحالتين، يصلك كل ما يفشل أو يحتاج إليك كبطاقة.</string>
+    <string name="settingsProjectsMergeWay">طريقة الدمج</string>
+    <string name="settingsProjectsMergeWayCommit">إيداع دمج</string>
+    <string name="settingsProjectsMergeWayDefault">الافتراضي</string>
+    <string name="settingsProjectsMergeWayDescription">كيف تُدمج طلبات السحب هنا، بنقرتك أو تلقائيًا. الافتراضي: squash إن سمح المشروع به، ثم الدمج بإعادة التأسيس (rebase)، ثم إيداع دمج.</string>
+    <string name="settingsProjectsMergeWayRebase">إعادة التأسيس (rebase)</string>
+    <string name="settingsProjectsMergeWaySquash">squash</string>
+    <string name="settingsProjectsMergeWayUnread">تعذّرت قراءة طرق الدمج التي يسمح بها هذا المشروع.</string>
     <string name="settingsProjectsMoveChoose">اختر مشروعًا</string>
     <string name="settingsProjectsMoveConfirm">نقل</string>
     <string name="settingsProjectsMoveFailed">تعذّر نقل هذا المستودع.</string>

@@ -5599,6 +5599,7 @@
     <string name="projectsFolderNotBundled">%1$s konnte nicht gebündelt werden: %2$s.</string>
     <string name="projectsForgeAccountUpdate">%1$s muss aktualisiert werden, bevor er an einem Projekt arbeiten kann, das eines von mehreren Konten auf seinem Code-Host verwendet.</string>
     <string name="projectsHost">der Host des Projekts</string>
+    <string name="projectsMergeWayNotAllowed">Dieses Projekt erlaubt diese Merge-Methode nicht. Wähle eine, die es erlaubt.</string>
     <string name="projectsMoveAfterNew">Ein eigenes Projekt (%1$s)</string>
     <string name="projectsMoveAfterRevive">Wieder ein eigenes Projekt (%1$s)</string>
     <string name="projectsMoveApply">Verschiebung anwenden</string>
@@ -9416,6 +9417,13 @@
     <string name="settingsProjectsLabel">Projekte</string>
     <string name="settingsProjectsMergeNotes">Hinweis zeigen, wenn Arbeit von selbst zusammengeführt wird</string>
     <string name="settingsProjectsMergeNotesDescription">Ein: Arbeit, die von selbst zusammengeführt wird, hinterlässt dir einen Hinweis, was sich geändert hat. Aus: Sie hinterlässt keinen, und die Zusammenführung steht unter Aktivität und bei ihrer Aufgabe. Was fehlschlägt oder dich braucht, kommt immer als Karte.</string>
+    <string name="settingsProjectsMergeWay">Merge-Methode</string>
+    <string name="settingsProjectsMergeWayCommit">Merge-Commit</string>
+    <string name="settingsProjectsMergeWayDefault">Standard</string>
+    <string name="settingsProjectsMergeWayDescription">Wie Pull Requests hier zusammengeführt werden, auf deinen Klick oder von selbst. Standard ist ein Squash, wo das Projekt ihn erlaubt, dann ein Rebase-Merge, dann ein Merge-Commit.</string>
+    <string name="settingsProjectsMergeWayRebase">Rebase</string>
+    <string name="settingsProjectsMergeWaySquash">Squash</string>
+    <string name="settingsProjectsMergeWayUnread">Die erlaubten Merge-Methoden dieses Projekts konnten nicht gelesen werden.</string>
     <string name="settingsProjectsMoveChoose">Projekt wählen</string>
     <string name="settingsProjectsMoveConfirm">Verschieben</string>
     <string name="settingsProjectsMoveFailed">Dieses Repository konnte nicht verschoben werden.</string>

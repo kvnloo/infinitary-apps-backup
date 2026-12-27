@@ -17,6 +17,7 @@ import {
   type BatchRecord,
   batchAsksSchema,
   batchRecordSchema,
+  type MergeWays,
   normalizeBatchRecord,
 } from "@shared/batches";
 import {
@@ -248,6 +249,8 @@ export class RepoRegistry {
    * runbook change forgets it (`runbooksChanged`).
    */
   private offeredRead: { offered: boolean | undefined } | undefined;
+
+  private readMergeWays?: (repo: RepoView) => Promise<MergeWays | undefined>;
 
   constructor(
     private readonly db: AppDatabase,
@@ -923,6 +926,11 @@ export class RepoRegistry {
             at: Date.now(),
             from: "person",
           });
+        if (changes.mergeWay !== undefined)
+          this.db
+            // i18n-exempt: SQL, never shown
+            .prepare("UPDATE repos SET merge_way = ? WHERE id = ?")
+            .run(changes.mergeWay, id);
         if (changes.batchGap !== undefined)
           this.db
             .prepare("UPDATE repos SET batch_gap_minutes = ? WHERE id = ?")
@@ -1094,6 +1102,25 @@ export class RepoRegistry {
       const found = await branchWhereProjectLives(path, branch);
       if (!found) throw new Error(m.projectsWorkingBranchMissing({ branch }));
     }
+    if (changes.mergeWay && changes.mergeWay !== repo.mergeWay) {
+      if (!(await this.mergeWays(id))?.[changes.mergeWay])
+        throw new Error(m.projectsMergeWayNotAllowed());
+    }
+  }
+
+  /**
+   * The merges the project allows where it lives; null for a project whose
+   * host has none of its own to read.
+   */
+  async mergeWays(id: string): Promise<MergeWays | null> {
+    const repo = this.get(id);
+    if (!repo) throw new Error(`Unknown repo_id "${id}".`);
+    return (await this.readMergeWays?.(repo)) ?? null;
+  }
+
+  /** Bound after construction: the forges need this registry first. */
+  bindMergeWays(read: (repo: RepoView) => Promise<MergeWays | undefined>): void {
+    this.readMergeWays = read;
   }
 
   /**

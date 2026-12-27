@@ -19,6 +19,7 @@
   "projectsFolderNotBundled": "{path} konnte nicht gebündelt werden: {reason}.",
   "projectsForgeAccountUpdate": "{name} muss aktualisiert werden, bevor er an einem Projekt arbeiten kann, das eines von mehreren Konten auf seinem Code-Host verwendet.",
   "projectsHost": "der Host des Projekts",
+  "projectsMergeWayNotAllowed": "Dieses Projekt erlaubt diese Merge-Methode nicht. Wähle eine, die es erlaubt.",
   "projectsMoveAfterNew": "Ein eigenes Projekt ({key})",
   "projectsMoveAfterRevive": "Wieder ein eigenes Projekt ({key})",
   "projectsMoveApply": "Verschiebung anwenden",

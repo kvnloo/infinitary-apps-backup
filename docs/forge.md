@@ -581,7 +581,16 @@ Integrations lists one Bitbucket row with its sign-in's health and account, and 
 
 ## Bitbucket pull requests
 
-A Bitbucket project's direct-pr task delivers the way a GitHub or GitLab one does: the crewmate pushes its branch and calls `open_change`, the checks gate and `check_change` read the build statuses on its version, the check watch follows them, and the captain's merge, or a kept merge approval, merges the pull request with a squash where the main branch allows one, otherwise a rebase merge, then a merge commit.
+A Bitbucket project's direct-pr task delivers the way a GitHub or GitLab one does:
+the crewmate pushes its branch and calls `open_change`,
+the checks gate and `check_change` read the build statuses on its version,
+the check watch follows them,
+and the captain's merge,
+or a kept merge approval,
+merges the pull request with the project's Merge method,
+or by default a squash where the main branch allows one,
+otherwise a rebase merge,
+then a merge commit ("A requested merge").
 Before it sends the merge, the app reads that the branch is still at the checked version and that Bitbucket reports no conflict, draft or blocking rule.
 Bitbucket's merge itself holds to no version, so a push in the moment after that read goes in with it, and the app says so rather than promising the checked version alone.
 That is the chosen guarantee: the merge stays one click, best effort at the checked version, with this limit said in the release note and on the task, rather than handing the merge to Bitbucket until it can hold a merge to a version.
@@ -662,7 +671,12 @@ A project's clone address is the server's own HTTPS clone link with the account'
 - **Its story** is the saved story's Markdown with every picture on the merge card (`media: "card-only"`); a description is replaced at the version read (`PUT` with `version`), keeping the reviewers, and the server refuses an older version.
 - **Its checks** are the build statuses on the head (`GET /rest/build-status/latest/commits/<id>`), the newest per key; a cancelled build reads cancelled.
 - **Its readiness** is the server's own merge check (`GET .../pull-requests/<N>/merge`): a draft, a conflict, any veto such as a missing approval or build, or not known yet.
-- **Its merge** is a squash where the repository's merge strategies allow one, otherwise a rebase merge (`rebase-no-ff`), then a merge commit (`no-ff`), read from `GET .../settings/pull-requests`.
+- **Its merge**,
+  unless the project chose a Merge method ("A requested merge"),
+  is a squash where the repository's merge strategies allow one,
+  otherwise a rebase merge (`rebase-no-ff`),
+  then a merge commit (`no-ff`),
+  read from `GET .../settings/pull-requests`.
   The app reads the pull request, sends nothing when its head is not the checked version, and merges at the version it read (`POST .../merge?version=<N>`): a push in between moves the version, the server refuses the merge with a 409, and nothing goes in.
 - **Closing** declines the pull request at its version, and a branch is deleted through `branch-utils`.
 - **Its comments** are read from the pull request's activity ("Comments on a pull request"); the app's own marked comments are listed there too, posted (`POST .../comments` with `text`), and replaced or deleted at the version the server names, read just before (`PUT` with `version`, `DELETE ?version=`); a commit's files come from `GET .../commits/<id>/changes`.
@@ -1555,7 +1569,21 @@ When GitHub says the contributor allows edits by maintainers (`ForgePull.maintai
 The story comment's own section opens with the project's line saying a crewmate wrote it ("Disclosing AI assistance" below), then the crew's title, separate from the contributor's request title.
 Both sit inside the story's markers, so the squash summary never carries them.
 The crew chooses its wording from the destination project's instructions; fork merging adds no conventional-title requirement.
-A merge card's click, for the task's own change or a reviewed pull request, reads the merges the project allows where it lives right before anything is sent (`wayToSend`, `src/core/forge/mergeWays.ts`), and picks one (`changeMergeWay`): a squash where allowed, otherwise a rebase merge, then a merge commit.
+A merge card's click,
+for the task's own change or a reviewed pull request,
+reads the merges the project allows where it lives right before anything is sent (`wayToSend`,
+`src/core/forge/mergeWays.ts`),
+and picks one:
+the project's Merge method,
+or with none chosen (`changeMergeWay`) a squash where allowed,
+otherwise a rebase merge,
+then a merge commit.
+Merge method is one choice for the project (`RepoView.mergeWay`),
+set in Settings → Projects or by the first mate with `project-settings`;
+only a merge the project allows can be chosen (`RepoRegistry.checkDetails`),
+and no merge card offers another.
+A chosen merge the project stops allowing holds the merge with nothing sent, never taking another, since a merge cannot be taken back.
+Batches keep their own merge ("Batches of your own").
 A project that allows none of them holds the merge with nothing sent, and the click's answer names the project's settings to change.
 `putIn` has no way of its own to fall back on: every caller passes the way it read, and GitHub and GitLab refuse one that was not read.
 GitHub's answer to a rebase merge names only the last commit it wrote, so `putIn` then reads the repository's activity (`GET .../activity?activity_type=pr_merge`) for the pull request merge whose new commit is that one, and names the commit the default branch stood at before it (`MergeAnswer.from`, `GitHubForge.rebaseStart`); project files count every commit between the two (docs/project-files.md, "Which text runs").
@@ -2287,7 +2315,7 @@ An outside pull request writes none: its author's commits keep their own names (
 
 A batch merges in a way that keeps the commit as written ("Batches of your own"): a squash lets the host pick the author, as GitHub does with the account of whoever opened the pull request.
 Where only a squash is allowed, a batch of one's squash words end with a `Co-authored-by` line for every credited person, the first author included.
-A task's own merge card keeps squash first, so delivery outside batches is unchanged (`changeMergeWay`).
+A task's own merge card takes the project's Merge method, or squash first (`changeMergeWay`), so delivery outside batches does not follow the batch's order.
 
 After the merge the app reads each member's landed commit and compares its author and `Co-authored-by` lines with the credit it wrote, by address (`missingCredit`), fetching the default branch first when it does not hold the commit.
 Where no member's own commit is found and the commit the host says the merge wrote has a single parent and a subject that matches no member’s commit subject, the host squashed the batch into that commit under words of its own, so every member is compared with it; a rebase merge's last commit keeps its change’s commit subject, so it is never read as a squash.

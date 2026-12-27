@@ -1,6 +1,11 @@
 import { z } from "zod";
 import { sentPictureOwnerSchema, sentPictureReadSchema } from "../attachments";
-import { batchAnswerSchema, batchControlSchema, batchesViewSchema } from "../batches";
+import {
+  batchAnswerSchema,
+  batchControlSchema,
+  batchesViewSchema,
+  mergeWaysSchema,
+} from "../batches";
 import { cardNotesSchema } from "../cardNotes";
 import {
   CARD_REPLY_MAX_CHARS,
@@ -397,6 +402,14 @@ export const talkChannels = {
       z.string().min(1).optional(),
     ]),
     response: repoMoveResultSchema,
+  },
+  // What Settings offers under Merge method, read where the project lives.
+  "inf:repos:merge-ways": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().min(1)]),
+    response: mergeWaysSchema.nullable(),
   },
   "inf:repos:configure": {
     effect: "change",

@@ -17,6 +17,7 @@
   "projectsFolderNotBundled": "{path}을(를) 번들로 만들 수 없습니다: {reason}.",
   "projectsForgeAccountUpdate": "코드 호스트에서 여러 계정 중 하나를 쓰는 프로젝트에서 작업하려면 먼저 {name}을(를) 업데이트해야 해요.",
   "projectsHost": "프로젝트 호스트",
+  "projectsMergeWayNotAllowed": "이 프로젝트는 그 병합 방식을 허용하지 않아요. 허용하는 방식을 골라 주세요.",
   "projectsMoveAfterNew": "별도 프로젝트({key})",
   "projectsMoveAfterRevive": "다시 별도 프로젝트({key})",
   "projectsMoveApply": "이동 적용",

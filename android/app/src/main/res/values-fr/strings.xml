@@ -5779,6 +5779,7 @@
     <string name="projectsFolderNotBundled">%1$s n’a pas pu être empaqueté : %2$s.</string>
     <string name="projectsForgeAccountUpdate">%1$s doit être mis à jour avant de pouvoir travailler sur un projet qui utilise l’un de plusieurs comptes sur son hébergeur de code.</string>
     <string name="projectsHost">l’hébergeur du projet</string>
+    <string name="projectsMergeWayNotAllowed">Ce projet n’autorise pas cette méthode de fusion. Choisissez-en une qu’il autorise.</string>
     <string name="projectsMoveAfterNew">Un projet à part (%1$s)</string>
     <string name="projectsMoveAfterRevive">De nouveau son propre projet (%1$s)</string>
     <string name="projectsMoveApply">Appliquer le déplacement</string>
@@ -9712,6 +9713,13 @@
     <string name="settingsProjectsLabel">Projets</string>
     <string name="settingsProjectsMergeNotes">Afficher une note quand un travail fusionne seul</string>
     <string name="settingsProjectsMergeNotesDescription">Activé : un travail qui fusionne seul vous laisse une note sur ce qui a changé. Désactivé : il n’en laisse aucune, et la fusion apparaît dans Activité et sur sa tâche. Ce qui échoue ou a besoin de vous arrive en carte dans les deux cas.</string>
+    <string name="settingsProjectsMergeWay">Méthode de fusion</string>
+    <string name="settingsProjectsMergeWayCommit">Commit de fusion</string>
+    <string name="settingsProjectsMergeWayDefault">Par défaut</string>
+    <string name="settingsProjectsMergeWayDescription">Comment les demandes de tirage sont fusionnées ici, à votre clic ou seules. Par défaut : un squash si le projet le permet, sinon une fusion par rebasage, puis un commit de fusion.</string>
+    <string name="settingsProjectsMergeWayRebase">Rebasage (rebase)</string>
+    <string name="settingsProjectsMergeWaySquash">Squash</string>
+    <string name="settingsProjectsMergeWayUnread">Impossible de lire les méthodes de fusion que ce projet autorise.</string>
     <string name="settingsProjectsMoveChoose">Choisir un projet</string>
     <string name="settingsProjectsMoveConfirm">Déplacer</string>
     <string name="settingsProjectsMoveFailed">Impossible de déplacer ce dépôt.</string>
