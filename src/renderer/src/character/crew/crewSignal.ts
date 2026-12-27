@@ -18,7 +18,7 @@ import type { CrewOrbit, CrewStatus, CrewWait, LeaveMode } from "./orbit";
 //
 // Everything the ring needs reaches the renderer on the task stream: a
 // crewmate is a `work` task while it is `active`, working while its host-derived posture
-// is active and idle otherwise (the split `crewCounts()` makes in
+// is active and not `held`, and idle otherwise (the split `crewCounts()` makes in
 // the core); its close says whether it folds home (done) or drifts away
 // (dropped). Reports and what reaches it are packets on its line, a failed turn a
 // stutter, a completed request a flicker, and the slot it is served on
