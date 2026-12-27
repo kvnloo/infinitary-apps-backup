@@ -45,17 +45,17 @@ function scaledChrome(scale: number): string {
 // Chrome on Windows starts no shell script.
 const scaledScreens = chrome && process.platform !== "win32" ? describe : describe.skip;
 
-scaledScreens.each([2, 1.5])(
+scaledScreens.each([2, 1.5, 1])(
   "a page in Google Chrome on a screen drawn at %s pixels to the point",
   (scale) => {
     const scaled = chrome ? scaledChrome(scale) : undefined;
 
-    const opened = async (path: string) => {
+    const opened = async (path: string, platform: NodeJS.Platform = process.platform) => {
       const { open } = await opening();
       const dir = scratchDir("chrome-scaled-engine-");
       const running = createChromeEngine({
         executable: () => scaled,
-        platform: process.platform,
+        platform,
         profileDir: join(dir, "profile"),
         downloadsDir: join(dir, "downloads"),
         env: chromiumTempEnv,
@@ -101,5 +101,23 @@ scaledScreens.each([2, 1.5])(
       ).toMatchObject({ width: 300, height: 120 });
       page.close();
     });
+
+    // Windows and Linux take every picture from the page's stream, which Chrome sizes itself.
+    // A Mac's Chrome is told it is Windows' only to choose that path.
+    it.runIf(process.platform === "darwin")(
+      "keeps the size of a crewmate's picture taken from the picture stream",
+      async () => {
+        const page = await opened("/long", "win32");
+        expect(await page.capture({ fullPage: false })).toMatchObject({
+          width: 1280,
+          height: 800,
+        });
+        expect(await page.capture({ fullPage: true })).toMatchObject({
+          width: 1280,
+          height: 8000,
+        });
+        page.close();
+      },
+    );
   },
 );
