@@ -187,8 +187,10 @@ describe("the container driver, in every order", () => {
     );
     await together(
       { first: start("mine"), second: destroy("mine") },
-      (computer, { second }) => {
+      (computer, { first, second }) => {
         expect(second).toEqual({ value: undefined });
+        // A start the destroy overtook is told so, and not that the runtime failed.
+        if (first?.value === undefined) expect(first).toEqual({ kind: "spec", refusedAs: "id" });
         expect(computer.containers.has(nameOf(ID))).toBe(false);
         const answered = computer.events.findIndex((event) => event.did === "answered");
         expect(computer.events.slice(answered).map((event) => event.did)).not.toContain("start");

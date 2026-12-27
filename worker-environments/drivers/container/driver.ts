@@ -441,10 +441,8 @@ export class ContainerDriver {
     if (facts.leaseSeconds) await this.#ledger.setLeaseEnd(id, after(facts.leaseSeconds));
     try {
       await this.#runtime.start(found.handle);
-      // Looked for after the start, for the same reason as at create.
-      if ((await this.#ledger.marked(id, "destroyed")) !== undefined) await this.#remove(id, found);
       // A runtime can write the hosts file anew at each start.
-      else await this.#firstCommand(found.handle, facts.workspace.path);
+      await this.#firstCommand(found.handle, facts.workspace.path);
     } catch (error) {
       await this.#refuseDestroyed(id);
       throw error;
