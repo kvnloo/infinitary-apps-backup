@@ -28,19 +28,19 @@ export type LayoutMetrics = {
 };
 
 /**
- * The device pixels the browser draws for one point of the page. A
- * screenshot's `clip.scale` multiplies the screen's own scale, so it asks
- * without the browser's page zoom (`withZoom` false); a snapshot's boxes are
- * drawn with it. The deprecated layout viewport is in device pixels, the css
- * one in points. It answers the screen's scale even for a page that `layOut`
- * pins to 1, so callers ask only where `state.screenScale` is set, and when a
- * picture is taken, since a page being prepared has no answer yet.
+ * The screen's own scale: the device pixels the browser draws for one point
+ * of the page, the unit a screenshot's `clip.scale` multiplies and a frame
+ * from another site's snapshot boxes are in. The deprecated layout viewport
+ * is in device pixels, the css one in points; the browser's page zoom is left
+ * out, since the window's size is not zoomed either. It answers the screen's
+ * scale even for a page that `layOut` pins to 1, so callers ask only where
+ * `state.screenScale` is set, and when a picture is taken, since a page being
+ * prepared has no answer yet.
  */
-export function pixelsPerPoint(metrics: LayoutMetrics, withZoom: boolean): number {
+export function pixelsPerPoint(metrics: LayoutMetrics): number {
   const device = metrics.layoutViewport?.clientWidth;
   const points = metrics.cssLayoutViewport?.clientWidth;
-  const perPoint = device && points ? device / points : 1;
-  return withZoom ? perPoint : perPoint / (metrics.cssVisualViewport?.zoom || 1);
+  return (device && points ? device / points : 1) / (metrics.cssVisualViewport?.zoom || 1);
 }
 
 /**
@@ -205,7 +205,7 @@ export async function takeStill(
       LayoutMetrics & { cssVisualViewport: { pageX: number; pageY: number } }
     >("Page.getLayoutMetrics");
     const view = metrics.cssVisualViewport;
-    const ratio = state.screenScale ? pixelsPerPoint(metrics, false) : 1;
+    const ratio = state.screenScale ? pixelsPerPoint(metrics) : 1;
     const { data } = await send<{ data: string }>("Page.captureScreenshot", {
       format: "jpeg",
       quality: WATCH_QUALITY,
