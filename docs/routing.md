@@ -47,7 +47,11 @@ Making pictures is not a routing need.
 
 ## Models no allowance is read for
 
-A model whose allowance nobody reads has no quota-catalog row: a checked custom connection's with no allowance reader or spending budget, OpenRouter's, Amazon Bedrock's and Mistral's (billed by the token) with no budget, on the home or on a computer that runs work.
+A model whose allowance nobody reads has no quota-catalog row:
+a checked custom connection's with no allowance reader or spending budget,
+OpenRouter's,
+Amazon Bedrock's and Mistral's (billed by the token) with no budget,
+on the home or on a computer that runs work.
 A computer's own model this Mac's catalog lacks, such as Gemini 4 Neon once the home's own Gemini account is paused, joins that computer's pool with a catalog row ranked by that computer's reading for its provider (`computerPool`).
 A custom connection whose allowance reader has read joins the catalog and is ranked as measured, on the home from its own reading and on a computer that runs work from the row that computer sends (`computerPool`); a reader that read nothing leaves its models unknown, never 0% (`docs/custom-api.md`, "An allowance reader").
 A pay-per-use account with a spending budget joins the same way once its budget reads (`docs/quota.md`, "A spending budget"): its one window paces the budget to the period's end, so behind an even pace its models rank ahead of a subscription further along its own window and ahead of it they yield, and at nothing left the account is held until the period resets.
