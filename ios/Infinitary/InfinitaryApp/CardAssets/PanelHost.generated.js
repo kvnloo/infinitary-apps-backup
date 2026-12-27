@@ -17911,6 +17911,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     "visual-moved": "none",
     "selection-cleared": "none",
     "pointer-down": "none",
+    selecting: "none",
     revealed: "none",
     questioned: "none",
     found: "none",
