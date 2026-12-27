@@ -418,6 +418,8 @@
     <string name="accountsMacAsks">macOS demande sur %1$s si Infinitary peut lire, pour %3$s : %2$s.</string>
     <string name="accountsMacAsksAny">macOS demande une autorisation sur %1$s, pour %2$s.</string>
     <string name="accountsMacPromptFailed">Vérifiez la demande sur %1$s et réessayez.</string>
+    <string name="accountsMistralBlankKey">Saisissez une clé API.</string>
+    <string name="accountsMistralLegacyRoute">Votre models.json définit déjà Mistral. Retirez cette entrée pour vous connecter avec une clé Mistral.</string>
     <string name="accountsOpenScreenSharing">Ouvrir Partage d’écran</string>
     <string name="accountsPanelPlace">Compte %1$s</string>
     <string name="accountsQuotaOpenCodeGoNoPlan">OpenCode Go n’a trouvé aucun forfait Go actif pour cette clé.</string>
@@ -1213,6 +1215,7 @@
     <string name="cardFirstmateCrewOnlyChoose">Pour choisir un autre modèle pour votre second, ouvrez Réglages → Intelligence.</string>
     <string name="cardFirstmateCrewOnlyOpen">Ouvrir les Réglages</string>
     <string name="cardFirstmateCrewOnlyTitle">Votre second est passé à %1$s</string>
+    <string name="cardFirstmateNoProviderSignIn">Votre second a besoin d’un abonnement connecté pour répondre : Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter avec une clé API, Mistral avec une clé API, ou Amazon Bedrock avec votre connexion AWS.</string>
     <string name="cardFirstmateRefusedMove">Passer à %1$s place votre second sur un autre modèle du même compte, et il y répond à vos messages.</string>
     <string name="cardFirstmateRefusedNoOther">Aucun autre modèle de ce compte ne peut faire fonctionner votre second pour l’instant. Choisissez un autre modèle ou compte dans les Réglages, ou appuyez sur Réessayer quand celui-ci sera disponible.</string>
     <string name="cardFirstmateRefusedStopped">%2$s refuse à chaque fois votre second sur %1$s de la même façon, il a donc cessé d’essayer. Vos messages sont conservés.</string>

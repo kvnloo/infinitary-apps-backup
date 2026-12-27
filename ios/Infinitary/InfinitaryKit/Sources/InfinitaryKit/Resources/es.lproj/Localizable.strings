@@ -385,6 +385,8 @@
 "accountsMacAsks" = "macOS pregunta en %1$@ si Infinitary puede leer, para %3$@: %2$@.";
 "accountsMacAsksAny" = "macOS pide un permiso en %1$@, para %2$@.";
 "accountsMacPromptFailed" = "Revisa la pregunta en %1$@ e inténtalo de nuevo.";
+"accountsMistralBlankKey" = "Introduce una clave de API.";
+"accountsMistralLegacyRoute" = "Tu models.json ya define Mistral. Quita esa entrada para iniciar sesión con una clave de Mistral.";
 "accountsOpenScreenSharing" = "Abrir Compartir Pantalla";
 "accountsPanelPlace" = "Cuenta %1$@";
 "accountsQuotaOpenCodeGoNoPlan" = "OpenCode Go no encontró un plan Go activo para esta clave.";
@@ -945,6 +947,7 @@
 "cardFirstmateCrewOnlyChoose" = "Para elegir otro modelo para tu primer oficial, abre Configuración → Inteligencia.";
 "cardFirstmateCrewOnlyOpen" = "Abrir Configuración";
 "cardFirstmateCrewOnlyTitle" = "Tu primer oficial pasó a %1$@";
+"cardFirstmateNoProviderSignIn" = "Tu primer oficial necesita una suscripción con la sesión iniciada para responder: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter con una clave de API, Mistral con una clave de API o Amazon Bedrock con tu inicio de sesión de AWS.";
 "cardFirstmateRefusedMove" = "Pasar a %1$@ pone a tu primer oficial en otro modelo de la misma cuenta, y ahí responde a tus mensajes.";
 "cardFirstmateRefusedNoOther" = "Ningún otro modelo de esta cuenta puede hacer funcionar a tu primer oficial ahora. Elige otro modelo o cuenta en Configuración, o presiona Reintentar cuando este esté disponible.";
 "cardFirstmateRefusedStopped" = "%2$@ rechaza a tu primer oficial en %1$@ siempre de la misma forma, así que dejó de intentarlo. Tus mensajes se guardan.";

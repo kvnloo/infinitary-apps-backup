@@ -396,6 +396,8 @@ public enum PhoneMessages {
     public static func `accountsMacAsks`(`computer`: String, `place`: String, `program`: String) -> String { PhoneWords.format("accountsMacAsks", [`computer`, `place`, `program`]) }
     public static func `accountsMacAsksAny`(`computer`: String, `program`: String) -> String { PhoneWords.format("accountsMacAsksAny", [`computer`, `program`]) }
     public static func `accountsMacPromptFailed`(`computer`: String) -> String { PhoneWords.format("accountsMacPromptFailed", [`computer`]) }
+    public static func `accountsMistralBlankKey`() -> String { PhoneWords.format("accountsMistralBlankKey", []) }
+    public static func `accountsMistralLegacyRoute`() -> String { PhoneWords.format("accountsMistralLegacyRoute", []) }
     public static func `accountsOpenScreenSharing`() -> String { PhoneWords.format("accountsOpenScreenSharing", []) }
     public static func `accountsPanelPlace`(`number`: String) -> String { PhoneWords.format("accountsPanelPlace", [`number`]) }
     public static func `accountsQuotaOpenCodeGoNoPlan`() -> String { PhoneWords.format("accountsQuotaOpenCodeGoNoPlan", []) }
@@ -1003,6 +1005,7 @@ public enum PhoneMessages {
     public static func `cardFirstmateCrewOnlyChoose`() -> String { PhoneWords.format("cardFirstmateCrewOnlyChoose", []) }
     public static func `cardFirstmateCrewOnlyOpen`() -> String { PhoneWords.format("cardFirstmateCrewOnlyOpen", []) }
     public static func `cardFirstmateCrewOnlyTitle`(`model`: String) -> String { PhoneWords.format("cardFirstmateCrewOnlyTitle", [`model`]) }
+    public static func `cardFirstmateNoProviderSignIn`() -> String { PhoneWords.format("cardFirstmateNoProviderSignIn", []) }
     public static func `cardFirstmateRefusedMove`(`model`: String) -> String { PhoneWords.format("cardFirstmateRefusedMove", [`model`]) }
     public static func `cardFirstmateRefusedNoOther`() -> String { PhoneWords.format("cardFirstmateRefusedNoOther", []) }
     public static func `cardFirstmateRefusedStopped`(`model`: String, `provider`: String) -> String { PhoneWords.format("cardFirstmateRefusedStopped", [`model`, `provider`]) }
@@ -11070,6 +11073,8 @@ extension PhoneWords {
         "accountsMacAsks": ["computer", "place", "program"],
         "accountsMacAsksAny": ["computer", "program"],
         "accountsMacPromptFailed": ["computer"],
+        "accountsMistralBlankKey": [],
+        "accountsMistralLegacyRoute": [],
         "accountsOpenScreenSharing": [],
         "accountsPanelPlace": ["number"],
         "accountsQuotaOpenCodeGoNoPlan": [],
@@ -11677,6 +11682,7 @@ extension PhoneWords {
         "cardFirstmateCrewOnlyChoose": [],
         "cardFirstmateCrewOnlyOpen": [],
         "cardFirstmateCrewOnlyTitle": ["model"],
+        "cardFirstmateNoProviderSignIn": [],
         "cardFirstmateRefusedMove": ["model"],
         "cardFirstmateRefusedNoOther": [],
         "cardFirstmateRefusedStopped": ["model", "provider"],

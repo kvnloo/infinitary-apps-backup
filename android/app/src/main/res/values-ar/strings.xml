@@ -436,6 +436,8 @@
     <string name="accountsMacAsks">يسأل macOS على %1$s هل يمكن لتطبيق Infinitary قراءة %2$s من أجل %3$s.</string>
     <string name="accountsMacAsksAny">يطلب macOS على %1$s إذنًا من أجل %2$s.</string>
     <string name="accountsMacPromptFailed">راجع الطلب على %1$s وحاول مجددًا.</string>
+    <string name="accountsMistralBlankKey">أدخل مفتاح API.</string>
+    <string name="accountsMistralLegacyRoute">ملف models.json لديك يعرّف Mistral بالفعل. احذف هذا الإدخال لتسجّل الدخول بمفتاح Mistral.</string>
     <string name="accountsOpenScreenSharing">فتح مشاركة الشاشة</string>
     <string name="accountsPanelPlace">الحساب %1$s</string>
     <string name="accountsQuotaOpenCodeGoNoPlan">لم يجد OpenCode Go خطة Go نشطة لهذا المفتاح.</string>
@@ -1372,6 +1374,7 @@
     <string name="cardFirstmateCrewOnlyChoose">لاختيار نموذج آخر لنائب القبطان، افتح الإعدادات ← الذكاء.</string>
     <string name="cardFirstmateCrewOnlyOpen">افتح الإعدادات</string>
     <string name="cardFirstmateCrewOnlyTitle">انتقل نائب القبطان إلى %1$s</string>
+    <string name="cardFirstmateNoProviderSignIn">يحتاج نائب القبطان إلى اشتراك مسجَّل الدخول كي يجيب: Codex أو Grok أو Claude أو Kimi Code أو Copilot أو OpenCode Go أو OpenRouter بمفتاح API أو Mistral بمفتاح API أو Amazon Bedrock بتسجيل دخول AWS.</string>
     <string name="cardFirstmateRefusedMove">الانتقال إلى %1$s يضع نائب القبطان على نموذج آخر من الحساب نفسه، فيجيب عن رسائلك هناك.</string>
     <string name="cardFirstmateRefusedNoOther">لا يستطيع أي نموذج آخر من هذا الحساب تشغيل نائب القبطان الآن. اختر نموذجًا أو حسابًا آخر في الإعدادات، أو اضغط «إعادة المحاولة» حين يصبح هذا النموذج متاحًا.</string>
     <string name="cardFirstmateRefusedStopped">يرفض %2$s طلبات نائب القبطان على %1$s بالطريقة نفسها كل مرة، فتوقف عن المحاولة. رسائلك محفوظة.</string>

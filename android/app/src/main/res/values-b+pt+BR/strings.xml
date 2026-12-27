@@ -418,6 +418,8 @@
     <string name="accountsMacAsks">O macOS pergunta em %1$s se o Infinitary pode ler, para %3$s: %2$s.</string>
     <string name="accountsMacAsksAny">O macOS pede uma permissão em %1$s, para %2$s.</string>
     <string name="accountsMacPromptFailed">Confira a solicitação em %1$s e tente de novo.</string>
+    <string name="accountsMistralBlankKey">Digite uma chave de API.</string>
+    <string name="accountsMistralLegacyRoute">Seu models.json já define o Mistral. Remova essa entrada para entrar com uma chave do Mistral.</string>
     <string name="accountsOpenScreenSharing">Abrir Compartilhamento de Tela</string>
     <string name="accountsPanelPlace">Conta %1$s</string>
     <string name="accountsQuotaOpenCodeGoNoPlan">O OpenCode Go não encontrou um plano Go ativo para esta chave.</string>
@@ -1213,6 +1215,7 @@
     <string name="cardFirstmateCrewOnlyChoose">Para escolher outro modelo para o seu imediato, abra Ajustes → Inteligência.</string>
     <string name="cardFirstmateCrewOnlyOpen">Abrir Ajustes</string>
     <string name="cardFirstmateCrewOnlyTitle">Seu imediato passou para %1$s</string>
+    <string name="cardFirstmateNoProviderSignIn">Seu imediato precisa de uma assinatura conectada para responder: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter com uma chave de API, Mistral com uma chave de API ou Amazon Bedrock com seu login da AWS.</string>
     <string name="cardFirstmateRefusedMove">Mudar para %1$s coloca seu imediato em outro modelo da mesma conta, e ele responde às suas mensagens lá.</string>
     <string name="cardFirstmateRefusedNoOther">Nenhum outro modelo desta conta pode rodar seu imediato agora. Escolha outro modelo ou conta em Ajustes, ou toque em Tentar de novo quando este estiver disponível.</string>
     <string name="cardFirstmateRefusedStopped">%2$s recusou seu imediato em %1$s sempre do mesmo jeito, então ele parou de tentar. Suas mensagens ficam guardadas.</string>

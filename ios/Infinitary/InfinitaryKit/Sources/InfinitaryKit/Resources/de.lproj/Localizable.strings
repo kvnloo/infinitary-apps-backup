@@ -385,6 +385,8 @@
 "accountsMacAsks" = "macOS fragt auf %1$@, ob Infinitary für %3$@ Folgendes lesen darf: %2$@.";
 "accountsMacAsksAny" = "macOS fragt auf %1$@ nach einer Berechtigung für %2$@.";
 "accountsMacPromptFailed" = "Prüfe die Anfrage auf %1$@ und versuche es erneut.";
+"accountsMistralBlankKey" = "Gib einen API-Schlüssel ein.";
+"accountsMistralLegacyRoute" = "Deine models.json definiert Mistral bereits. Entferne diesen Eintrag, um dich mit einem Mistral-Schlüssel anzumelden.";
 "accountsOpenScreenSharing" = "Bildschirmfreigabe öffnen";
 "accountsPanelPlace" = "Konto %1$@";
 "accountsQuotaOpenCodeGoNoPlan" = "OpenCode Go hat für diesen Schlüssel kein aktives Go-Abo gefunden.";
@@ -945,6 +947,7 @@
 "cardFirstmateCrewOnlyChoose" = "Um ein anderes Modell für deinen ersten Offizier zu wählen, öffne Einstellungen → Intelligenz.";
 "cardFirstmateCrewOnlyOpen" = "Einstellungen öffnen";
 "cardFirstmateCrewOnlyTitle" = "Dein erster Offizier ist zu %1$@ gewechselt";
+"cardFirstmateNoProviderSignIn" = "Dein erster Offizier braucht ein angemeldetes Abo, um zu antworten: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter mit einem API-Schlüssel, Mistral mit einem API-Schlüssel oder Amazon Bedrock mit deiner AWS-Anmeldung.";
 "cardFirstmateRefusedMove" = "Zu %1$@ wechseln setzt deinen ersten Offizier auf ein anderes Modell desselben Kontos, und er beantwortet deine Nachrichten dort.";
 "cardFirstmateRefusedNoOther" = "Kein anderes Modell dieses Kontos kann deinen ersten Offizier gerade ausführen. Wähl in den Einstellungen ein anderes Modell oder Konto, oder drück „Erneut versuchen“, sobald dieses verfügbar ist.";
 "cardFirstmateRefusedStopped" = "%2$@ lehnt deinen ersten Offizier auf %1$@ jedes Mal auf dieselbe Weise ab, deshalb versucht er es nicht weiter. Deine Nachrichten bleiben gespeichert.";

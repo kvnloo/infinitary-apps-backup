@@ -385,6 +385,8 @@
 "accountsMacAsks" = "macOS 正在 %1$@ 上詢問 Infinitary 能否為 %3$@ 讀取%2$@。";
 "accountsMacAsksAny" = "macOS 正在 %1$@ 上為 %2$@ 要求一項權限。";
 "accountsMacPromptFailed" = "請查看 %1$@ 上的提示後再試一次。";
+"accountsMistralBlankKey" = "請輸入 API 金鑰。";
+"accountsMistralLegacyRoute" = "你的 models.json 已定義 Mistral。請移除該項目，再用 Mistral 金鑰登入。";
 "accountsOpenScreenSharing" = "打開螢幕共享";
 "accountsPanelPlace" = "帳號 %1$@";
 "accountsQuotaOpenCodeGoNoPlan" = "OpenCode Go 找不到這個金鑰的有效 Go 方案。";
@@ -945,6 +947,7 @@
 "cardFirstmateCrewOnlyChoose" = "要為大副選擇其他模型，請打開 設定 → 智慧等級。";
 "cardFirstmateCrewOnlyOpen" = "打開設定";
 "cardFirstmateCrewOnlyTitle" = "你的大副已換到 %1$@";
+"cardFirstmateNoProviderSignIn" = "你的大副需要一個已登入的訂閱方案才能回應：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、使用 API 金鑰的 OpenRouter、使用 API 金鑰的 Mistral，或使用 AWS 登入的 Amazon Bedrock。";
 "cardFirstmateRefusedMove" = "改用 %1$@ 會讓你的大副換到同一帳號的另一個模型，並在那裡回覆你的訊息。";
 "cardFirstmateRefusedNoOther" = "這個帳號目前沒有其他模型可以用作你的大副。請在「設定」中選擇其他模型或帳號，或等這個模型可用後按「重試」。";
 "cardFirstmateRefusedStopped" = "%2$@ 每次都以同樣的理由拒絕你的大副使用 %1$@，所以大副已停止重試。你的訊息已儲存。";

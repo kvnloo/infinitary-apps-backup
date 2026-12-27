@@ -385,6 +385,8 @@
 "accountsMacAsks" = "%1$@에서 macOS가 %3$@ 실행을 위해 Infinitary가 다음을 읽어도 되는지 묻고 있습니다: %2$@.";
 "accountsMacAsksAny" = "%1$@에서 macOS가 %2$@ 실행을 위한 권한을 요청하고 있습니다.";
 "accountsMacPromptFailed" = "%1$@에서 요청을 확인하고 다시 시도하세요.";
+"accountsMistralBlankKey" = "API 키를 입력해 주세요.";
+"accountsMistralLegacyRoute" = "models.json에 이미 Mistral이 정의되어 있어요. Mistral 키로 로그인하려면 그 항목을 지워 주세요.";
 "accountsOpenScreenSharing" = "화면 공유 열기";
 "accountsPanelPlace" = "계정 %1$@";
 "accountsQuotaOpenCodeGoNoPlan" = "OpenCode Go에서 이 키에 활성 Go 요금제를 찾지 못했어요.";
@@ -945,6 +947,7 @@
 "cardFirstmateCrewOnlyChoose" = "일등항해사의 다른 모델을 고르려면 설정 → 지능을 여세요.";
 "cardFirstmateCrewOnlyOpen" = "설정 열기";
 "cardFirstmateCrewOnlyTitle" = "일등항해사가 %1$@(으)로 옮겼어요";
+"cardFirstmateNoProviderSignIn" = "일등항해사가 응답하려면 로그인된 구독이 필요해요. Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, API 키를 사용하는 OpenRouter, API 키를 사용하는 Mistral 또는 AWS로 로그인하는 Amazon Bedrock을 쓸 수 있어요.";
 "cardFirstmateRefusedMove" = "%1$@(으)로 옮기기를 누르면 일등항해사가 같은 계정의 다른 모델로 바뀌고, 거기서 메시지에 답해요.";
 "cardFirstmateRefusedNoOther" = "지금 이 계정에는 일등항해사로 쓸 수 있는 다른 모델이 없어요. 설정에서 다른 모델이나 계정을 고르거나, 이 모델을 쓸 수 있게 되면 다시 시도를 누르세요.";
 "cardFirstmateRefusedStopped" = "%2$@에서 %1$@ 모델을 쓰는 일등항해사의 요청을 매번 같은 이유로 거부해서 일등항해사가 재시도를 멈췄어요. 메시지는 저장돼 있어요.";

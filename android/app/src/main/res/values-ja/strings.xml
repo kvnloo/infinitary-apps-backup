@@ -406,6 +406,8 @@
     <string name="accountsMacAsks">%1$s で macOS が、%3$s のために Infinitary が%2$sを読み取ってよいか尋ねています。</string>
     <string name="accountsMacAsksAny">%1$s で macOS が、%2$s のための許可を求めています。</string>
     <string name="accountsMacPromptFailed">%1$s の確認画面を見て、もう一度お試しください。</string>
+    <string name="accountsMistralBlankKey">API キーを入力してください。</string>
+    <string name="accountsMistralLegacyRoute">models.json にはすでに Mistral が定義されています。Mistral のキーでサインインするには、そのエントリを削除してください。</string>
     <string name="accountsOpenScreenSharing">画面共有を開く</string>
     <string name="accountsPanelPlace">アカウント %1$s</string>
     <string name="accountsQuotaOpenCodeGoNoPlan">OpenCode Go で、このキーに有効な Go プランが見つかりませんでした。</string>
@@ -1107,6 +1109,7 @@
     <string name="cardFirstmateCrewOnlyChoose">一等航海士の別のモデルを選ぶには、設定 → インテリジェンス を開いてください。</string>
     <string name="cardFirstmateCrewOnlyOpen">設定を開く</string>
     <string name="cardFirstmateCrewOnlyTitle">一等航海士が %1$s に移りました</string>
+    <string name="cardFirstmateNoProviderSignIn">一等航海士が応答するには、サインイン済みのサブスクリプションが必要です。Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、API キーを使う OpenRouter、API キーを使う Mistral、または AWS でサインインする Amazon Bedrock を使えます。</string>
     <string name="cardFirstmateRefusedMove">%1$s に移動すると、一等航海士は同じアカウントの別のモデルに切り替わり、そこでメッセージに答えます。</string>
     <string name="cardFirstmateRefusedNoOther">このアカウントには、いま一等航海士として使えるほかのモデルがありません。設定で別のモデルかアカウントを選ぶか、このモデルが使えるようになってから「再試行」を押してください。</string>
     <string name="cardFirstmateRefusedStopped">%2$s が %1$s での一等航海士のリクエストを毎回同じ理由で拒否したため、一等航海士は再試行を止めました。メッセージは保存されています。</string>

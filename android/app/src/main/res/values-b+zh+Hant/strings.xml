@@ -406,6 +406,8 @@
     <string name="accountsMacAsks">macOS 正在 %1$s 上詢問 Infinitary 能否為 %3$s 讀取%2$s。</string>
     <string name="accountsMacAsksAny">macOS 正在 %1$s 上為 %2$s 要求一項權限。</string>
     <string name="accountsMacPromptFailed">請查看 %1$s 上的提示後再試一次。</string>
+    <string name="accountsMistralBlankKey">請輸入 API 金鑰。</string>
+    <string name="accountsMistralLegacyRoute">你的 models.json 已定義 Mistral。請移除該項目，再用 Mistral 金鑰登入。</string>
     <string name="accountsOpenScreenSharing">打開螢幕共享</string>
     <string name="accountsPanelPlace">帳號 %1$s</string>
     <string name="accountsQuotaOpenCodeGoNoPlan">OpenCode Go 找不到這個金鑰的有效 Go 方案。</string>
@@ -1107,6 +1109,7 @@
     <string name="cardFirstmateCrewOnlyChoose">要為大副選擇其他模型，請打開 設定 → 智慧等級。</string>
     <string name="cardFirstmateCrewOnlyOpen">打開設定</string>
     <string name="cardFirstmateCrewOnlyTitle">你的大副已換到 %1$s</string>
+    <string name="cardFirstmateNoProviderSignIn">你的大副需要一個已登入的訂閱方案才能回應：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、使用 API 金鑰的 OpenRouter、使用 API 金鑰的 Mistral，或使用 AWS 登入的 Amazon Bedrock。</string>
     <string name="cardFirstmateRefusedMove">改用 %1$s 會讓你的大副換到同一帳號的另一個模型，並在那裡回覆你的訊息。</string>
     <string name="cardFirstmateRefusedNoOther">這個帳號目前沒有其他模型可以用作你的大副。請在「設定」中選擇其他模型或帳號，或等這個模型可用後按「重試」。</string>
     <string name="cardFirstmateRefusedStopped">%2$s 每次都以同樣的理由拒絕你的大副使用 %1$s，所以大副已停止重試。你的訊息已儲存。</string>

@@ -390,6 +390,8 @@ accountsLocalNetworkOn	computer
 accountsMacAsks	computer,place,program	
 accountsMacAsksAny	computer,program	
 accountsMacPromptFailed	computer	
+accountsMistralBlankKey		
+accountsMistralLegacyRoute		
 accountsOpenScreenSharing		
 accountsPanelPlace	number	
 accountsQuotaOpenCodeGoNoPlan		
@@ -997,6 +999,7 @@ cardFirstmateCrewOnlyBody	model,provider
 cardFirstmateCrewOnlyChoose		
 cardFirstmateCrewOnlyOpen		
 cardFirstmateCrewOnlyTitle	model	
+cardFirstmateNoProviderSignIn		
 cardFirstmateRefusedMove	model	
 cardFirstmateRefusedNoOther		
 cardFirstmateRefusedStopped	model,provider	

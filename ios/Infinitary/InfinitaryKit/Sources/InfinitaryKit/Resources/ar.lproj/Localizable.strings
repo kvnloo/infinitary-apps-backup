@@ -385,6 +385,8 @@
 "accountsMacAsks" = "يسأل macOS على %1$@ هل يمكن لتطبيق Infinitary قراءة %2$@ من أجل %3$@.";
 "accountsMacAsksAny" = "يطلب macOS على %1$@ إذنًا من أجل %2$@.";
 "accountsMacPromptFailed" = "راجع الطلب على %1$@ وحاول مجددًا.";
+"accountsMistralBlankKey" = "أدخل مفتاح API.";
+"accountsMistralLegacyRoute" = "ملف models.json لديك يعرّف Mistral بالفعل. احذف هذا الإدخال لتسجّل الدخول بمفتاح Mistral.";
 "accountsOpenScreenSharing" = "فتح مشاركة الشاشة";
 "accountsPanelPlace" = "الحساب %1$@";
 "accountsQuotaOpenCodeGoNoPlan" = "لم يجد OpenCode Go خطة Go نشطة لهذا المفتاح.";
@@ -945,6 +947,7 @@
 "cardFirstmateCrewOnlyChoose" = "لاختيار نموذج آخر لنائب القبطان، افتح الإعدادات ← الذكاء.";
 "cardFirstmateCrewOnlyOpen" = "افتح الإعدادات";
 "cardFirstmateCrewOnlyTitle" = "انتقل نائب القبطان إلى %1$@";
+"cardFirstmateNoProviderSignIn" = "يحتاج نائب القبطان إلى اشتراك مسجَّل الدخول كي يجيب: Codex أو Grok أو Claude أو Kimi Code أو Copilot أو OpenCode Go أو OpenRouter بمفتاح API أو Mistral بمفتاح API أو Amazon Bedrock بتسجيل دخول AWS.";
 "cardFirstmateRefusedMove" = "الانتقال إلى %1$@ يضع نائب القبطان على نموذج آخر من الحساب نفسه، فيجيب عن رسائلك هناك.";
 "cardFirstmateRefusedNoOther" = "لا يستطيع أي نموذج آخر من هذا الحساب تشغيل نائب القبطان الآن. اختر نموذجًا أو حسابًا آخر في الإعدادات، أو اضغط «إعادة المحاولة» حين يصبح هذا النموذج متاحًا.";
 "cardFirstmateRefusedStopped" = "يرفض %2$@ طلبات نائب القبطان على %1$@ بالطريقة نفسها كل مرة، فتوقف عن المحاولة. رسائلك محفوظة.";

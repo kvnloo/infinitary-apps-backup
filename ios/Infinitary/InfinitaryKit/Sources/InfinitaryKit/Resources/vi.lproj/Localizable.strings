@@ -385,6 +385,8 @@
 "accountsMacAsks" = "macOS trên %1$@ hỏi Infinitary có được đọc %2$@ cho %3$@ không.";
 "accountsMacAsksAny" = "macOS trên %1$@ xin một quyền cho %2$@.";
 "accountsMacPromptFailed" = "Kiểm tra yêu cầu trên %1$@ rồi thử lại.";
+"accountsMistralBlankKey" = "Hãy nhập khóa API.";
+"accountsMistralLegacyRoute" = "models.json của bạn đã định nghĩa Mistral. Hãy xóa mục đó để đăng nhập bằng khóa Mistral.";
 "accountsOpenScreenSharing" = "Mở Chia sẻ màn hình";
 "accountsPanelPlace" = "Tài khoản %1$@";
 "accountsQuotaOpenCodeGoNoPlan" = "OpenCode Go không tìm thấy gói Go nào đang hoạt động cho khóa này.";
@@ -945,6 +947,7 @@
 "cardFirstmateCrewOnlyChoose" = "Để chọn mô hình khác cho thuyền phó, hãy mở Cài đặt → Trí tuệ.";
 "cardFirstmateCrewOnlyOpen" = "Mở Cài đặt";
 "cardFirstmateCrewOnlyTitle" = "Thuyền phó của bạn đã chuyển sang %1$@";
+"cardFirstmateNoProviderSignIn" = "Thuyền phó của bạn cần một gói đăng ký đã đăng nhập để trả lời: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter kèm khóa API, Mistral kèm khóa API, hoặc Amazon Bedrock với đăng nhập AWS của bạn.";
 "cardFirstmateRefusedMove" = "Chọn Chuyển sang %1$@ sẽ chuyển thuyền phó của bạn sang một mô hình khác của cùng tài khoản, và trả lời tin nhắn của bạn tại đó.";
 "cardFirstmateRefusedNoOther" = "Hiện không có mô hình nào khác của tài khoản này dùng được cho thuyền phó của bạn. Hãy chọn mô hình hoặc tài khoản khác trong Cài đặt, hoặc nhấn Thử lại khi mô hình này dùng được.";
 "cardFirstmateRefusedStopped" = "%2$@ lần nào cũng từ chối thuyền phó của bạn trên %1$@ với cùng một lý do, nên thuyền phó đã ngừng thử. Tin nhắn của bạn được giữ lại.";

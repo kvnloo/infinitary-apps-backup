@@ -92,6 +92,7 @@
     <string name="accountsConnectNotSignedInYet">%2$s nie ma jeszcze logowania na %1$s.</string>
     <string name="accountsConnectOpenFailed">Nie udało się otworzyć przeglądarki dla tego linku.</string>
     <string name="accountsConnectOpenSignIn">Otwórz stronę logowania</string>
+    <string name="accountsConnectPasteKey">Wklej swój klucz API %1$s.</string>
     <string name="accountsConnectProvider">Połącz %1$s</string>
     <string name="accountsConnectSubmit">Wyślij</string>
     <string name="accountsConnectUpdateThere">najpierw zaktualizuj tam Infinitary</string>
@@ -423,6 +424,8 @@
     <string name="accountsMacAsks">macOS pyta na komputerze %1$s, czy Infinitary może odczytać dla programu %3$s: %2$s.</string>
     <string name="accountsMacAsksAny">macOS prosi na komputerze %1$s o uprawnienie dla programu %2$s.</string>
     <string name="accountsMacPromptFailed">Sprawdź prośbę na komputerze %1$s i spróbuj ponownie.</string>
+    <string name="accountsMistralBlankKey">Wpisz klucz API.</string>
+    <string name="accountsMistralLegacyRoute">Twój plik models.json już definiuje Mistral. Usuń ten wpis, aby zalogować się kluczem Mistral.</string>
     <string name="accountsOpenScreenSharing">Otwórz Udostępnianie ekranu</string>
     <string name="accountsPanelPlace">Konto %1$s</string>
     <string name="accountsQuotaOpenCodeGoNoPlan">OpenCode Go nie znalazło aktywnego planu Go dla tego klucza.</string>
@@ -1265,6 +1268,7 @@
     <string name="cardFirstmateCrewOnlyChoose">Aby wybrać inny model dla swojego pierwszego oficera, otwórz Ustawienia → Inteligencja.</string>
     <string name="cardFirstmateCrewOnlyOpen">Otwórz ustawienia</string>
     <string name="cardFirstmateCrewOnlyTitle">Twój pierwszy oficer przeszedł na model %1$s</string>
+    <string name="cardFirstmateNoProviderSignIn">Twój pierwszy oficer potrzebuje zalogowanej subskrypcji, aby odpowiadać: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter z kluczem API, Mistral z kluczem API lub Amazon Bedrock z logowaniem AWS.</string>
     <string name="cardFirstmateRefusedMove">„Przenieś na model %1$s” przenosi twojego pierwszego oficera na inny model tego samego konta i tam odpowie on na twoje wiadomości.</string>
     <string name="cardFirstmateRefusedNoOther">Żaden inny model tego konta nie może teraz obsługiwać twojego pierwszego oficera. Wybierz inny model lub konto w Ustawieniach albo naciśnij „Ponów”, gdy ten będzie dostępny.</string>
     <string name="cardFirstmateRefusedStopped">%2$s za każdym razem tak samo odrzuca zapytania twojego pierwszego oficera na modelu %1$s, więc przestał on próbować. Twoje wiadomości są zachowane.</string>
@@ -1868,7 +1872,7 @@
     <string name="closedMerged">Zadanie %1$s scalone</string>
     <string name="closedReleased">Zadanie %1$s wydane</string>
     <string name="commandAllowanceBudget">Ustaw budżet wydatków</string>
-    <string name="commandAllowanceBudgetWords">budżet, wydatki, koszt, dolary, pieniądze, limit, płatność, OpenRouter, Bedrock</string>
+    <string name="commandAllowanceBudgetWords">budżet, wydatki, koszt, dolary, pieniądze, limit, płatność, OpenRouter, Bedrock, Mistral</string>
     <string name="commandAllowanceReader">Ustaw odczyt limitu</string>
     <string name="commandAllowanceReaderWords">limit, hub, brama, gateway, użycie, polecenie, pomiar, odczyt</string>
     <string name="commandAllowanceRecheck">Sprawdź limit ponownie</string>
@@ -11457,7 +11461,7 @@
     <string name="shellGateRecoveryTitle">Skonfiguruj swojego pierwszego oficera na tym komputerze</string>
     <string name="shellGateRunLine">Połącz subskrypcję dla swojego pierwszego oficera na komputerze %1$s. Logowanie odbywa się stąd.</string>
     <string name="shellGateStaysOn">Wybierz komputer, który pozostaje włączony. Inne komputery potrzebują, żeby nie był uśpiony.</string>
-    <string name="shellGateStillNeeds">Twój pierwszy oficer nadal potrzebuje konta, które odpowiada: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter z kluczem API lub Amazon Bedrock z twoim logowaniem AWS.</string>
+    <string name="shellGateStillNeeds">Twój pierwszy oficer nadal potrzebuje konta, które odpowiada: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter z kluczem API, Mistral z kluczem API lub Amazon Bedrock z twoim logowaniem AWS.</string>
     <string name="shellGateTitle">Połącz subskrypcję, aby zacząć</string>
     <string name="shellGateWhere">Gdzie mam mieszkać? Wybierz komputer, który jest włączony możliwie jak najdłużej.</string>
     <string name="shellKeyReminderHint">naciśnij go raz, a to zniknie</string>
