@@ -203,7 +203,7 @@ public struct PhoneTaskFacts: Sendable {
             }
             ?? (running ? PhoneMessages.phoneTaskFactsStatusWorking() : task.activity == "interrupted" ? PhoneMessages.phoneTaskFactsWorkInterrupted()
                 : PhoneMessages.phoneTaskFactsPostureInactive())
-        if task.workPosture?.state == "active" || (task.workPosture == nil && running) {
+        if (task.workPosture?.state == "active" && task.workPosture?.reason != "timed-wait") || (task.workPosture == nil && running) {
             if away != nil { return awayReading("working", nil) }
             let wait = task.workPosture?.state == "active" ? task.workPosture?.reason : nil
             if wait == "checks" && task.workPosture?.batch != nil { return reading("working", reason, wait: "batch") }

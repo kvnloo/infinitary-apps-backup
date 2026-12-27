@@ -9412,6 +9412,110 @@
       }
     },
     {
+      "name": "held until a set time",
+      "row": {
+        "id": "t-3001",
+        "key": "INF-3001",
+        "projectId": "p-har",
+        "parentId": null,
+        "kind": "work",
+        "title": "Chart the outer harbour",
+        "goal": "Chart the outer harbour before the storm.",
+        "priority": 2,
+        "status": "active",
+        "activity": "idle",
+        "workPosture": {
+          "state": "active",
+          "reason": "timed-wait"
+        },
+        "closedReason": null,
+        "startPolicy": "when-ready",
+        "flags": {
+          "blocked": false,
+          "held": false,
+          "needsYou": false,
+          "ready": false
+        },
+        "blockedBy": [],
+        "blocks": [],
+        "children": {
+          "total": 0,
+          "closed": 0
+        },
+        "assignee": "crewmate",
+        "model": null,
+        "tier": null,
+        "repo": {
+          "name": "harbour",
+          "branch": "fm/task-3001"
+        },
+        "delivery": null,
+        "outcomeSummary": null,
+        "waitingCardId": null,
+        "createdAt": 1793982600000,
+        "updatedAt": 1793987940000,
+        "startedAt": 1793983200000,
+        "closedAt": null,
+        "intent": {
+          "goal": "Chart the outer harbour before the storm.",
+          "userWords": "chart the outer harbour before the storm"
+        },
+        "rigor": "standard",
+        "deliverable": "change",
+        "basis": null,
+        "skippedPlanBecause": null,
+        "brief": "",
+        "outcome": null,
+        "modelLabel": null,
+        "cards": [],
+        "events": [],
+        "activityLog": [],
+        "plan": null,
+        "closing": null,
+        "problem": null,
+        "asks": []
+      },
+      "live": null,
+      "bar": {
+        "end": "stop-task",
+        "next": null,
+        "blocked": false
+      },
+      "pillTone": "neutral",
+      "status": {
+        "mark": "idle",
+        "word": "Idle",
+        "reason": "Waiting to continue automatically"
+      },
+      "notice": null,
+      "tabs": [
+        {
+          "kind": "info",
+          "label": "Info"
+        },
+        {
+          "kind": "crewmate",
+          "label": "Crewmate"
+        }
+      ],
+      "files": {
+        "files": [],
+        "pictures": [],
+        "recordings": [],
+        "sounds": [],
+        "count": 0
+      },
+      "crew": "idle",
+      "attention": null,
+      "closed": null,
+      "fold": "Your 1 message",
+      "asks": [],
+      "drop": {
+        "refusal": null,
+        "question": "Drop INF-3001? It ends the task and keeps a copy of its unfinished work."
+      }
+    },
+    {
       "name": "a lone job wait",
       "row": {
         "id": "t-3001",

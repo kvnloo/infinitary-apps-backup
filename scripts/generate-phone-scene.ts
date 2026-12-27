@@ -998,6 +998,7 @@ try {
       ["held by a gate after starting", { activity: "idle", workPosture: { state: "idle", reason: "inactive" }, hold: { title: "Held for the tide", text: "It goes on at high tide." } }, null],
       ["standing waits with no times", { activity: "idle", workPosture: { state: "idle", reason: "timed-wait" },
         waits: [wait("w-1", "job", "Sounding job"), wait("w-2", "start", "Start at the tide")] }, null],
+      ["held until a set time", { activity: "idle", workPosture: { state: "active", reason: "timed-wait" } }, null],
       ["a lone job wait", { activity: "idle", workPosture: { state: "active", reason: "job" }, waits: [wait("w-3", "job", "Sounding job")] }, null],
       ["a decision wait beside its card", { activity: "idle", workPosture: { state: "idle", reason: "captain" }, waitingCardId: "card-3001-b",
         waits: [wait("w-4", "decision", "Your answer")] }, null],

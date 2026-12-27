@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "held-until-time-counts-idle",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "A task held until a set time no longer counts as working",
+      "body": "A task waiting for a set time now shows the idle mark and counts as idle in the Tasks header, the top bar and the phone apps. Before, it counted as working although nothing was running.",
+      "noPicture": "The existing idle mark and counts are unchanged; only which tasks they cover differs.",
+      "noDocsSite": "The docs site does not say that a timed wait counts as working.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

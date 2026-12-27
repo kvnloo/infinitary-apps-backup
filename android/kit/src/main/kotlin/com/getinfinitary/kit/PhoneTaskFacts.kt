@@ -230,7 +230,7 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
                 task.activity == "interrupted" -> PhoneMessages.phoneTaskFactsWorkInterrupted()
                 else -> PhoneMessages.phoneTaskFactsPostureInactive()
             }
-            if (task.workPosture?.state == "active" || (task.workPosture == null && running)) {
+            if ((task.workPosture?.state == "active" && task.workPosture.reason != "timed-wait") || (task.workPosture == null && running)) {
                 if (away != null) return awayReading("working", null)
                 val wait = if (task.workPosture?.state == "active") task.workPosture.reason else null
                 if (wait == "checks" && task.workPosture?.batch != null) return reading("working", reason, wait = "batch")

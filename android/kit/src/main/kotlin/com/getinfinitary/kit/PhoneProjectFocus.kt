@@ -71,7 +71,7 @@ object PhoneProjectFocus {
         if (!countsAsWorking(task)) return null
         // Open work counts as working only while the first mate holds it.
         if (task.status == "open") return Light.now
-        task.workPosture?.let { posture -> return if (posture.state == "active" && posture.reason != "checks") Light.now else Light.idle }
+        task.workPosture?.let { posture -> return if (posture.state == "active" && posture.reason != "checks" && posture.reason != "timed-wait") Light.now else Light.idle }
         return if (task.activity == "running" || task.activity == "starting") Light.now else Light.idle
     }
 

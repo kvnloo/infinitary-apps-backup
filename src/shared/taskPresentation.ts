@@ -281,7 +281,7 @@ export function taskStatusOf(task: TaskStatusInput, now = Date.now()): TaskStatu
             ? m.taskStatusWorkInterrupted()
             : m.taskPostureInactive();
   if (
-    task.workPosture?.state === "active" ||
+    (task.workPosture?.state === "active" && task.workPosture.reason !== "timed-wait") ||
     (!task.workPosture && (task.activity === "running" || task.activity === "starting"))
   ) {
     if (away) return awayReading("working", null);

@@ -94,7 +94,7 @@ public enum PhoneProjectFocus {
         guard countsAsWorking(task, group: group) else { return nil }
         // Open work counts as working only while the first mate holds it.
         if task.status == "open" { return .now }
-        if let posture = task.workPosture { return posture.state == "active" && posture.reason != "checks" ? .now : .idle }
+        if let posture = task.workPosture { return posture.state == "active" && posture.reason != "checks" && posture.reason != "timed-wait" ? .now : .idle }
         return task.activity == "running" || task.activity == "starting" ? .now : .idle
     }
 

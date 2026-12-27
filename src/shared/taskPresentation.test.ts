@@ -207,7 +207,7 @@ describe("one task status", () => {
     const job = read({ status: "active", workPosture: { state: "active", reason: "job" } });
     expect(job).toMatchObject({ mark: "working", word: "Working", wait: "job" });
     expect(taskStatusLabel(job)).toBe("Working · Background work continues");
-    for (const reason of ["turn", "guidance", "settlement", "timed-wait"] as const)
+    for (const reason of ["turn", "guidance", "settlement"] as const)
       expect(
         read({ status: "active", workPosture: { state: "active", reason } }),
       ).not.toHaveProperty("wait");
@@ -215,6 +215,16 @@ describe("one task status", () => {
       expect(read({ status: "active", workPosture: { state: "idle", reason } })).not.toHaveProperty(
         "wait",
       );
+  });
+  // Issue #1174: the row mark agrees with the counts, where a task held until a set time is idle.
+  it("marks a task held until a set time as idle", () => {
+    expect(
+      read({
+        status: "active",
+        activity: "idle",
+        workPosture: { state: "active", reason: "timed-wait" },
+      }),
+    ).toMatchObject({ mark: "idle", word: "Idle", reason: "Waiting to continue automatically" });
   });
   // INF-38 (INF-1137 friction 5, "should they resume?"): a started crewmate
   // idle on other work names that work and, when known, when the wait was
