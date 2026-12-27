@@ -344,12 +344,21 @@ describe("skills the captain names reach the crewmate (issue 1387)", () => {
     if ("refused" in started) throw new Error(started.refused);
     for (const title of [PRIVACY.title, GUARD.title])
       expect(h.tasks.list().find((row) => row.title === title)?.intent?.skills).toEqual(skills);
-    // The part that starts first reads them into its brief; the planner's
-    // working copy holds no deploy skill, so the brief says it is not served.
-    await vi.waitFor(() => expect(h.crewmate.promptCalls).toHaveLength(2));
-    expect(h.crewmate.promptCalls[1]).toContain("The captain also named the skill deploy");
-    const first = h.tasks.list().find((row) => row.title === PRIVACY.title);
-    if (first) await h.supervisor.sessions.interruptCrewmate(first.id, "cancel");
+    // Each part that starts reads them into its brief; the planner's working
+    // copy holds no deploy skill, so the brief says it is not served.
+    const startedParts = () =>
+      h.tasks.list().filter((row) => row.parentId === h.taskId && row.status === "active");
+    const briefs = () =>
+      // The first prompt is the planner's own brief.
+      h.crewmate.promptCalls
+        .slice(1)
+        .filter((text) => text.includes("The captain also named the skill deploy"));
+    await vi.waitFor(() => {
+      expect(startedParts().length).toBeGreaterThan(0);
+      expect(briefs()).toHaveLength(startedParts().length);
+    });
+    for (const part of startedParts())
+      await h.supervisor.sessions.interruptCrewmate(part.id, "cancel");
     await tick();
   });
 });

@@ -8,7 +8,6 @@ import { type AppToolWordsMode, withAppToolWords } from "../axi/appToolWords";
 import type { OrderTooLongError } from "../connection/orderFrame";
 import type { CrewFolders } from "../prompts/crewGuides";
 import type { ServedSkillPlace } from "../session/namedSkills";
-import type { NamedSkillReads } from "./servedSkills";
 import type { OpenReads } from "../session/openReads";
 import type { BackgroundJobName, ModelSession } from "../session/session";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -21,6 +20,7 @@ import type { CrewmateSpec } from "./crewSession";
 import type { CrewTurn } from "./crewTurn";
 import type { WakeWithdrawn } from "./reportWakes";
 import type { ReviewRead } from "./reviewHandoff";
+import type { NamedSkillReads } from "./servedSkills";
 import type { ModelWaitCause } from "./taskMoves";
 
 /**
