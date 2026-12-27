@@ -8,7 +8,7 @@ import {
 } from "../session/namedSkills";
 import type { InboxRow } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
-import { mapGuidance, type WakeFacts } from "./wakes";
+import { mapGuidance, type WakeBody, type WakeFacts } from "./wakes";
 
 /**
  * Where the skills the captain named reach a crewmate (issue 1387): those a
@@ -54,11 +54,44 @@ export function tabLineOf(facts: WakeFacts): TabLine | undefined {
   return line;
 }
 
+/** A Crewmate tab line's `through`, which its steer's record keeps beside the captain's words. */
+export function tabLineThrough(body: WakeBody): { through?: string } {
+  return typeof body !== "string" && body.facts.kind === "crewmate-tab-line" && body.facts.through
+    ? { through: body.facts.through }
+    : {};
+}
+
+/**
+ * Reads the skills a Crewmate tab line names into its task's open session
+ * before the line is queued, so the turn that serves it finds their text
+ * already read; a closed task reads them when its conversation opens.
+ */
+export async function readTabLineSkills(
+  task: { skillPlace?: ServedSkillPlace; namedSkills?: NamedSkillReads } | undefined,
+  line: { words: string; captainText: string; through: string | undefined },
+): Promise<void> {
+  const { through, ...words } = line;
+  const named = tabLineSkills({ ...words, ...(through ? { through } : {}) });
+  if (task?.skillPlace && named.length > 0)
+    task.namedSkills = await readNamedSkills(task.namedSkills, named, task.skillPlace);
+}
+
+/** `message` with the text of the skills its Crewmate tab line names, as `reads` holds them. */
+export function withTabLineSkills(
+  message: string,
+  body: WakeBody,
+  reads: NamedSkillReads | undefined,
+): string {
+  const skills = typeof body !== "string" ? tabLineSkillsText(body.facts, reads) : undefined;
+  return skills ? `${message}\n\n${skills}` : message;
+}
+
 /** Each name the task's Crewmate tab lines named, once, in the order first named. */
 export function tabNames(tabWords: readonly string[]): NamedSkill[] {
   const names = new Map<string, NamedSkill>();
   for (const words of tabWords)
-    for (const skill of skillNamesIn(words)) if (!names.has(skill.name)) names.set(skill.name, skill);
+    for (const skill of skillNamesIn(words))
+      if (!names.has(skill.name)) names.set(skill.name, skill);
   return [...names.values()];
 }
 
@@ -108,7 +141,10 @@ export function tabLineSkillsText(
  * named, with the arguments of its latest naming, keeping only those served:
  * an unmatched name was reported on its own line already.
  */
-function tabNamedSkills(tabWords: readonly string[], reads: NamedSkillReads | undefined): NamedSkill[] {
+function tabNamedSkills(
+  tabWords: readonly string[],
+  reads: NamedSkillReads | undefined,
+): NamedSkill[] {
   const named = new Map<string, NamedSkill>();
   for (const words of tabWords)
     for (const skill of skillNamesIn(words)) {

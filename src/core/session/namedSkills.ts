@@ -160,7 +160,12 @@ export async function resolveNamedSkills(
           : own.text
         : await personalSkillText(dir);
       if (text === "unreadable") return { name: skill.name, notServed: "unreadable" };
-      return { name: skill.name, dir, text, ...(skill.arguments ? { arguments: skill.arguments } : {}) };
+      return {
+        name: skill.name,
+        dir,
+        text,
+        ...(skill.arguments ? { arguments: skill.arguments } : {}),
+      };
     }),
   );
 }

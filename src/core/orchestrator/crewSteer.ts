@@ -53,7 +53,7 @@ import { markNoticesRead } from "./priorityNotice";
 import { foldersBlock } from "./promptContext";
 import { noteSend } from "./repairConversations";
 import { reviewHandoffOf } from "./reportWakes";
-import { readNamedSkills, tabLineSkills, tabLineSkillsText } from "./servedSkills";
+import { readTabLineSkills, tabLineThrough, withTabLineSkills } from "./servedSkills";
 import { describeStatus } from "./settleService";
 import { toldInCrewmateTabLine } from "./threadWords";
 import { moveWaitingCommands } from "./waitingCommands";
@@ -949,12 +949,7 @@ export class CrewSteer {
       ...(words ? { words } : {}),
       ...(handoff ? { handoff } : {}),
       ...(captainText !== undefined ? { captainText } : {}),
-      ...(captainText !== undefined &&
-      typeof body !== "string" &&
-      body.facts.kind === "crewmate-tab-line" &&
-      body.facts.through
-        ? { through: body.facts.through }
-        : {}),
+      ...(captainText !== undefined ? tabLineThrough(body) : {}),
       ...(attachments?.length ? { pictures: attachments } : {}),
       ...(filesBlock ? { filesBlock } : {}),
     };
@@ -1207,9 +1202,7 @@ export class CrewSteer {
         this.announceReach(taskId);
         // The lane serves a row through `withStandingNow`; this native steer
         // skips the lane, so the skills a Crewmate tab line names ride here.
-        const skills =
-          typeof body !== "string" ? tabLineSkillsText(body.facts, task.namedSkills) : undefined;
-        const served = skills ? `${message}\n\n${skills}` : message;
+        const served = withTabLineSkills(message, body, task.namedSkills);
         // Handled when the turn it landed in ends: ack rides turnComplete.
         const steered = this.steerIntoTurn(task, task.session, served + notice, [id], liveImages)
           .then((): SteerDelivery => {
@@ -1719,12 +1712,11 @@ export class CrewSteer {
         ? await crewmateFiles(this.core, taskId, textBlock, kept)
         : undefined;
       const through = askedFromTheCommand() ? THROUGH_THE_COMMAND : undefined;
-      // The open session reads the skills this line names before the line is
-      // queued, so the turn that serves it finds their text already read.
-      const open = this.core.tasks.get(taskId);
-      const named = tabLineSkills({ words: text, captainText: words, ...(through ? { through } : {}) });
-      if (open?.skillPlace && named.length > 0)
-        open.namedSkills = await readNamedSkills(open.namedSkills, named, open.skillPlace);
+      await readTabLineSkills(this.core.tasks.get(taskId), {
+        words: text,
+        captainText: words,
+        through,
+      });
       await this.steerCrewmate(
         taskId,
         {
