@@ -1694,9 +1694,9 @@ while the captain holds the page,
 it says to install Chrome there and return control.
 The crewmate's first look after the return says the same in its words: asking the captain again in this browser cannot help, its report names installing or updating Chrome, and once Chrome is there a stopped and reopened browser uses it.
 An installed browser on that page shows no line.
-In a hidden one, whose page has no `showWindow`, the crewmate's first look after the return says that Google refuses a browser with no window, that asking the captain again in it cannot help,
+In a hidden one (`hidden` on `HostBrowserEngine`), the crewmate's first look after the return says that Google refuses a browser with no window, that asking the captain again in it cannot help,
 and that its report names turning off Hide task browsers, after which a stopped and reopened browser has a window.
-Nothing has shown Google refusing an installed browser with a window, so nothing is said there.
+Nothing has shown Google refusing any other installed browser, so nothing is said there.
 
 ### The person's own browser on a Mac
 
@@ -1742,11 +1742,12 @@ Windows and Linux send a link to the copy of the person's own profile, never to 
 
 Settings › Integrations › Hide task browsers,
 off by default,
-starts an installed Chrome or Edge with no window at all (`--headless=new` in `chromeArguments`,
-`src/main/host/chrome/chromeEngine.ts`),
+starts an installed Chrome or Edge on a Mac or Windows with no window at all (`--headless=new`, `startsHidden` in `src/main/host/chrome/chromeArguments.ts`),
 in an empty profile,
 a fresh one and the kept one alike (outside request #2122).
-A minimized window still shows for an instant when a site opens a second page, and on Linux as the browser opens; a hidden browser shows nothing, on the screen or in the Dock.
+A minimized window still shows for an instant when a site opens a second page; a hidden browser shows nothing, on the screen or in the Dock.
+On Linux they have no window already ("Installed browser engines"), so the setting changes nothing there: headless mode would hide nothing more and have Google refuse its sign-ins.
+A hidden browser's clipboard is its own, as on Linux, so the host carries the captain's paste and copy the same way (`ownClipboard.ts`).
 Everything else on this page holds: the guard, the pictures, the view, taking control, a site's second page and the kept sign-ins.
 The built-in engine never shows its window, so the setting changes nothing there.
 

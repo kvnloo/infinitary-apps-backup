@@ -58,6 +58,14 @@ describe("installed browser compatibility", () => {
       expect(args().filter((arg) => arg.startsWith("--headless"))).toEqual([]);
     },
   );
+
+  // Outside request #1916 left Chrome on Linux with no window already, and Google refuses a headless one.
+  it("starts Chrome on Linux the same way whether or not task browsers are hidden", () => {
+    const args = (hidden: boolean) =>
+      chromeArguments("/scratch/task-browser", "linux", undefined, "chrome", hidden);
+    expect(args(true)).toContain("--ozone-platform=headless");
+    expect(args(true)).toEqual(args(false));
+  });
 });
 
 // INF-16035: on a Mac, and on Linux under ~/.config, Chrome kept a profile's

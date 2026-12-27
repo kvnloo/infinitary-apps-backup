@@ -130,7 +130,8 @@ async function run(profileDir: string, order: readonly Step[]): Promise<Step[]> 
     executable: () => "/stand-in/chrome",
     profileDir,
     downloadsDir: profileDir,
-    platform: "linux",
+    // Chrome on Linux has no window whatever the setting, so a change never restarts it there.
+    platform: "win32",
     env: () => ({}),
     log: () => undefined,
   } as unknown as ChromeEngineOptions);

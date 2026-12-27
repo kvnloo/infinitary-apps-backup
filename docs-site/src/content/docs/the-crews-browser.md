@@ -185,6 +185,7 @@ A link to a listed site in a card or its thread opens in your default browser to
 
 **Hide task browsers** in Settings → **Integrations**, under Private sites, runs task browsers in Chrome and Edge with no window at all.
 It is off until you turn it on, and applies on all your computers.
+On Linux they already run with no window, so it changes nothing there.
 A change applies when the browser next starts, and an open browser stays as it is.
 You still watch it and take control in the task's Browser tab.
 

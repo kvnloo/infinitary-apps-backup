@@ -11,7 +11,9 @@ import { join } from "node:path";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { chromiumTempEnv } from "../../../../tests/helpers/browserChromiumTemp";
 import {
+  captainPress,
   chrome,
+  computerClipboard,
   engine,
   engines,
   local,
@@ -20,6 +22,7 @@ import {
   press,
   secondPages,
   serveChromeEngineSite,
+  shortcut,
   textOf,
   until,
 } from "../../../../tests/helpers/chromeEngineSite";
@@ -411,8 +414,9 @@ describe.skipIf(!chrome)("the disk cache of a profile under the app data folder"
  * Outside issue #2122: with Hide task browsers on, Chrome starts with no
  * window and a task's browser works as before (docs/task-browser.md, "Hidden
  * task browsers"). Chrome itself says which way it started, in its user agent.
+ * On Linux it has no window either way (chromeEngine.linuxDesktop.integration.test.ts).
  */
-describe.skipIf(!chrome)("a hidden task browser", () => {
+describe.skipIf(!chrome || process.platform === "linux")("a hidden task browser", () => {
   const started = async (page: HostBrowserPage): Promise<"hidden" | "with a window"> => {
     await page.load(local("/facts"));
     const facts = JSON.parse((await until(() => textOf(page, "webdriver"))) ?? "{}");
@@ -437,6 +441,24 @@ describe.skipIf(!chrome)("a hidden task browser", () => {
     await press(page, "Open");
     const second = await until(() => secondPages[0]);
     await until(() => second.title() === "Second" || undefined);
+    page.close();
+  });
+
+  it("pastes what the person copied elsewhere and copies back out", async () => {
+    const { held, clipboard } = computerClipboard({ text: "Friday at nine", html: "", png: "" });
+    const { open } = await opening();
+    const page = await engine(undefined, undefined, undefined, undefined, clipboard).open({
+      ...open,
+      hidden: true,
+    });
+    await page.load(local("/clip"));
+    page.allowCopies();
+    await press(page, "Notes", "textbox");
+    await shortcut(page, "v", "paste");
+    expect(await until(() => textOf(page, "pasted text"))).toContain("Friday at nine");
+    held.text = "";
+    await captainPress(page, "Copy the link");
+    await until(() => held.text === "from the button" || undefined);
     page.close();
   });
 

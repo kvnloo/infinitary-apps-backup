@@ -185,6 +185,7 @@ Ein Link zu einer eingetragenen Website in einer Karte oder ihrem Verlauf öffne
 
 **Aufgabenbrowser ausblenden** in den Einstellungen → **Integrationen**, unter „Private Websites“, lässt Aufgabenbrowser in Chrome und Edge ganz ohne Fenster laufen.
 Die Einstellung ist aus, bis du sie einschaltest, und gilt auf allen deinen Computern.
+Unter Linux laufen sie ohnehin ohne Fenster, dort ändert die Einstellung also nichts.
 Eine Änderung gilt, wenn der Browser das nächste Mal startet, und ein offener Browser bleibt, wie er ist.
 Du kannst ihm weiterhin im Browser-Tab der Aufgabe zusehen und die Steuerung übernehmen.
 

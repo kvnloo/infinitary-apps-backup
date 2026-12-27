@@ -9,8 +9,8 @@ import { type FakePage, harness } from "../../../tests/helpers/taskBrowserStandI
  * Google's "This browser or app may not be secure" page, and the step stayed
  * blocked with nothing from Infinitary saying why or what to do. INF-12544
  * reproduced it on the built-in engine only; Google accepts the installed
- * Google Chrome with a window. Outside issue #2122's check met the same
- * refusal in a Chrome with no window. The addresses are the ones Google served in that run.
+ * Google Chrome. Outside issue #2122's check met the same
+ * refusal in a headless Chrome. The addresses are the ones Google served in that run.
  */
 
 const SIGN_IN =
@@ -20,12 +20,11 @@ const REJECTED =
 const BUILT_IN: HostBrowserEngine = { kind: "built-in", fallback: "not-installed" };
 const CHROME: HostBrowserEngine = { kind: "chrome", version: "158.0.8127.108" };
 
-async function held(engine: HostBrowserEngine, { hidden = false } = {}) {
+async function held(engine: HostBrowserEngine) {
   const h = harness({ engine });
   const browser = h.browsers.forTask("t1");
   await browser.navigate({ url: SIGN_IN });
   const page = h.pages[0] as FakePage;
-  if (engine.kind !== "built-in" && !hidden) page.showWindow = async () => undefined;
   const handle = { session: h.browsers.session, generation: 1 };
   expect(await h.browsers.takeControl("t1", handle)).toEqual({ ok: true });
   return { ...h, browser, page, handle };
@@ -66,7 +65,11 @@ describe("Google's refusal of a sign-in in a task's browser", () => {
   });
 
   it("tells the crewmate that a hidden Chrome is refused too, and that Hide task browsers is the way", async () => {
-    const { browsers, browser, page, handle } = await held(CHROME, { hidden: true });
+    const { browsers, browser, page, handle } = await held({
+      kind: "chrome",
+      version: "158.0.8127.108",
+      hidden: true,
+    });
     googleAnswers(page, REJECTED);
     // The view's line says to install Chrome, which is not the way here.
     expect(browsers.fact("t1")).not.toHaveProperty("googleRefused");

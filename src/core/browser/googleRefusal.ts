@@ -1,5 +1,5 @@
 import { HERE } from "@shared/deviceNames";
-import type { HostBrowserPage } from "../host";
+import type { HostBrowserEngine } from "../host";
 import { browserCommand } from "./commandWords";
 
 /**
@@ -11,22 +11,20 @@ const REJECTED_PATH = /^(?:\/v\d+)?\/signin\/rejected(?:\/|$)/;
 
 /**
  * Which kind of browser Google is refusing a sign-in in, while a page rests
- * on its refusal (docs/task-browser.md, "Google's sign-in"). `first` is the
- * browser's first page, the one that names its engine. Google refuses a
+ * on its refusal (docs/task-browser.md, "Google's sign-in"). Google refuses a
  * browser built into an app at the address step whatever Infinitary does, so
  * the built-in engine never poses as Google Chrome: the way out is the
- * installed Chrome, which Google accepts with a window. It refuses that one
- * too while Hide task browsers starts it without, which an installed engine's
- * page shows by having no `showWindow`. Nothing has shown Google refusing one
- * with a window, so that is not claimed.
+ * installed Chrome, which Google accepts. It refuses that one too while Hide
+ * task browsers starts it headless. Nothing has shown Google refusing any
+ * other installed browser, so that is not claimed.
  */
 export function googleRefusalIn(
   url: string,
-  first: Pick<HostBrowserPage, "engine" | "showWindow"> | undefined,
+  engine: HostBrowserEngine | undefined,
 ): "built-in" | "hidden" | undefined {
-  if (!first?.engine || !onRefusalPage(url)) return undefined;
-  if (first.engine.kind === "built-in") return "built-in";
-  return first.showWindow ? undefined : "hidden";
+  if (!engine || !onRefusalPage(url)) return undefined;
+  if (engine.kind === "built-in") return "built-in";
+  return engine.hidden ? "hidden" : undefined;
 }
 
 function onRefusalPage(url: string): boolean {

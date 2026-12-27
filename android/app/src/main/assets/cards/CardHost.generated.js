@@ -17611,6 +17611,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     runbook: true,
     "runbook-copy": true,
     "personal-resources": true,
+    "hidden-browsers": true,
     "window-wash": true,
     "window-size": true,
     "crew-model-names": true,

@@ -185,6 +185,7 @@ Un lien vers un site listé dans une carte ou dans son fil s’ouvre aussi dans 
 
 **Masquer les navigateurs des tâches**, dans Réglages → **Intégrations**, sous Sites privés, fait fonctionner les navigateurs des tâches dans Chrome et Edge sans aucune fenêtre.
 Le réglage est désactivé tant que vous ne l’activez pas, et s’applique sur tous vos ordinateurs.
+Sous Linux, ils fonctionnent déjà sans fenêtre, le réglage n’y change donc rien.
 Un changement s’applique au prochain démarrage du navigateur, et un navigateur ouvert reste tel quel.
 Vous pouvez toujours le regarder et prendre le contrôle dans l’onglet Navigateur de la tâche.
 

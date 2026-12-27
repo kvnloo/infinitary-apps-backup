@@ -486,7 +486,7 @@ export class TaskBrowsers {
           }
         : {}),
       ...this.blockOf(browser),
-      ...(googleRefusalIn(addressOf(browser, browser.current), browser.pages[0]?.page) ===
+      ...(googleRefusalIn(addressOf(browser, browser.current), browser.pages[0]?.page.engine) ===
       "built-in"
         ? { googleRefused: true as const }
         : {}),

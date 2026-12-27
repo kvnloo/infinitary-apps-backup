@@ -18,7 +18,7 @@ import type {
 import { processRoots } from "@core/placed/processRoots";
 import { AskGrants, type ComputerClipboard, cookieUrl, type OwnClipboard } from "../pageProtocol";
 import { CdpPipe } from "./cdpPipe";
-import { chromeArguments, windowless } from "./chromeArguments";
+import { chromeArguments, startsHidden, windowless } from "./chromeArguments";
 import { type ChromeDock, createChromeDock } from "./chromeDock";
 import { type ChromePage, type ChromePageInput, driveChromePage } from "./chromePage";
 import type { InstalledBrowserPolicy } from "./chromePolicy";
@@ -1022,14 +1022,6 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
       .catch(() => undefined);
   };
 
-  /**
-   * Whether the person's Hide task browsers changes how Chrome starts: never
-   * where every Chrome is windowless already, since headless mode would only
-   * have Google refuse its sign-ins (docs/task-browser.md, "Hidden task browsers").
-   */
-  const hides = (asked: boolean | undefined): boolean =>
-    asked === true && !windowless(options.platform);
-
   /** Whether this Chrome has no window on the desktop, and so a clipboard of its own. */
   const noWindow = (state: Running): boolean => state.hidden || windowless(options.platform);
 
@@ -1087,9 +1079,7 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
     targetId: string,
     sessionId: string,
   ): Pick<ChromePageInput, "showWindow"> =>
-    noWindow(state)
-      ? {}
-      : { showWindow: (shown) => showWindow(state, targetId, sessionId, shown) };
+    noWindow(state) ? {} : { showWindow: (shown) => showWindow(state, targetId, sessionId, shown) };
 
   const grantsOf = (state: Running, context: () => Context | undefined): AskGrants =>
     new AskGrants(async (permission, origin, granted) => {
@@ -1188,7 +1178,7 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
 
   const open = async (input: HostBrowserOpen): Promise<HostBrowserPage> => {
     opening += 1;
-    const hidden = hides(input.hidden);
+    const hidden = startsHidden(input.hidden, options.platform);
     let state: Running | undefined;
     let context: Context | undefined;
     const opened = (async (): Promise<ChromePage> => {
@@ -1533,7 +1523,7 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
     opening += 1;
     let state: Running | undefined;
     try {
-      state = await ensure(hides(hidden));
+      state = await ensure(startsHidden(hidden, options.platform));
       const cookies = contextCookies(state.pipe, undefined);
       await cookies.remove(pick(await cookies.all()));
       if (origins.length > 0) await clearOrigins(state, origins);

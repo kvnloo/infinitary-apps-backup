@@ -185,6 +185,7 @@ Un enlace a un sitio de la lista en una tarjeta o en su hilo también se abre en
 
 **Ocultar los navegadores de tareas**, en Configuración → **Integraciones**, debajo de Sitios privados, hace que los navegadores de tareas en Chrome y Edge funcionen sin ninguna ventana.
 Está desactivado hasta que lo actives, y se aplica en todas tus computadoras.
+En Linux ya funcionan sin ventana, así que ahí no cambia nada.
 Un cambio se aplica la próxima vez que se inicia el navegador, y un navegador abierto sigue como está.
 Puedes seguir viéndolo y tomar el control en la pestaña Navegador de la tarea.
 

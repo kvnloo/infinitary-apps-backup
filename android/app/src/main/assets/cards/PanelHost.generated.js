@@ -6542,6 +6542,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     runbook: true,
     "runbook-copy": true,
     "personal-resources": true,
+    "hidden-browsers": true,
     "window-wash": true,
     "window-size": true,
     "crew-model-names": true,

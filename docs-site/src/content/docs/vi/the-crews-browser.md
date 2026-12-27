@@ -185,6 +185,7 @@ Một liên kết đến trang đã liệt kê trong thẻ hoặc trong chuỗi 
 
 **Ẩn trình duyệt tác vụ** trong Cài đặt → **Tích hợp**, dưới Trang riêng tư, cho trình duyệt tác vụ trong Chrome và Edge chạy hoàn toàn không có cửa sổ.
 Tùy chọn này tắt cho đến khi bạn bật, và áp dụng trên mọi máy tính của bạn.
+Trên Linux, chúng vốn đã chạy không có cửa sổ, nên tùy chọn này không thay đổi gì ở đó.
 Thay đổi áp dụng khi trình duyệt khởi động lần tới, còn trình duyệt đang mở vẫn giữ nguyên.
 Bạn vẫn xem và điều khiển nó trong thẻ Trình duyệt của tác vụ.
 

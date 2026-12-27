@@ -218,7 +218,10 @@ export class BrowserControl {
       // A page left on an address the browser refuses, such as a sign-in's
       // return to a program on this computer, says why in the first look.
       const block = this.core.pageBlockOf(browser);
-      const google = googleRefusalIn(addressOf(browser, browser.current), browser.pages[0]?.page);
+      const google = googleRefusalIn(
+        addressOf(browser, browser.current),
+        browser.pages[0]?.page.engine,
+      );
       browser.request = undefined;
       browser.returns += 1;
       // The newest return decides, after any move of its own to another profile.

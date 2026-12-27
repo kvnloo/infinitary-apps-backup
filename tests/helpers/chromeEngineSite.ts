@@ -20,6 +20,7 @@ import type {
 } from "../../src/core/host";
 import { type ChromeEngine, createChromeEngine } from "../../src/main/host/chrome/chromeEngine";
 import { findInstalledBrowser } from "../../src/main/host/chrome/findChrome";
+import type { ClipboardForms, ComputerClipboard } from "../../src/main/host/pageProtocol";
 import { chromiumTempEnv } from "./browserChromiumTemp";
 import { scratchDir } from "./scratchDirs";
 
@@ -59,6 +60,36 @@ export const NO_CLIPBOARD = {
   read: () => ({ text: "", html: "", png: "" }),
   write: () => undefined,
 };
+
+/** A computer's clipboard as a person's programs fill and read it. */
+export function computerClipboard(held: ClipboardForms) {
+  const clipboard: ComputerClipboard = {
+    readText: () => held.text,
+    keep: () => undefined,
+    clear: () => Object.assign(held, { text: "", html: "", png: "" }),
+    empty: () => !held.text && !held.html && !held.png,
+    read: () => ({ ...held }),
+    write: (forms) => Object.assign(held, forms),
+  };
+  return { held, clipboard };
+}
+
+/** The captain's shortcut as the view sends it: Ctrl with a letter, and what it does. */
+export async function shortcut(
+  page: HostBrowserPage,
+  letter: string,
+  command?: "copy" | "paste" | "selectAll",
+): Promise<void> {
+  const key = {
+    kind: "key",
+    key: letter,
+    code: `Key${letter.toUpperCase()}`,
+    keyCode: letter.toUpperCase().charCodeAt(0),
+    modifiers: 2,
+  } as const;
+  await page.input({ ...key, type: "down", ...(command ? { command } : {}) });
+  await page.input({ ...key, type: "up" });
+}
 
 /** Each clipboard call a site makes, by where it takes the call from. */
 export const CLIPBOARD_CASES = ["readText", "read", "writeText", "write"].flatMap((call) =>
@@ -367,6 +398,7 @@ export function engine(
   kept?: { kept: true },
   claims?: (url: string) => boolean,
   ownBrowser?: (url: string | undefined) => void,
+  clipboard: ComputerClipboard = NO_CLIPBOARD,
 ): ChromeEngine {
   const made = createChromeEngine({
     ...kept,
@@ -379,7 +411,7 @@ export function engine(
     // What Chrome leaves in its own temporary folder goes with the run's
     // Chromium folder (tests/helpers/browserChromiumTemp.ts).
     env: chromiumTempEnv,
-    clipboard: NO_CLIPBOARD,
+    clipboard,
     log: () => undefined,
   });
   engines.push(made);

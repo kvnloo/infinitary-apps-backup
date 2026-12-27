@@ -301841,6 +301841,111 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `Taking over...`;
   }
+  function settingsTaskBrowsersHiddenLead() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعمل متصفحات المهام في Chrome وEdge دون نافذة على كل حواسيبك.`;
+      case "cs":
+        return `Prohlížeče úkolů v Chromu a Edgi běží bez okna na všech vašich počítačích.`;
+      case "de":
+        return `Aufgabenbrowser in Chrome und Edge laufen auf all deinen Computern ohne Fenster.`;
+      case "es":
+        return `Los navegadores de tareas en Chrome y Edge funcionan sin ventana en todas tus computadoras.`;
+      case "fr":
+        return `Les navigateurs des tâches dans Chrome et Edge fonctionnent sans fenêtre sur tous vos ordinateurs.`;
+      case "ja":
+        return `Chrome と Edge のタスクのブラウザーは、すべてのコンピューターでウインドウなしで動きます。`;
+      case "ko":
+        return `Chrome과 Edge의 작업 브라우저가 내 모든 컴퓨터에서 창 없이 실행돼요.`;
+      case "pl":
+        return `Przeglądarki zadań w Chrome i Edge działają bez okna na wszystkich twoich komputerach.`;
+      case "pt-BR":
+        return `Os navegadores das tarefas no Chrome e no Edge funcionam sem janela em todos os seus computadores.`;
+      case "ru":
+        return `Браузеры задач в Chrome и Edge работают без окна на всех ваших компьютерах.`;
+      case "vi":
+        return `Trình duyệt tác vụ trong Chrome và Edge chạy không có cửa sổ trên tất cả máy tính của bạn.`;
+      case "zh-Hans":
+        return `Chrome 和 Edge 中的任务浏览器在你的所有电脑上运行时都不显示窗口。`;
+      case "zh-Hant":
+        return `Chrome 和 Edge 中的任務瀏覽器在你的所有電腦上執行時都不顯示視窗。`;
+      case "en-XA":
+        return `[Ţášķ ƀŕöŵšéŕš îñ Çĥŕöɱé áñð Éðĝé ŕûñ ŵîţĥöûţ á ŵîñðöŵ, öñ áļļ ýöûŕ çöɱþûţéŕš. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Task browsers in Chrome and Edge run without a window, on all your computers.‬`;
+    }
+    return `Task browsers in Chrome and Edge run without a window, on all your computers.`;
+  }
+  function settingsTaskBrowsersHiddenNote() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يسري التغيير عند بدء المتصفح في المرة التالية. وأثناء إخفائه يرفض Google أي تسجيل دخول جديد، وقد ترفض مواقع أخرى المتصفح، ولا تتوفر مفاتيح المرور.`;
+      case "cs":
+        return `Změna se projeví při příštím spuštění prohlížeče. Když je prohlížeč skrytý, Google odmítne nové přihlášení, další weby ho mohou odmítnout také a přístupové klíče nejsou dostupné.`;
+      case "de":
+        return `Eine Änderung gilt, wenn der Browser das nächste Mal startet. Solange er ausgeblendet ist, lehnt Google eine neue Anmeldung ab, andere Websites lehnen den Browser vielleicht ab, und Passkeys sind nicht verfügbar.`;
+      case "es":
+        return `Un cambio se aplica la próxima vez que se inicia el navegador. Mientras está oculto, Google rechaza un nuevo inicio de sesión, otros sitios pueden rechazar el navegador y las llaves de acceso no están disponibles.`;
+      case "fr":
+        return `Un changement s’applique au prochain démarrage du navigateur. Tant qu’il est masqué, Google refuse toute nouvelle connexion, d’autres sites peuvent refuser le navigateur et les clés d’accès ne sont pas disponibles.`;
+      case "ja":
+        return `変更は、次にブラウザーが起動したときに適用されます。隠れている間、Google は新しいサインインを拒否し、ほかのサイトもブラウザーを拒否することがあり、パスキーは使えません。`;
+      case "ko":
+        return `변경 사항은 브라우저가 다음에 시작될 때 적용돼요. 숨겨진 동안에는 Google이 새 로그인을 거부하고, 다른 사이트도 브라우저를 거부할 수 있으며, 패스키를 쓸 수 없어요.`;
+      case "pl":
+        return `Zmiana zadziała przy następnym uruchomieniu przeglądarki. Gdy jest ukryta, Google odrzuca nowe logowanie, inne strony mogą odrzucić przeglądarkę, a klucze dostępu są niedostępne.`;
+      case "pt-BR":
+        return `Uma mudança vale na próxima vez que o navegador iniciar. Enquanto ele está oculto, o Google recusa um novo login, outros sites podem recusar o navegador e as chaves de acesso não ficam disponíveis.`;
+      case "ru":
+        return `Изменение вступит в силу при следующем запуске браузера. Пока он скрыт, Google отклоняет новый вход, другие сайты тоже могут отклонить браузер, а ключи доступа недоступны.`;
+      case "vi":
+        return `Thay đổi áp dụng khi trình duyệt khởi động lần tới. Khi trình duyệt bị ẩn, Google từ chối lần đăng nhập mới, các trang khác có thể từ chối trình duyệt và không dùng được passkey.`;
+      case "zh-Hans":
+        return `更改会在浏览器下次启动时生效。隐藏期间，Google 会拒绝新的登录，其他网站也可能拒绝该浏览器，并且无法使用通行密钥。`;
+      case "zh-Hant":
+        return `變更會在瀏覽器下次啟動時生效。隱藏期間，Google 會拒絕新的登入，其他網站也可能拒絕該瀏覽器，並且無法使用密碼金鑰。`;
+      case "en-XA":
+        return `[Å çĥáñĝé áþþļîéš ŵĥéñ ţĥé ƀŕöŵšéŕ ñéẋţ šţáŕţš. Ŵĥîļé îţ îš ĥîððéñ, Ĝööĝļé ŕéƒûšéš á ñéŵ šîĝñ-îñ, öţĥéŕ šîţéš ɱáý ŕéƒûšé ţĥé ƀŕöŵšéŕ, áñð þáššķéýš áŕé ûñáṽáîļáƀļé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A change applies when the browser next starts. While it is hidden, Google refuses a new sign-in, other sites may refuse the browser, and passkeys are unavailable.‬`;
+    }
+    return `A change applies when the browser next starts. While it is hidden, Google refuses a new sign-in, other sites may refuse the browser, and passkeys are unavailable.`;
+  }
+  function settingsTaskBrowsersHiddenTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إخفاء متصفحات المهام`;
+      case "cs":
+        return `Skrýt prohlížeče úkolů`;
+      case "de":
+        return `Aufgabenbrowser ausblenden`;
+      case "es":
+        return `Ocultar los navegadores de tareas`;
+      case "fr":
+        return `Masquer les navigateurs des tâches`;
+      case "ja":
+        return `タスクのブラウザーを隠す`;
+      case "ko":
+        return `작업 브라우저 숨기기`;
+      case "pl":
+        return `Ukryj przeglądarki zadań`;
+      case "pt-BR":
+        return `Ocultar os navegadores das tarefas`;
+      case "ru":
+        return `Скрывать браузеры задач`;
+      case "vi":
+        return `Ẩn trình duyệt tác vụ`;
+      case "zh-Hans":
+        return `隐藏任务浏览器`;
+      case "zh-Hant":
+        return `隱藏任務瀏覽器`;
+      case "en-XA":
+        return `[Ĥîðé ţášķ ƀŕöŵšéŕš ~~~~~~]`;
+      case "ar-XB":
+        return `‮Hide task browsers‬`;
+    }
+    return `Hide task browsers`;
+  }
   function settingsTwoHomes() {
     switch (currentLanguage()) {
       case "ar":
@@ -370576,6 +370681,9 @@ var PhoneCardCatalog = (function(exports) {
     settingsTakeOverSay,
     settingsTakeOverSlept,
     settingsTakeOverTaking,
+    settingsTaskBrowsersHiddenLead,
+    settingsTaskBrowsersHiddenNote,
+    settingsTaskBrowsersHiddenTitle,
     settingsTwoHomes,
     settingsTwoHomesNamed,
     settingsTwoHomesStay,
@@ -380026,6 +380134,9 @@ var PhoneCardCatalog = (function(exports) {
     "settingsTakeOverSay": ["name", "when"],
     "settingsTakeOverSlept": ["name"],
     "settingsTakeOverTaking": [],
+    "settingsTaskBrowsersHiddenLead": [],
+    "settingsTaskBrowsersHiddenNote": [],
+    "settingsTaskBrowsersHiddenTitle": [],
     "settingsTwoHomes": [],
     "settingsTwoHomesNamed": ["other"],
     "settingsTwoHomesStay": ["name"],
@@ -389481,6 +389592,9 @@ var PhoneCardCatalog = (function(exports) {
     settingsTakeOverSay,
     settingsTakeOverSlept,
     settingsTakeOverTaking,
+    settingsTaskBrowsersHiddenLead,
+    settingsTaskBrowsersHiddenNote,
+    settingsTaskBrowsersHiddenTitle,
     settingsTwoHomes,
     settingsTwoHomesNamed,
     settingsTwoHomesStay,

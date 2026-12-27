@@ -185,6 +185,7 @@ Um link para um site da lista em um cartão ou na conversa dele também abre no 
 
 **Ocultar os navegadores das tarefas**, em Ajustes → **Integrações**, abaixo de Sites privados, faz os navegadores das tarefas no Chrome e no Edge funcionarem sem janela nenhuma.
 Fica desativado até você ativar, e vale em todos os seus computadores.
+No Linux eles já funcionam sem janela, então ali a opção não muda nada.
 Uma mudança vale na próxima vez que o navegador iniciar, e um navegador aberto continua como está.
 Você continua podendo assistir e assumir o controle na aba Navegador da tarefa.
 
