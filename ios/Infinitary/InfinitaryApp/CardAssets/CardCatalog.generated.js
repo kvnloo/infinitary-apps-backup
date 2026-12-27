@@ -246171,37 +246171,37 @@ var PhoneCardCatalog = (function(exports) {
   function settingsHooksDescription() {
     switch (currentLanguage()) {
       case "ar":
-        return `شغّل خطافات Claude Code الخاصة بك قبل كل استدعاء من أفراد الطاقم وبعده.`;
+        return `شغّل خطافات Claude Code الخاصة بك قبل كل استدعاء من أفراد الطاقم وبعده، وقبل أن ينهي فرد الطاقم عمله.`;
       case "cs":
-        return `Spouštějte vlastní hooky Claude Code před každým voláním člena posádky a po něm.`;
+        return `Spouštějte vlastní hooky Claude Code před každým voláním člena posádky a po něm a také než člen posádky skončí.`;
       case "de":
-        return `Führ deine eigenen Claude-Code-Hooks vor und nach jedem Aufruf eines Crewmitglieds aus.`;
+        return `Führ deine eigenen Claude-Code-Hooks vor und nach jedem Aufruf eines Crewmitglieds aus und bevor ein Crewmitglied fertig ist.`;
       case "es":
-        return `Ejecuta tus propios hooks de Claude Code antes y después de cada llamada de un tripulante.`;
+        return `Ejecuta tus propios hooks de Claude Code antes y después de cada llamada de un tripulante, y antes de que un tripulante termine.`;
       case "fr":
-        return `Exécutez vos propres hooks Claude Code avant et après chaque appel d’un équipier.`;
+        return `Exécutez vos propres hooks Claude Code avant et après chaque appel d’un équipier, et avant qu’un équipier termine.`;
       case "ja":
-        return `乗組員の呼び出しの前後に、自分の Claude Code フックを実行します。`;
+        return `乗組員の呼び出しの前後と、乗組員が完了する前に、自分の Claude Code フックを実行します。`;
       case "ko":
-        return `선원의 각 호출 전후에 직접 만든 Claude Code 훅을 실행해요.`;
+        return `선원의 각 호출 전후와 선원이 마치기 전에 직접 만든 Claude Code 훅을 실행해요.`;
       case "pl":
-        return `Uruchamiaj własne hooki Claude Code przed każdym wywołaniem członka załogi i po nim.`;
+        return `Uruchamiaj własne hooki Claude Code przed każdym wywołaniem członka załogi i po nim oraz zanim członek załogi skończy.`;
       case "pt-BR":
-        return `Execute seus próprios hooks do Claude Code antes e depois de cada chamada de um tripulante.`;
+        return `Execute seus próprios hooks do Claude Code antes e depois de cada chamada de um tripulante, e antes de um tripulante terminar.`;
       case "ru":
-        return `Запускайте собственные хуки Claude Code до и после каждого вызова члена экипажа.`;
+        return `Запускайте собственные хуки Claude Code до и после каждого вызова члена экипажа и перед тем, как он закончит.`;
       case "vi":
-        return `Chạy hook Claude Code của riêng bạn trước và sau mỗi lệnh gọi của thủy thủ.`;
+        return `Chạy hook Claude Code của riêng bạn trước và sau mỗi lệnh gọi của thủy thủ, và trước khi thủy thủ hoàn tất.`;
       case "zh-Hans":
-        return `在每次船员调用前后运行你自己的 Claude Code 钩子。`;
+        return `在每次船员调用前后，以及船员完成之前，运行你自己的 Claude Code 钩子。`;
       case "zh-Hant":
-        return `在每次船員呼叫前後執行你自己的 Claude Code Hook。`;
+        return `在每次船員呼叫前後，以及船員完成之前，執行你自己的 Claude Code Hook。`;
       case "en-XA":
-        return `[Ŕûñ ýöûŕ öŵñ Çļáûðé Çöðé ĥööķš ƀéƒöŕé áñð áƒţéŕ éáçĥ çŕéŵɱáţé çáļļ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ŕûñ ýöûŕ öŵñ Çļáûðé Çöðé ĥööķš ƀéƒöŕé áñð áƒţéŕ éáçĥ çŕéŵɱáţé çáļļ, áñð ƀéƒöŕé á çŕéŵɱáţé ƒîñîšĥéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Run your own Claude Code hooks before and after each crewmate call.‬`;
+        return `‮Run your own Claude Code hooks before and after each crewmate call, and before a crewmate finishes.‬`;
     }
-    return `Run your own Claude Code hooks before and after each crewmate call.`;
+    return `Run your own Claude Code hooks before and after each crewmate call, and before a crewmate finishes.`;
   }
   function settingsHooksFile(input) {
     const fingerprint = input.fingerprint;
@@ -246309,6 +246309,41 @@ var PhoneCardCatalog = (function(exports) {
         return `‮This file could not be read.‬`;
     }
     return `This file could not be read.`;
+  }
+  function settingsHooksFinish() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قبل أن ينهي فرد الطاقم عمله`;
+      case "cs":
+        return `Než člen posádky skončí`;
+      case "de":
+        return `Bevor ein Crewmitglied fertig ist`;
+      case "es":
+        return `Antes de que un tripulante termine`;
+      case "fr":
+        return `Avant qu’un équipier termine`;
+      case "ja":
+        return `乗組員が完了する前`;
+      case "ko":
+        return `선원이 마치기 전`;
+      case "pl":
+        return `Zanim członek załogi skończy`;
+      case "pt-BR":
+        return `Antes de um tripulante terminar`;
+      case "ru":
+        return `Перед тем как член экипажа закончит`;
+      case "vi":
+        return `Trước khi thủy thủ hoàn tất`;
+      case "zh-Hans":
+        return `船员完成之前`;
+      case "zh-Hant":
+        return `船員完成之前`;
+      case "en-XA":
+        return `[Ɓéƒöŕé á çŕéŵɱáţé ƒîñîšĥéš ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Before a crewmate finishes‬`;
+    }
+    return `Before a crewmate finishes`;
   }
   function settingsHooksFoundIn(input) {
     const file = input.file;
@@ -246491,37 +246526,37 @@ var PhoneCardCatalog = (function(exports) {
   function settingsHooksNotRunEvent() {
     switch (currentLanguage()) {
       case "ar":
-        return `لا يشغّل Infinitary إلا الخطافات التي تأتي قبل الاستدعاء وبعده.`;
+        return `لا يشغّل Infinitary إلا الخطافات التي تأتي قبل الاستدعاء وبعده، وقبل أن ينهي فرد الطاقم عمله.`;
       case "cs":
-        return `Infinitary spouští jen hooky před voláním a po něm.`;
+        return `Infinitary spouští jen hooky před voláním a po něm a než člen posádky skončí.`;
       case "de":
-        return `Infinitary führt nur Hooks vor und nach einem Aufruf aus.`;
+        return `Infinitary führt nur Hooks vor und nach einem Aufruf aus und bevor ein Crewmitglied fertig ist.`;
       case "es":
-        return `Infinitary solo ejecuta hooks antes y después de una llamada.`;
+        return `Infinitary solo ejecuta hooks antes y después de una llamada, y antes de que un tripulante termine.`;
       case "fr":
-        return `Infinitary n’exécute que les hooks placés avant et après un appel.`;
+        return `Infinitary n’exécute que les hooks placés avant et après un appel, et avant qu’un équipier termine.`;
       case "ja":
-        return `Infinitary が実行するのは、呼び出しの前後のフックだけです。`;
+        return `Infinitary が実行するのは、呼び出しの前後と、乗組員が完了する前のフックだけです。`;
       case "ko":
-        return `Infinitary는 호출 전후의 훅만 실행해요.`;
+        return `Infinitary는 호출 전후와 선원이 마치기 전의 훅만 실행해요.`;
       case "pl":
-        return `Infinitary uruchamia tylko hooki przed wywołaniem i po nim.`;
+        return `Infinitary uruchamia tylko hooki przed wywołaniem i po nim oraz zanim członek załogi skończy.`;
       case "pt-BR":
-        return `O Infinitary só executa hooks antes e depois de uma chamada.`;
+        return `O Infinitary só executa hooks antes e depois de uma chamada, e antes de um tripulante terminar.`;
       case "ru":
-        return `Infinitary запускает только хуки до и после вызова.`;
+        return `Infinitary запускает только хуки до и после вызова и перед тем, как член экипажа закончит.`;
       case "vi":
-        return `Infinitary chỉ chạy hook trước và sau lệnh gọi.`;
+        return `Infinitary chỉ chạy hook trước và sau lệnh gọi, và trước khi thủy thủ hoàn tất.`;
       case "zh-Hans":
-        return `Infinitary 只运行调用前后的钩子。`;
+        return `Infinitary 只运行调用前后以及船员完成之前的钩子。`;
       case "zh-Hant":
-        return `Infinitary 只執行呼叫前後的 Hook。`;
+        return `Infinitary 只執行呼叫前後以及船員完成之前的 Hook。`;
       case "en-XA":
-        return `[Îñƒîñîţáŕý ŕûñš öñļý ĥööķš ƀéƒöŕé áñð áƒţéŕ á çáļļ. ~~~~~~~~~~~~~~~~~]`;
+        return `[Îñƒîñîţáŕý ŕûñš öñļý ĥööķš ƀéƒöŕé áñð áƒţéŕ á çáļļ, áñð ƀéƒöŕé á çŕéŵɱáţé ƒîñîšĥéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Infinitary runs only hooks before and after a call.‬`;
+        return `‮Infinitary runs only hooks before and after a call, and before a crewmate finishes.‬`;
     }
-    return `Infinitary runs only hooks before and after a call.`;
+    return `Infinitary runs only hooks before and after a call, and before a crewmate finishes.`;
   }
   function settingsHooksNotRunLargeFile() {
     switch (currentLanguage()) {
@@ -246806,37 +246841,37 @@ var PhoneCardCatalog = (function(exports) {
   function settingsHooksNote() {
     switch (currentLanguage()) {
       case "ar":
-        return `تعمل الخطافات على كل نموذج. يمكن للخطاف أن يوقف الاستدعاء أو أن يجعل نتيجته فاشلة. لا يعمل شيء حتى تشغّل خطافًا من القائمة.`;
+        return `تعمل الخطافات على كل نموذج. يمكن للخطاف أن يوقف الاستدعاء أو أن يجعل نتيجته فاشلة أو أن يؤخّر العمل المنتهي. لا يعمل شيء حتى تشغّل خطافًا من القائمة.`;
       case "cs":
-        return `Hooky běží na každém modelu. Hook může volání zastavit nebo jeho výsledek označit za neúspěšný. Nic se nespustí, dokud v seznamu nezapnete některý hook.`;
+        return `Hooky běží na každém modelu. Hook může volání zastavit, jeho výsledek označit za neúspěšný nebo zadržet hotovou práci. Nic se nespustí, dokud v seznamu nezapnete některý hook.`;
       case "de":
-        return `Hooks laufen auf jedem Modell. Ein Hook kann einen Aufruf stoppen oder sein Ergebnis als fehlgeschlagen werten. Nichts läuft, bis du in der Liste einen Hook einschaltest.`;
+        return `Hooks laufen auf jedem Modell. Ein Hook kann einen Aufruf stoppen, sein Ergebnis als fehlgeschlagen werten oder fertige Arbeit zurückhalten. Nichts läuft, bis du in der Liste einen Hook einschaltest.`;
       case "es":
-        return `Los hooks se ejecutan en cualquier modelo. Un hook puede detener una llamada o dar su resultado por fallido. No se ejecuta nada hasta que actives un hook en la lista.`;
+        return `Los hooks se ejecutan en cualquier modelo. Un hook puede detener una llamada, dar su resultado por fallido o retener el trabajo terminado. No se ejecuta nada hasta que actives un hook en la lista.`;
       case "fr":
-        return `Les hooks s’exécutent sur tous les modèles. Un hook peut arrêter un appel ou faire échouer son résultat. Rien ne s’exécute tant que vous n’activez pas un hook dans la liste.`;
+        return `Les hooks s’exécutent sur tous les modèles. Un hook peut arrêter un appel, faire échouer son résultat ou retenir un travail terminé. Rien ne s’exécute tant que vous n’activez pas un hook dans la liste.`;
       case "ja":
-        return `フックはどのモデルでも実行されます。フックは呼び出しを止めたり、その結果を失敗にしたりできます。一覧でフックをオンにするまで、何も実行されません。`;
+        return `フックはどのモデルでも実行されます。フックは呼び出しを止めたり、その結果を失敗にしたり、完了した作業を引き止めたりできます。一覧でフックをオンにするまで、何も実行されません。`;
       case "ko":
-        return `훅은 모든 모델에서 실행돼요. 훅은 호출을 멈추거나 결과를 실패로 처리할 수 있어요. 목록에서 훅을 켜기 전에는 아무것도 실행되지 않아요.`;
+        return `훅은 모든 모델에서 실행돼요. 훅은 호출을 멈추거나, 결과를 실패로 처리하거나, 끝난 작업을 붙잡아 둘 수 있어요. 목록에서 훅을 켜기 전에는 아무것도 실행되지 않아요.`;
       case "pl":
-        return `Hooki działają na każdym modelu. Hook może zatrzymać wywołanie albo oznaczyć jego wynik jako nieudany. Nic się nie uruchomi, dopóki nie włączysz hooka na liście.`;
+        return `Hooki działają na każdym modelu. Hook może zatrzymać wywołanie, oznaczyć jego wynik jako nieudany albo wstrzymać ukończoną pracę. Nic się nie uruchomi, dopóki nie włączysz hooka na liście.`;
       case "pt-BR":
-        return `Os hooks são executados em qualquer modelo. Um hook pode parar uma chamada ou marcar o resultado dela como falha. Nada é executado até você ativar um hook na lista.`;
+        return `Os hooks são executados em qualquer modelo. Um hook pode parar uma chamada, marcar o resultado dela como falha ou segurar um trabalho concluído. Nada é executado até você ativar um hook na lista.`;
       case "ru":
-        return `Хуки работают на любой модели. Хук может остановить вызов или признать его результат неудачным. Ничего не запускается, пока вы не включите хук в списке.`;
+        return `Хуки работают на любой модели. Хук может остановить вызов, признать его результат неудачным или задержать готовую работу. Ничего не запускается, пока вы не включите хук в списке.`;
       case "vi":
-        return `Hook chạy trên mọi mô hình. Một hook có thể dừng lệnh gọi hoặc đánh dấu kết quả của nó là thất bại. Không có gì chạy cho đến khi bạn bật một hook trong danh sách.`;
+        return `Hook chạy trên mọi mô hình. Một hook có thể dừng lệnh gọi, đánh dấu kết quả của nó là thất bại hoặc giữ lại công việc đã hoàn tất. Không có gì chạy cho đến khi bạn bật một hook trong danh sách.`;
       case "zh-Hans":
-        return `钩子在每个模型上运行。钩子可以停止一次调用，或把它的结果判为失败。在你于列表中打开某个钩子之前，什么都不会运行。`;
+        return `钩子在每个模型上运行。钩子可以停止一次调用、把它的结果判为失败，或拦下已完成的工作。在你于列表中打开某个钩子之前，什么都不会运行。`;
       case "zh-Hant":
-        return `Hook 在每個模型上執行。Hook 可以停止一次呼叫，或把它的結果判為失敗。在你於清單中開啟某個 Hook 之前，什麼都不會執行。`;
+        return `Hook 在每個模型上執行。Hook 可以停止一次呼叫、把它的結果判為失敗，或攔下已完成的工作。在你於清單中開啟某個 Hook 之前，什麼都不會執行。`;
       case "en-XA":
-        return `[Ĥööķš ŕûñ öñ éṽéŕý ɱöðéļ. Å ĥööķ çáñ šţöþ á çáļļ öŕ ƒáîļ îţš ŕéšûļţ. Ñöţĥîñĝ ŕûñš ûñţîļ ýöû ţûŕñ öñ á ĥööķ îñ ţĥé ļîšţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ĥööķš ŕûñ öñ éṽéŕý ɱöðéļ. Å ĥööķ çáñ šţöþ á çáļļ, ƒáîļ îţš ŕéšûļţ öŕ ĥöļð ƀáçķ ƒîñîšĥéð ŵöŕķ. Ñöţĥîñĝ ŕûñš ûñţîļ ýöû ţûŕñ öñ á ĥööķ îñ ţĥé ļîšţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Hooks run on every model. A hook can stop a call or fail its result. Nothing runs until you turn on a hook in the list.‬`;
+        return `‮Hooks run on every model. A hook can stop a call, fail its result or hold back finished work. Nothing runs until you turn on a hook in the list.‬`;
     }
-    return `Hooks run on every model. A hook can stop a call or fail its result. Nothing runs until you turn on a hook in the list.`;
+    return `Hooks run on every model. A hook can stop a call, fail its result or hold back finished work. Nothing runs until you turn on a hook in the list.`;
   }
   function settingsHooksOrganization() {
     switch (currentLanguage()) {
@@ -246876,72 +246911,72 @@ var PhoneCardCatalog = (function(exports) {
   function settingsHooksOrganizationClaudeNote() {
     switch (currentLanguage()) {
       case "ar":
-        return `عند فرد طاقم يعمل على Claude، يُترك الخطاف الذي تحمله أيضًا إعدادات Claude Code المُدارة إلى Claude Code: فهو يجيب عنه بقواعده الخاصة، ويشغّله بجانب خطافاتك، ولا يكتب أي سطر في المخطط الزمني للمهمة.`;
+        return `عند فرد طاقم يعمل على Claude، يُترك خطاف الاستدعاءات الذي تحمله أيضًا إعدادات Claude Code المُدارة إلى Claude Code: فهو يجيب عنه بقواعده الخاصة، ويشغّله بجانب خطافاتك، ولا يكتب أي سطر في المخطط الزمني للمهمة.`;
       case "cs":
-        return `U člena posádky s Claude se hook, který obsahují i spravovaná nastavení Claude Code, přenechá samotnému Claude Code: ten ho vyhodnotí podle vlastních pravidel, spustí ho vedle vašich hooků a na časovou osu úkolu nezapíše žádný řádek.`;
+        return `U člena posádky s Claude se hook pro volání, který obsahují i spravovaná nastavení Claude Code, přenechá samotnému Claude Code: ten ho vyhodnotí podle vlastních pravidel, spustí ho vedle vašich hooků a na časovou osu úkolu nezapíše žádný řádek.`;
       case "de":
-        return `Bei einem Claude-Crewmitglied bleibt ein Hook, den auch die verwalteten Einstellungen von Claude Code enthalten, Claude Code überlassen: Es beantwortet ihn nach seinen eigenen Regeln, führt ihn neben deinen Hooks aus und schreibt keine Zeile in den Verlauf der Aufgabe.`;
+        return `Bei einem Claude-Crewmitglied bleibt ein Hook für Aufrufe, den auch die verwalteten Einstellungen von Claude Code enthalten, Claude Code überlassen: Es beantwortet ihn nach seinen eigenen Regeln, führt ihn neben deinen Hooks aus und schreibt keine Zeile in den Verlauf der Aufgabe.`;
       case "es":
-        return `En un tripulante de Claude, un hook que también tienen los ajustes administrados de Claude Code queda en manos de Claude Code: lo responde según sus propias reglas, lo ejecuta junto a tus hooks y no escribe ninguna línea en la cronología de la tarea.`;
+        return `En un tripulante de Claude, un hook de llamadas que también tienen los ajustes administrados de Claude Code queda en manos de Claude Code: lo responde según sus propias reglas, lo ejecuta junto a tus hooks y no escribe ninguna línea en la cronología de la tarea.`;
       case "fr":
-        return `Sur un équipier Claude, un hook que les réglages gérés de Claude Code contiennent aussi est laissé à Claude Code : il y répond selon ses propres règles, l’exécute à côté de vos hooks et n’écrit aucune ligne dans la chronologie de la tâche.`;
+        return `Sur un équipier Claude, un hook d’appel que les réglages gérés de Claude Code contiennent aussi est laissé à Claude Code : il y répond selon ses propres règles, l’exécute à côté de vos hooks et n’écrit aucune ligne dans la chronologie de la tâche.`;
       case "ja":
-        return `Claude の乗組員では、Claude Code 自身の管理設定にも含まれるフックは Claude Code に任されます。Claude Code は独自のルールでそのフックに応答し、自分のフックと並行して実行し、タスクのタイムラインには何も書きません。`;
+        return `Claude の乗組員では、Claude Code 自身の管理設定にも含まれる呼び出しのフックは Claude Code に任されます。Claude Code は独自のルールでそのフックに応答し、自分のフックと並行して実行し、タスクのタイムラインには何も書きません。`;
       case "ko":
-        return `Claude 선원에서는 Claude Code 자체의 관리 설정에도 있는 훅을 Claude Code에 맡겨요. Claude Code는 자체 규칙으로 그 훅에 답하고, 내 훅과 나란히 실행하며, 작업 타임라인에는 아무 줄도 남기지 않아요.`;
+        return `Claude 선원에서는 Claude Code 자체의 관리 설정에도 있는 호출 훅을 Claude Code에 맡겨요. Claude Code는 자체 규칙으로 그 훅에 답하고, 내 훅과 나란히 실행하며, 작업 타임라인에는 아무 줄도 남기지 않아요.`;
       case "pl":
-        return `U członka załogi działającego na Claude hook, który jest też w ustawieniach zarządzanych Claude Code, zostaje po stronie Claude Code: obsługuje go ono według własnych reguł, uruchamia obok twoich hooków i nie zapisuje żadnego wiersza na osi czasu zadania.`;
+        return `U członka załogi działającego na Claude hook wywołań, który jest też w ustawieniach zarządzanych Claude Code, zostaje po stronie Claude Code: obsługuje go ono według własnych reguł, uruchamia obok twoich hooków i nie zapisuje żadnego wiersza na osi czasu zadania.`;
       case "pt-BR":
-        return `Em um tripulante do Claude, um hook que as configurações gerenciadas do próprio Claude Code também têm fica a cargo do Claude Code: ele responde a esse hook pelas próprias regras, executa-o junto com os seus hooks e não escreve nenhuma linha na linha do tempo da tarefa.`;
+        return `Em um tripulante do Claude, um hook de chamadas que as configurações gerenciadas do próprio Claude Code também têm fica a cargo do Claude Code: ele responde a esse hook pelas próprias regras, executa-o junto com os seus hooks e não escreve nenhuma linha na linha do tempo da tarefa.`;
       case "ru":
-        return `У члена экипажа на Claude хук, который есть и в управляемых настройках самого Claude Code, остаётся за Claude Code: он отвечает на него по своим правилам, запускает его рядом с вашими хуками и не пишет ни строки в хронологию задачи.`;
+        return `У члена экипажа на Claude хук вызовов, который есть и в управляемых настройках самого Claude Code, остаётся за Claude Code: он отвечает на него по своим правилам, запускает его рядом с вашими хуками и не пишет ни строки в хронологию задачи.`;
       case "vi":
-        return `Với thủy thủ chạy Claude, hook mà cài đặt được quản lý của chính Claude Code cũng có sẽ được để cho Claude Code: nó trả lời hook đó theo quy tắc riêng, chạy hook song song với hook của bạn và không ghi dòng nào vào dòng thời gian của nhiệm vụ.`;
+        return `Với thủy thủ chạy Claude, hook cho lệnh gọi mà cài đặt được quản lý của chính Claude Code cũng có sẽ được để cho Claude Code: nó trả lời hook đó theo quy tắc riêng, chạy hook song song với hook của bạn và không ghi dòng nào vào dòng thời gian của nhiệm vụ.`;
       case "zh-Hans":
-        return `在 Claude 船员上，Claude Code 自己的托管设置中也有的钩子交给 Claude Code：它按自己的规则答复该钩子，与你的钩子并行运行，并且不在任务时间线上写任何一行。`;
+        return `在 Claude 船员上，Claude Code 自己的托管设置中也有的调用钩子交给 Claude Code：它按自己的规则答复该钩子，与你的钩子并行运行，并且不在任务时间线上写任何一行。`;
       case "zh-Hant":
-        return `在 Claude 船員上，Claude Code 自己的受管設定中也有的 Hook 交給 Claude Code：它依自己的規則回應該 Hook，與你的 Hook 並行執行，且不在任務時間軸上寫任何一行。`;
+        return `在 Claude 船員上，Claude Code 自己的受管設定中也有的呼叫 Hook 交給 Claude Code：它依自己的規則回應該 Hook，與你的 Hook 並行執行，且不在任務時間軸上寫任何一行。`;
       case "en-XA":
-        return `[Öñ á Çļáûðé çŕéŵɱáţé, á ĥööķ ţĥáţ Çļáûðé Çöðé'š öŵñ ɱáñáĝéð šéţţîñĝš áļšö ĥöļð îš ļéƒţ ţö Çļáûðé Çöðé: îţ áñšŵéŕš ţĥáţ ĥööķ ƀý îţš öŵñ ŕûļéš, ŕûñš îţ ƀéšîðé ýöûŕ ĥööķš áñð ŵŕîţéš ñö ļîñé öñ ţĥé ţášķ'š ţîɱéļîñé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Öñ á Çļáûðé çŕéŵɱáţé, á ĥööķ öñ çáļļš ţĥáţ Çļáûðé Çöðé'š öŵñ ɱáñáĝéð šéţţîñĝš áļšö ĥöļð îš ļéƒţ ţö Çļáûðé Çöðé: îţ áñšŵéŕš ţĥáţ ĥööķ ƀý îţš öŵñ ŕûļéš, ŕûñš îţ ƀéšîðé ýöûŕ ĥööķš áñð ŵŕîţéš ñö ļîñé öñ ţĥé ţášķ'š ţîɱéļîñé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮On a Claude crewmate, a hook that Claude Code's own managed settings also hold is left to Claude Code: it answers that hook by its own rules, runs it beside your hooks and writes no line on the task's timeline.‬`;
+        return `‮On a Claude crewmate, a hook on calls that Claude Code's own managed settings also hold is left to Claude Code: it answers that hook by its own rules, runs it beside your hooks and writes no line on the task's timeline.‬`;
     }
-    return `On a Claude crewmate, a hook that Claude Code's own managed settings also hold is left to Claude Code: it answers that hook by its own rules, runs it beside your hooks and writes no line on the task's timeline.`;
+    return `On a Claude crewmate, a hook on calls that Claude Code's own managed settings also hold is left to Claude Code: it answers that hook by its own rules, runs it beside your hooks and writes no line on the task's timeline.`;
   }
   function settingsHooksOrganizationNote() {
     switch (currentLanguage()) {
       case "ar":
-        return `تعمل هذه قبل خطافاتك الخاصة في كل استدعاء من أفراد الطاقم، سواء كانت الخطافات مشغّلة أم لا. لا يستطيع تغييرها إلا مؤسستك.`;
+        return `تعمل هذه قبل خطافاتك الخاصة، سواء كانت الخطافات مشغّلة أم لا. لا يستطيع تغييرها إلا مؤسستك.`;
       case "cs":
-        return `Spouštějí se před vašimi vlastními hooky při každém volání člena posádky, ať jsou „Hooky“ zapnuté, nebo ne. Změnit je může jen vaše organizace.`;
+        return `Spouštějí se před vašimi vlastními hooky, ať jsou „Hooky“ zapnuté, nebo ne. Změnit je může jen vaše organizace.`;
       case "de":
-        return `Diese laufen bei jedem Aufruf eines Crewmitglieds vor deinen eigenen Hooks, ob Hooks eingeschaltet ist oder nicht. Nur deine Organisation kann sie ändern.`;
+        return `Diese laufen vor deinen eigenen Hooks, ob Hooks eingeschaltet ist oder nicht. Nur deine Organisation kann sie ändern.`;
       case "es":
-        return `Se ejecutan antes que tus propios hooks en cada llamada de un tripulante, esté Hooks activado o no. Solo tu organización puede cambiarlos.`;
+        return `Se ejecutan antes que tus propios hooks, esté Hooks activado o no. Solo tu organización puede cambiarlos.`;
       case "fr":
-        return `Ils s’exécutent avant vos propres hooks à chaque appel d’un équipier, que Hooks soit activé ou non. Seule votre organisation peut les modifier.`;
+        return `Ils s’exécutent avant vos propres hooks, que Hooks soit activé ou non. Seule votre organisation peut les modifier.`;
       case "ja":
-        return `フックがオンかどうかにかかわらず、乗組員の呼び出しのたびに自分のフックより先に実行されます。変更できるのは組織だけです。`;
+        return `フックがオンかどうかにかかわらず、自分のフックより先に実行されます。変更できるのは組織だけです。`;
       case "ko":
-        return `훅이 켜져 있든 아니든, 선원의 모든 호출에서 내 훅보다 먼저 실행돼요. 조직만 바꿀 수 있어요.`;
+        return `훅이 켜져 있든 아니든, 내 훅보다 먼저 실행돼요. 조직만 바꿀 수 있어요.`;
       case "pl":
-        return `Uruchamiają się przed twoimi hookami przy każdym wywołaniu członka załogi, niezależnie od tego, czy „Hooki” są włączone. Zmienić je może tylko twoja organizacja.`;
+        return `Uruchamiają się przed twoimi hookami, niezależnie od tego, czy „Hooki” są włączone. Zmienić je może tylko twoja organizacja.`;
       case "pt-BR":
-        return `Eles são executados antes dos seus próprios hooks em cada chamada de um tripulante, com Hooks ativado ou não. Só a sua organização pode alterá-los.`;
+        return `Eles são executados antes dos seus próprios hooks, com Hooks ativado ou não. Só a sua organização pode alterá-los.`;
       case "ru":
-        return `Они запускаются раньше ваших собственных хуков при каждом вызове члена экипажа, включены хуки или нет. Изменить их может только ваша организация.`;
+        return `Они запускаются раньше ваших собственных хуков, включены хуки или нет. Изменить их может только ваша организация.`;
       case "vi":
-        return `Các hook này chạy trước hook của riêng bạn ở mọi lệnh gọi của thủy thủ, dù Hook có bật hay không. Chỉ tổ chức của bạn mới thay đổi được chúng.`;
+        return `Các hook này chạy trước hook của riêng bạn, dù Hook có bật hay không. Chỉ tổ chức của bạn mới thay đổi được chúng.`;
       case "zh-Hans":
-        return `无论钩子是否打开，它们都会在每次船员调用时先于你自己的钩子运行。只有你的组织能更改它们。`;
+        return `无论钩子是否打开，它们都会先于你自己的钩子运行。只有你的组织能更改它们。`;
       case "zh-Hant":
-        return `無論 Hook 是否開啟，它們都會在每次船員呼叫時先於你自己的 Hook 執行。只有你的組織能變更它們。`;
+        return `無論 Hook 是否開啟，它們都會先於你自己的 Hook 執行。只有你的組織能變更它們。`;
       case "en-XA":
-        return `[Ţĥéšé ŕûñ ƀéƒöŕé ýöûŕ öŵñ ĥööķš öñ éṽéŕý çŕéŵɱáţé çáļļ, ŵĥéţĥéŕ öŕ ñöţ Ĥööķš îš öñ. Öñļý ýöûŕ öŕĝáñîžáţîöñ çáñ çĥáñĝé ţĥéɱ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥéšé ŕûñ ƀéƒöŕé ýöûŕ öŵñ ĥööķš, ŵĥéţĥéŕ öŕ ñöţ Ĥööķš îš öñ. Öñļý ýöûŕ öŕĝáñîžáţîöñ çáñ çĥáñĝé ţĥéɱ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮These run before your own hooks on every crewmate call, whether or not Hooks is on. Only your organization can change them.‬`;
+        return `‮These run before your own hooks, whether or not Hooks is on. Only your organization can change them.‬`;
     }
-    return `These run before your own hooks on every crewmate call, whether or not Hooks is on. Only your organization can change them.`;
+    return `These run before your own hooks, whether or not Hooks is on. Only your organization can change them.`;
   }
   function settingsHooksOrganizationRuns() {
     switch (currentLanguage()) {
@@ -247013,6 +247048,41 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `Stops every call`;
   }
+  function settingsHooksOrganizationStopsFinish() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يوقف كل إنهاء`;
+      case "cs":
+        return `Zastaví každé dokončení`;
+      case "de":
+        return `Stoppt jeden Abschluss`;
+      case "es":
+        return `Detiene cada final`;
+      case "fr":
+        return `Arrête chaque fin de travail`;
+      case "ja":
+        return `すべての完了を停止`;
+      case "ko":
+        return `모든 완료를 멈춤`;
+      case "pl":
+        return `Zatrzymuje każde zakończenie`;
+      case "pt-BR":
+        return `Para toda conclusão`;
+      case "ru":
+        return `Останавливает каждое завершение`;
+      case "vi":
+        return `Dừng mọi lần hoàn tất`;
+      case "zh-Hans":
+        return `停止每次完成`;
+      case "zh-Hant":
+        return `停止每次完成`;
+      case "en-XA":
+        return `[Šţöþš éṽéŕý ƒîñîšĥ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Stops every finish‬`;
+    }
+    return `Stops every finish`;
+  }
   function settingsHooksProblemArgs() {
     switch (currentLanguage()) {
       case "ar":
@@ -247047,6 +247117,41 @@ var PhoneCardCatalog = (function(exports) {
         return `‮It names arguments apart from its command, so it stops every call it covers.‬`;
     }
     return `It names arguments apart from its command, so it stops every call it covers.`;
+  }
+  function settingsHooksProblemFinish() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كتبته مؤسستك بطريقة لا يستطيع Infinitary تشغيلها، لذا لا يستطيع أي فرد من الطاقم إنهاء عمله حتى يُصلَح.`;
+      case "cs":
+        return `Vaše organizace ho zapsala způsobem, který Infinitary neumí spustit, takže žádný člen posádky nemůže skončit, dokud se neopraví.`;
+      case "de":
+        return `Deine Organisation hat ihn so geschrieben, dass Infinitary ihn nicht ausführen kann. Bis das behoben ist, kann kein Crewmitglied fertig werden.`;
+      case "es":
+        return `Tu organización lo escribió de una forma que Infinitary no puede ejecutar, así que ningún tripulante puede terminar hasta que se corrija.`;
+      case "fr":
+        return `Votre organisation l’a écrit d’une façon qu’Infinitary ne peut pas exécuter : aucun équipier ne peut terminer tant qu’il n’est pas corrigé.`;
+      case "ja":
+        return `組織が Infinitary では実行できない形で書いているため、修正されるまでどの乗組員も完了できません。`;
+      case "ko":
+        return `조직이 Infinitary가 실행할 수 없는 방식으로 작성해서, 고칠 때까지 어떤 선원도 마칠 수 없어요.`;
+      case "pl":
+        return `Twoja organizacja zapisała go w sposób, którego Infinitary nie może uruchomić, więc żaden członek załogi nie skończy, dopóki nie zostanie to poprawione.`;
+      case "pt-BR":
+        return `Sua organização o escreveu de um jeito que o Infinitary não consegue executar, então nenhum tripulante pode terminar até que isso seja corrigido.`;
+      case "ru":
+        return `Ваша организация записала его так, что Infinitary не может его запустить, поэтому ни один член экипажа не сможет закончить, пока это не исправят.`;
+      case "vi":
+        return `Tổ chức của bạn viết hook này theo cách Infinitary không chạy được, nên không thủy thủ nào hoàn tất được cho đến khi nó được sửa.`;
+      case "zh-Hans":
+        return `你的组织写它的方式让 Infinitary 无法运行，所以在修正之前，任何船员都无法完成。`;
+      case "zh-Hant":
+        return `你的組織撰寫它的方式讓 Infinitary 無法執行，所以在修正之前，任何船員都無法完成。`;
+      case "en-XA":
+        return `[Ýöûŕ öŕĝáñîžáţîöñ ŵŕöţé îţ îñ á ŵáý Îñƒîñîţáŕý çáññöţ ŕûñ, šö ñö çŕéŵɱáţé çáñ ƒîñîšĥ ûñţîļ îţ îš ƒîẋéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your organization wrote it in a way Infinitary cannot run, so no crewmate can finish until it is fixed.‬`;
+    }
+    return `Your organization wrote it in a way Infinitary cannot run, so no crewmate can finish until it is fixed.`;
   }
   function settingsHooksProblemMatcher() {
     switch (currentLanguage()) {
@@ -247998,6 +248103,42 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `${when}: ${calls}, on every model`;
   }
+  function settingsHooksWhenFinish(input) {
+    const when = input.when;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${when}، على كل نموذج`;
+      case "cs":
+        return `${when}, na každém modelu`;
+      case "de":
+        return `${when}, auf jedem Modell`;
+      case "es":
+        return `${when}, en cualquier modelo`;
+      case "fr":
+        return `${when}, sur tous les modèles`;
+      case "ja":
+        return `${when}（すべてのモデル）`;
+      case "ko":
+        return `${when}, 모든 모델`;
+      case "pl":
+        return `${when}, na każdym modelu`;
+      case "pt-BR":
+        return `${when}, em qualquer modelo`;
+      case "ru":
+        return `${when}, на любой модели`;
+      case "vi":
+        return `${when}, trên mọi mô hình`;
+      case "zh-Hans":
+        return `${when}，适用于每个模型`;
+      case "zh-Hant":
+        return `${when}，適用於每個模型`;
+      case "en-XA":
+        return `[${when}, öñ éṽéŕý ɱöðéļ ~~~~~~]`;
+      case "ar-XB":
+        return `${when}‮, on every model‬`;
+    }
+    return `${when}, on every model`;
+  }
   function settingsHooksWhere() {
     switch (currentLanguage()) {
       case "ar":
@@ -248137,6 +248278,41 @@ var PhoneCardCatalog = (function(exports) {
         return `‮Command‬`;
     }
     return `Command`;
+  }
+  function settingsHooksWriteFinish() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يعمل قبل تقرير الانتهاء أو التسليم للمراجعة أو بطاقة النتيجة. رمز الخروج 2 يوقف الخطوة ويعطي فرد الطاقم كلمات الخطاف، وأي رمز خروج آخر يدعها تمر. العوائق والأسئلة لا تنتظره أبدًا.`;
+      case "cs":
+        return `Spustí se před závěrečným hlášením, předáním k revizi nebo kartou s výsledkem. Návratový kód 2 krok zadrží a předá členovi posádky slova hooku; jakýkoli jiný návratový kód ho pustí dál. Překážky a otázky na něj nikdy nečekají.`;
+      case "de":
+        return `Läuft vor einem Abschlussbericht, einer Übergabe zur Prüfung oder einer Ergebniskarte. Exit-Code 2 hält den Schritt zurück und gibt dem Crewmitglied die Worte des Hooks; jeder andere Exit-Code lässt ihn durch. Hindernisse und Fragen warten nie darauf.`;
+      case "es":
+        return `Se ejecuta antes de un informe final, una entrega a revisión o una tarjeta de resultado. El código de salida 2 retiene el paso y da al tripulante las palabras del hook; cualquier otro código de salida lo deja pasar. Los bloqueos y las preguntas nunca lo esperan.`;
+      case "fr":
+        return `S’exécute avant un rapport final, une remise à la revue ou une carte de résultat. Le code de sortie 2 retient l’étape et donne à l’équipier les mots du hook ; tout autre code de sortie la laisse passer. Les blocages et les questions ne l’attendent jamais.`;
+      case "ja":
+        return `完了の報告、レビューへの引き渡し、結果のカードの前に実行されます。終了コード 2 はその手順を止め、フックの言葉を乗組員に渡します。ほかの終了コードなら先へ進みます。行き詰まりの報告と質問がフックを待つことはありません。`;
+      case "ko":
+        return `완료 보고, 검토로 넘기기, 결과 카드 전에 실행돼요. 종료 코드 2는 그 단계를 멈추고 훅의 말을 선원에게 전해요. 다른 종료 코드는 그대로 통과시켜요. 막힌 일과 질문은 훅을 기다리지 않아요.`;
+      case "pl":
+        return `Uruchamia się przed raportem końcowym, przekazaniem do przeglądu lub kartą z wynikiem. Kod wyjścia 2 wstrzymuje ten krok i przekazuje członkowi załogi słowa hooka; każdy inny kod wyjścia go przepuszcza. Przeszkody i pytania nigdy na niego nie czekają.`;
+      case "pt-BR":
+        return `É executado antes de um relatório final, uma entrega para revisão ou um cartão de resultado. O código de saída 2 segura a etapa e passa ao tripulante as palavras do hook; qualquer outro código de saída a deixa passar. Bloqueios e perguntas nunca esperam por ele.`;
+      case "ru":
+        return `Запускается перед итоговым отчётом, передачей на проверку или карточкой с результатом. Код выхода 2 задерживает этот шаг и передаёт члену экипажа слова хука; любой другой код выхода его пропускает. Сообщения о препятствиях и вопросы никогда его не ждут.`;
+      case "vi":
+        return `Chạy trước báo cáo hoàn tất, lần bàn giao để đánh giá hoặc thẻ kết quả. Mã thoát 2 giữ bước đó lại và đưa lời của hook cho thủy thủ; mọi mã thoát khác cho bước đó đi tiếp. Vướng mắc và câu hỏi không bao giờ phải chờ hook.`;
+      case "zh-Hans":
+        return `在完成报告、移交审查或结果卡片之前运行。退出代码 2 会拦下这一步，并把钩子的话交给船员；其他退出代码则放行。阻碍和提问从不等待它。`;
+      case "zh-Hant":
+        return `在完成報告、移交審查或結果卡片之前執行。結束代碼 2 會攔下這一步，並把 Hook 的話交給船員；其他結束代碼則放行。阻礙和提問從不等待它。`;
+      case "en-XA":
+        return `[Ŕûñš ƀéƒöŕé á ƒîñîšĥéð ŕéþöŕţ, á ĥáñð-öƒƒ ţö ŕéṽîéŵ öŕ áñ öûţçöɱé çáŕð. Éẋîţ çöðé 2 ĥöļðš îţ ƀáçķ áñð ĝîṽéš ţĥé çŕéŵɱáţé ţĥé ĥööķ'š ŵöŕðš; áñý öţĥéŕ éẋîţ çöðé ļéţš îţ ţĥŕöûĝĥ. Ɓļöçķéŕš áñð ǫûéšţîöñš ñéṽéŕ ŵáîţ ƒöŕ îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Runs before a finished report, a hand-off to review or an outcome card. Exit code 2 holds it back and gives the crewmate the hook's words; any other exit code lets it through. Blockers and questions never wait for it.‬`;
+    }
+    return `Runs before a finished report, a hand-off to review or an outcome card. Exit code 2 holds it back and gives the crewmate the hook's words; any other exit code lets it through. Blockers and questions never wait for it.`;
   }
   function settingsHooksWriteMatcher() {
     switch (currentLanguage()) {
@@ -369297,6 +369473,7 @@ var PhoneCardCatalog = (function(exports) {
     settingsHooksFile,
     settingsHooksFileNotText,
     settingsHooksFileUnreadable,
+    settingsHooksFinish,
     settingsHooksFoundIn,
     settingsHooksHideFile,
     settingsHooksIfIgnored,
@@ -369317,7 +369494,9 @@ var PhoneCardCatalog = (function(exports) {
     settingsHooksOrganizationNote,
     settingsHooksOrganizationRuns,
     settingsHooksOrganizationStops,
+    settingsHooksOrganizationStopsFinish,
     settingsHooksProblemArgs,
+    settingsHooksProblemFinish,
     settingsHooksProblemMatcher,
     settingsHooksProblemNoCommand,
     settingsHooksProblemNotAbsolute,
@@ -369345,10 +369524,12 @@ var PhoneCardCatalog = (function(exports) {
     settingsHooksTurnOn,
     settingsHooksTurnOnAgain,
     settingsHooksWhenCalls,
+    settingsHooksWhenFinish,
     settingsHooksWhere,
     settingsHooksWrite,
     settingsHooksWriteAdd,
     settingsHooksWriteCommand,
+    settingsHooksWriteFinish,
     settingsHooksWriteMatcher,
     settingsHooksWriteTimeout,
     settingsHooksWriteWhen,
@@ -378753,6 +378934,7 @@ var PhoneCardCatalog = (function(exports) {
     "settingsHooksFile": ["fingerprint", "path"],
     "settingsHooksFileNotText": [],
     "settingsHooksFileUnreadable": [],
+    "settingsHooksFinish": [],
     "settingsHooksFoundIn": ["file", "source"],
     "settingsHooksHideFile": [],
     "settingsHooksIfIgnored": ["rule"],
@@ -378773,7 +378955,9 @@ var PhoneCardCatalog = (function(exports) {
     "settingsHooksOrganizationNote": [],
     "settingsHooksOrganizationRuns": [],
     "settingsHooksOrganizationStops": [],
+    "settingsHooksOrganizationStopsFinish": [],
     "settingsHooksProblemArgs": [],
+    "settingsHooksProblemFinish": [],
     "settingsHooksProblemMatcher": [],
     "settingsHooksProblemNoCommand": [],
     "settingsHooksProblemNotAbsolute": [],
@@ -378801,10 +378985,12 @@ var PhoneCardCatalog = (function(exports) {
     "settingsHooksTurnOn": [],
     "settingsHooksTurnOnAgain": [],
     "settingsHooksWhenCalls": ["calls", "when"],
+    "settingsHooksWhenFinish": ["when"],
     "settingsHooksWhere": [],
     "settingsHooksWrite": [],
     "settingsHooksWriteAdd": [],
     "settingsHooksWriteCommand": [],
+    "settingsHooksWriteFinish": [],
     "settingsHooksWriteMatcher": [],
     "settingsHooksWriteTimeout": ["seconds"],
     "settingsHooksWriteWhen": [],
@@ -388214,6 +388400,7 @@ var PhoneCardCatalog = (function(exports) {
     settingsHooksFile,
     settingsHooksFileNotText,
     settingsHooksFileUnreadable,
+    settingsHooksFinish,
     settingsHooksFoundIn,
     settingsHooksHideFile,
     settingsHooksIfIgnored,
@@ -388234,7 +388421,9 @@ var PhoneCardCatalog = (function(exports) {
     settingsHooksOrganizationNote,
     settingsHooksOrganizationRuns,
     settingsHooksOrganizationStops,
+    settingsHooksOrganizationStopsFinish,
     settingsHooksProblemArgs,
+    settingsHooksProblemFinish,
     settingsHooksProblemMatcher,
     settingsHooksProblemNoCommand,
     settingsHooksProblemNotAbsolute,
@@ -388262,10 +388451,12 @@ var PhoneCardCatalog = (function(exports) {
     settingsHooksTurnOn,
     settingsHooksTurnOnAgain,
     settingsHooksWhenCalls,
+    settingsHooksWhenFinish,
     settingsHooksWhere,
     settingsHooksWrite,
     settingsHooksWriteAdd,
     settingsHooksWriteCommand,
+    settingsHooksWriteFinish,
     settingsHooksWriteMatcher,
     settingsHooksWriteTimeout,
     settingsHooksWriteWhen,
