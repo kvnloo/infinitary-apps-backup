@@ -1,12 +1,9 @@
 # Hooks
 
 A person's own hooks hold for crew work on every model: Claude's client, Pi and Antigravity.
-A hook is a command written for Claude Code's hooks,
-and Infinitary runs it itself at the action gate ([action gate](action-gate.md)),
-before each crewmate call and after it,
-and before a crewmate finishes.
+A hook is a command written for Claude Code's hooks, and Infinitary runs it itself at the action gate ([action gate](action-gate.md)), before each crewmate call and after it.
 A hook before a call can stop it, or hold it for the captain's yes; a hook after a call can fail its result, and its words reach the crewmate with that result.
-A hook before a crewmate finishes can hold back its finished report, its hand-off to review or its outcome card ("Before a crewmate finishes", below).
+Infinitary also runs a hook before a crewmate finishes, which can hold back its finished report, its hand-off to review or its outcome card ("Before a crewmate finishes", below).
 An organization's administrator can set hooks of their own in its policy, which run ahead of the person's on every model, except that on Claude one Claude Code's own managed settings also hold runs under Claude Code's rules ("An organization's hooks", below).
 
 ## The Hooks row
@@ -63,16 +60,8 @@ A hook at Claude Code's `Stop` event runs before three steps leave the crewmate'
 - an outcome card: a merge card, a card carrying a change's story, one that ends the task, or one with nothing to answer.
 
 It does not run at the end of every turn, as Claude Code's client runs it, since a crewmate ends many turns while its work goes on.
-A report that names what it waits on (`check_back`,
-`waits_on`,
-`waiting_on_captain`,
-`work_wait` or `stop`),
-a question card,
-a browser hand-off,
-a progress line,
-a reviewer's verdict and a plan,
-request or effect record on its own always leave without it,
-so a check that keeps failing never traps a crewmate.
+A report that names what it waits on (`check_back`, `waits_on`, `waiting_on_captain`, `work_wait` or `stop`) always leaves without it, so a check that keeps failing never traps a crewmate.
+So do a question card, a browser hand-off, a progress line, a reviewer's verdict, and a plan, request or effect record on its own.
 Opening a pull request is not one of the three steps: the merge card that offers it is.
 
 Exit 2 or `decision: "block"` refuses the step, and so does a hook that cannot start, whose kept copy is missing or that runs past its time limit.
@@ -80,16 +69,11 @@ Nothing of a refused step is sent: the crewmate reads the hook's words as the ca
 Any other non-zero exit lets the step leave, and the crewmate reads the hook's words with its answer.
 The next step after a refusal carries `stop_hook_active: true`, as Claude Code's does; Infinitary keeps no count of refusals and sets no limit on them.
 
-While a Stop hook is on,
-a blocker report or a turn's closing words hand no version to a review,
-since no hook checked them (`ReportSorting.unchecked`,
-[report sort](report-sort.md));
-the first mate still reads them.
+While a Stop hook is on, a blocker report or a turn's closing words hand no version to a review, since no hook checked them (`ReportSorting.unchecked`, [report sort](report-sort.md)).
+The first mate still reads them.
 New proof at a version the reviewer already read still goes to it (`Reviews.hasUnreadProof`), since it hands over no unchecked work; a new version waits for a report the hook checked.
 
-A finishing step waits for its hook however long that takes,
-up to the hook's own time limit,
-also when the crewmate takes it as a shell command ([a finishing step waits](axi-commands/finishing-step-waits.md)).
+A finishing step waits for its hook up to the hook's own time limit, also as a shell command ([a finishing step waits](axi-commands/finishing-step-waits.md)).
 The crewmate's turn stays open meanwhile, and a blocker it sends beside the step leaves at once.
 When the turn or its shell command is stopped first, the hook stops, nothing is sent, and the crewmate's next finishing step says so once, with how long to let it run.
 
@@ -109,13 +93,10 @@ An administrator sets hooks in the policy key `hooks`, in Claude Code's own `hoo
 Every source's hooks join, each hook once, and an unreadable source adds none; a task runs the hooks of its effective policy, the strictest of its home's and its computer's (`taskPolicy`).
 Infinitary reads them from its own policy, never from Claude Code's settings files.
 
-Each `command` hook at `PreToolUse`,
-`PostToolUse` or `Stop` runs ahead of the person's hooks at every crewmate call or finishing step it covers,
-whether or not Hooks is on (`organizationRuns`,
-`src/core/hooks/organizationHooks.ts`).
+Each `command` hook at `PreToolUse` or `PostToolUse` runs ahead of the person's hooks at every crewmate call it covers, whether or not Hooks is on (`organizationRuns`, `src/core/hooks/organizationHooks.ts`).
 It runs as written, with no kept copy, since the administrator installed what it runs: each program the line runs, and each script a shell or interpreter it names runs, is an absolute path, and no word names a file from the project's folder (`organizationCommandProblem`, `src/core/hooks/hookCommand.ts`).
 A hook written another way stops every call it covers, and fails every result after one, rather than being left out, so a policy written wrong fails closed: a command that is missing, not absolute or from the project's folder, a matcher that is not a regular expression (it then covers every call), a time limit not between 1 second and 10 minutes, or `args`.
-A `Stop` hook written another way holds back every step it covers in the same way; its matcher is not read.
+A `Stop` hook runs the same way at every finishing step, and one written another way holds back each; its matcher is not read.
 Another event or hook type is listed as Not run and does nothing.
 Infinitary does not read Claude Code's `if` filter: such a hook runs on every call its matcher covers, and its Settings row shows the rule and says so.
 Its answers are read as the person's are ("Answers"), except on Claude for a hook left to the client (below); an organization's stop or ask is the answer without the person's hooks running, and after a call the organization's hooks run first and every hook still runs.
@@ -137,13 +118,8 @@ A crewmate served the app's tools as commands (`docs/axi-commands.md`, "The swit
 The exceptions are a Claude crewmate under a Claude Code policy whose sandbox lets no command out, an unsafe data reader and a crewmate whose computer has no task channel: each runs the app's commands through the app's own tool, so a hook sees each such line as `mcp__infinitary__app_command` with the line in its `command` (`docs/axi-commands.md`, "Under a sandbox policy" and "With no task channel").
 A path is absolute, from the working copy when the call named it relative.
 `cwd` and `CLAUDE_PROJECT_DIR` are the task's working copy, and `session_id` is the crewmate's conversation.
-Before a crewmate finishes,
-the input is `Stop`'s:
-`stop_hook_active`,
-and `last_assistant_message` with the report's text,
-which a card leaves out;
-`transcript_path` names the conversation's file on Claude alone,
-whose format such a script reads (`stopInput`).
+Before a crewmate finishes, the input is `Stop`'s (`stopInput`): `stop_hook_active`, and `last_assistant_message` with the report's text, which a card leaves out.
+Its `transcript_path` names the conversation's file on Claude alone, whose format such a script reads.
 
 ## Answers
 
@@ -180,20 +156,15 @@ A program that is there but cannot start, such as a damaged one, answers exit 1 
 - Antigravity: the permission ask the program sends before every call runs them first, and a stopped call's words lead the next prompt (`CrewGate`).
   The program's own after-call hook can only replace a call's result, is not given the result, and leaves the result as it was when it fails to run or times out, so it cannot fail a result as a hook that cannot start must here.
   The app runs the after-call hooks itself when the program reports a call done; one that fails the result ends the turn, and its words lead the next prompt.
-- Before a crewmate finishes,
-  one wrapper around its report and card calls runs them on every runtime,
-  on the computer that runs the crewmate (`crewSession.ts` on the home's,
-  `sessionHostOpen.ts` on another).
+- Before a crewmate finishes, one wrapper around its report and card calls runs them on every runtime, on the computer that runs it (`crewSession.ts`, or `sessionHostOpen.ts` away from the home).
 
 ### On another computer
 
 The approved copies travel in the personal set under `.infinitary-hooks/<sha256>/<name>` ([personal resources](personal-resources.md), "One set, kept on each computer"), sent while Hooks is on, whether or not the personal instructions and skills are.
 Each prompt carries the task's turned-on hooks as they stand (`hooks`, `personal-hooks` contract change), and the computer runs them from the set it keeps.
 A copy the computer does not keep yet stops the call it covers, with words saying so.
-A computer without the change is sent no message while the task has a hook turned on,
-so the task waits there until it updates (`hooksRefusal`);
-one without the `organization-hooks` change waits the same way while the task has an organization's hook,
-and one without `stop-hooks` while it has a Stop hook.
+A computer without the change is sent no message while the task has a hook turned on, so the task waits there until it updates (`hooksRefusal`); one without the `organization-hooks` change waits the same way while the task has an organization's hook.
+One without the `stop-hooks` change waits the same way while the task has a Stop hook.
 An administrator's policy that keeps personal resources off a computer keeps the copies off too, so a covered call stops there.
 
 ## Cost

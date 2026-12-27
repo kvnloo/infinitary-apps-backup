@@ -158,6 +158,15 @@ async function reviewedBuilder(options: { card?: boolean; ask?: boolean; hooks?:
     await supervisor.steer.steerCrewmate(taskId, "Say where F1 stands.");
     await vi.waitFor(() => expect(builder.promptCalls).toHaveLength(turns + 1));
   };
+  /** A validation plan on top of what the builder's record holds. */
+  const plan = (expected = SCENARIO.expected): ReportDeclaration => ({
+    validation: {
+      kind: "plan",
+      previousRevision: tasks.get(taskId)?.delivery?.liveValidation?.scenarioRevision ?? 0,
+      reason: "The repair set is proved on the project's checks.",
+      scenarios: [{ ...SCENARIO, expected }],
+    },
+  });
   // A fix handoff starts the builder's turn; a later report needs a turn of its own.
   let inTurn = true;
   /** One builder report of the given kind, ending its turn. */
@@ -177,12 +186,7 @@ async function reviewedBuilder(options: { card?: boolean; ask?: boolean; hooks?:
       });
     if (kind === "validationCheckBack")
       await specs[0]?.onReport?.(text, undefined, {
-        validation: {
-          kind: "plan",
-          previousRevision: tasks.get(taskId)?.delivery?.liveValidation?.scenarioRevision ?? 0,
-          reason: "The repair set is proved on the project's checks.",
-          scenarios: [SCENARIO],
-        },
+        ...plan(),
         checkBack: { minutes: 20, waitingFor: "the batch's checks on the temporary branch" },
       });
     await reportTurn(builder, taskId, text);
@@ -211,6 +215,9 @@ async function reviewedBuilder(options: { card?: boolean; ask?: boolean; hooks?:
     builder,
     rereads: () => handoffs(reviewer, REVIEW_HANDOFF_NEXT.reread),
     fixes: () => handoffs(builder, "Auto-fix findings"),
+    plan,
+    record: (text: string, declared: ReportDeclaration) =>
+      specs[0]?.onReport?.(text, undefined, declared),
     builderReports,
     reverdict,
     recordReview,
@@ -313,8 +320,7 @@ describe("a builder's no-commit answer to its review's findings (INF-9867)", () 
   // review waits for the Stop hook. A blocker and a turn's closing words
   // leave without one, so neither hands its version over.
   it("returns no blocker or closing words while a Stop hook is on, and returns the finished report", async () => {
-    const hooks: HookRun[] = [TESTS_PASS];
-    const env = await reviewedBuilder({ hooks });
+    const env = await reviewedBuilder({ hooks: [TESTS_PASS] });
     try {
       const before = env.ops.length;
       await env.builderReports("closing", "The tests still fail.");
@@ -337,18 +343,7 @@ describe("a builder's no-commit answer to its review's findings (INF-9867)", () 
   it("returns new proof at the version already read while a Stop hook is on, and a new version only with a checked report", async () => {
     const env = await reviewedBuilder({ hooks: [TESTS_PASS] });
     try {
-      const record = (text: string, declared: ReportDeclaration) =>
-        env.specs[0]?.onReport?.(text, undefined, declared);
-      const plan = (reason: string): ReportDeclaration => ({
-        validation: {
-          kind: "plan",
-          previousRevision:
-            env.tasks.get(env.taskId)?.delivery?.liveValidation?.scenarioRevision ?? 0,
-          reason,
-          scenarios: [{ ...SCENARIO, expected: reason }],
-        },
-      });
-      await record("The plan names the batch's checks.", plan("The batch's checks pass."));
+      await env.record("The plan names the batch's checks.", env.plan());
       await env.builderReports("closing", "The plan is recorded.");
       expect(env.rereads()).toHaveLength(1);
       await reportTurn(env.reviewer, env.reviewId, "Read the plan.");
@@ -357,7 +352,7 @@ describe("a builder's no-commit answer to its review's findings (INF-9867)", () 
       await env.builderReports("closing", "The fix is committed.");
       await env.supervisor.steer.steerCrewmate(env.taskId, "Record the plan again.");
       await tick();
-      await record("The plan names every check.", plan("Every check passes."));
+      await env.record("The plan names every check.", env.plan("Every check passes."));
       await reportTurn(env.builder, env.taskId, "The plan is recorded again.");
       await tick();
       expect(env.rereads()).toHaveLength(1);
@@ -374,51 +369,23 @@ describe("a builder's no-commit answer to its review's findings (INF-9867)", () 
   it("returns a new version with the passing live proof sent beside a wait while a Stop hook is on", async () => {
     const env = await reviewedBuilder({ hooks: [TESTS_PASS] });
     try {
-      const report = env.specs[0]?.onReport;
-      await report?.("The plan names the batch's checks.", undefined, {
-        validation: {
-          kind: "plan",
-          previousRevision: 0,
-          reason: "The repair set is proved on the project's checks.",
-          scenarios: [SCENARIO],
-        },
-      });
+      await env.record("The plan names the batch's checks.", env.plan());
       const head = await commit(env, "Fix the repair set");
       const text = "14 checks passed on the temporary branch.";
       const pictures = crewmateCardPicturesDir(env.paths, env.taskId);
       mkdirSync(pictures, { recursive: true });
       const file = `${env.taskId}-checks.txt`;
       writeFileSync(join(pictures, file), text);
-      await report?.("The repair set passes; the release waits on its window.", undefined, {
+      const digest = createHash("sha256").update(text).digest("hex");
+      const seen = { result: "pass" as const, live: true, actual: text, evidence: ["checks"] };
+      const gaps = { standIns: [], unproven: [], attempted: [] };
+      await env.record("The repair set passes; the release waits on its window.", {
         validation: {
-          kind: "run",
-          id: "temporary-branch",
-          head,
-          scenarioRevision: 1,
-          completion: "complete",
-          verdict: "go",
-          reason: text,
-          observations: [
-            {
-              scenario: SCENARIO.id,
-              result: "pass",
-              live: true,
-              actual: text,
-              evidence: ["checks"],
-              standIns: [],
-              unproven: [],
-              attempted: [],
-            },
-          ],
+          ...{ kind: "run", id: "temporary-branch", head, scenarioRevision: 1 },
+          ...{ completion: "complete", verdict: "go", reason: text },
+          observations: [{ scenario: SCENARIO.id, ...seen, ...gaps }],
           evidence: [
-            {
-              id: "checks",
-              description: "The temporary branch's checks",
-              digest: createHash("sha256").update(text).digest("hex"),
-              bytes: Buffer.byteLength(text),
-              file,
-              text,
-            },
+            { id: "checks", description: "The checks", digest, bytes: text.length, file, text },
           ],
         },
         workWait: { observation: "The release window opens later.", cheapestWay: "Wait for it." },

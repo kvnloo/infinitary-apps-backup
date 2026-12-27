@@ -99,24 +99,6 @@ export function checkBeforeFinish(
   /** The longest time limit among the hooks the last step was stopped under, told once so the next try waits long enough. */
   let stoppedUnder: number | undefined;
 
-  const answersOf = (
-    set: readonly HookRun[],
-    input: Record<string, unknown>,
-    signal?: AbortSignal,
-  ) =>
-    Promise.all(
-      set.map(async (hook) => ({
-        hook,
-        answer: stopAnswer(
-          await runHook(hook, input, {
-            ...hooks.context,
-            cwd: at.cwd,
-            ...(signal ? { signal } : {}),
-          }),
-        ),
-      })),
-    );
-
   /** Runs the hooks on one step: throws their refusal, or answers the words of those that let it go on. */
   const check = async (
     tool: string,
@@ -145,21 +127,18 @@ export function checkBeforeFinish(
       repeat: refusedBefore,
       ...(report !== undefined ? { report } : {}),
     });
-    const organization = await answersOf(
-      run.filter((hook) => hook.organization),
-      input,
-      signal,
-    );
+    const context = { ...hooks.context, cwd: at.cwd, ...(signal ? { signal } : {}) };
+    const answersOf = (set: readonly HookRun[]) =>
+      Promise.all(
+        set.map(async (hook) => ({
+          hook,
+          answer: stopAnswer(await runHook(hook, input, context)),
+        })),
+      );
+    const organization = await answersOf(run.filter((hook) => hook.organization));
     const answers = organization.some(({ answer }) => answer.kind === "refuse")
       ? organization
-      : [
-          ...organization,
-          ...(await answersOf(
-            run.filter((hook) => !hook.organization),
-            input,
-            signal,
-          )),
-        ];
+      : [...organization, ...(await answersOf(run.filter((hook) => !hook.organization)))];
     // Its caller is gone, so nobody would read a refusal, and a step that left
     // now would reach the captain with its turn already over.
     if (signal?.aborted) {

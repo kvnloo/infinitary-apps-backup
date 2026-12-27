@@ -56,6 +56,16 @@ async function commission(page: Page, marker = FINISH_MARKER): Promise<string> {
   return id;
 }
 
+/** A home whose one hook is a Stop hook running `body`. */
+const stopHookHome = (body: string) =>
+  userHooksHome((command) => ({ Stop: [{ hooks: [{ type: "command", command }] }] }), body);
+
+/** Waits for the script's `count` tool results, and keeps them as proof under `file`. */
+async function resultsRead(count: number, file: string): Promise<void> {
+  await expect.poll(() => finishResults.length, { timeout: 90_000 }).toBe(count);
+  writeFileSync(test.info().outputPath(file), JSON.stringify(finishResults, null, 2));
+}
+
 async function turnOnHooks(page: Page): Promise<void> {
   await page.evaluate(async () => {
     const api = window.infinitary.settings;
@@ -75,8 +85,7 @@ test("a Stop hook holds a Pi crewmate's outcome card and finished report until i
   launched = await launchApp({
     withMockProvider: true,
     scenarios: [finishHooks(sealed)],
-    prepareHome: userHooksHome(
-      (script) => ({ Stop: [{ hooks: [{ type: "command", command: script }] }] }),
+    prepareHome: stopHookHome(
       `cat >> '${inputs}'; echo >> '${inputs}'; test -f '${sealed}' && exit 0; echo "${HOOK_WORDS}" >&2; exit 2`,
     ),
   });
@@ -85,11 +94,7 @@ test("a Stop hook holds a Pi crewmate's outcome card and finished report until i
   await test.step("the person turns the hook on", () => turnOnHooks(page));
 
   const taskId = await commission(page);
-  await expect.poll(() => finishResults.length, { timeout: 90_000 }).toBe(8);
-  writeFileSync(
-    test.info().outputPath("finish-results.json"),
-    JSON.stringify(finishResults, null, 2),
-  );
+  await resultsRead(8, "finish-results.json");
   const [heldCard, heldReport, question, progress, blocker, , shown, finished] = finishResults;
 
   await test.step("the outcome card and the finished report are held and the crewmate reads the hook's words", () => {
@@ -146,20 +151,14 @@ test("a Stop hook slower than the shell's limit answers a Pi crewmate's shell co
     // The empty setting reads the shipped switch, which serves commands.
     env: { INFINITARY_APP_TOOL_COMMANDS: "" },
     scenarios: [slowFinishHooks(sealed)],
-    prepareHome: userHooksHome(
-      (script) => ({ Stop: [{ hooks: [{ type: "command", command: script }] }] }),
+    prepareHome: stopHookHome(
       `cat >/dev/null; sleep 9; test -f '${sealed}' && exit 0; echo "${HOOK_WORDS}" >&2; exit 2`,
     ),
   });
   const { page } = launched;
   await turnOnHooks(page);
   const taskId = await commission(page, SLOW_FINISH_MARKER);
-  await expect.poll(() => finishResults.length, { timeout: 90_000 }).toBe(2);
-  writeFileSync(
-    test.info().outputPath("slow-finish-results.json"),
-    JSON.stringify(finishResults, null, 2),
-  );
-
+  await resultsRead(2, "slow-finish-results.json");
   const [held = "", passed = ""] = finishResults;
   expect(held.indexOf("blocker sent")).toBeGreaterThan(-1);
   expect(held.indexOf(HOOK_WORDS)).toBeGreaterThan(held.indexOf("blocker sent"));

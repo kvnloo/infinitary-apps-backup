@@ -24,54 +24,48 @@ export const SLOW_FINISH_MARKER = "caulk the hull behind the person's slow Stop 
 /** Every tool result the script read, in order, for the journey to assert on. */
 export const finishResults: string[] = [];
 
-export function finishHooks(sealed: string): Scenario {
+/** The crewmate whose ask holds `marker`, taking one step per answer. */
+function takes(marker: string, steps: ScriptedCall[]): Scenario {
   // A repeated round runs in the same worker: it must never read the last round's results.
   finishResults.length = 0;
+  return () =>
+    ({ body, isFirstmate, wantsStream }) => {
+      if (isFirstmate || !wantsStream || !body.includes(marker)) return undefined;
+      const { user, results } = sinceLastUser(body);
+      if (!user.includes(marker)) return { text: "" };
+      finishResults.splice(0, finishResults.length, ...results);
+      const next = steps[results.length];
+      return next ? { calls: [next] } : { text: "" };
+    };
+}
+
+const bash = (command: string): ScriptedCall => ({ name: "bash", args: { command } });
+
+export function finishHooks(sealed: string): Scenario {
   const outcome: ScriptedCall = {
     name: "emit_card",
     args: { id: "hull-outcome", title: OUTCOME_TITLE, body: "<p>Every plank rings true.</p>" },
   };
   const finished: ScriptedCall = { name: "report", args: { text: FINISHED_TEXT } };
-  const steps: ScriptedCall[] = [
+  const question = {
+    ...{ id: "hull-question", title: QUESTION_TITLE, body: "<p>Port or starboard?</p>" },
+    asking: true,
+    actions: [
+      { id: "port", label: "Port", default: true },
+      { id: "starboard", label: "Starboard" },
+    ],
+  };
+  const wait = { observation: "The hull check fails.", cheapestWay: "Seal the hull first." };
+  return takes(FINISH_MARKER, [
     outcome,
     finished,
-    {
-      name: "emit_card",
-      args: {
-        id: "hull-question",
-        title: QUESTION_TITLE,
-        body: "<p>Port or starboard?</p>",
-        asking: true,
-        actions: [
-          { id: "port", label: "Port", default: true },
-          { id: "starboard", label: "Starboard" },
-        ],
-      },
-    },
+    { name: "emit_card", args: question },
     { name: "note_progress", args: { text: PROGRESS_TEXT } },
-    {
-      name: "report",
-      args: {
-        text: BLOCKER_TEXT,
-        work_wait: {
-          observation: "The hull check fails.",
-          cheapestWay: "Seal the hull, then check again.",
-        },
-      },
-    },
-    { name: "bash", args: { command: `touch '${sealed}'` } },
+    { name: "report", args: { text: BLOCKER_TEXT, work_wait: wait } },
+    bash(`touch '${sealed}'`),
     outcome,
     finished,
-  ];
-  return () =>
-    ({ body, isFirstmate, wantsStream }) => {
-      if (isFirstmate || !wantsStream || !body.includes(FINISH_MARKER)) return undefined;
-      const { user, results } = sinceLastUser(body);
-      if (!user.includes(FINISH_MARKER)) return { text: "" };
-      finishResults.splice(0, finishResults.length, ...results);
-      const next = steps[results.length];
-      return next ? { calls: [next] } : { text: "" };
-    };
+  ]);
 }
 
 /**
@@ -81,20 +75,10 @@ export function finishHooks(sealed: string): Scenario {
  * file the hook looks for and reports finished again.
  */
 export function slowFinishHooks(sealed: string): Scenario {
-  finishResults.length = 0;
   const finished = `infinitary-task-axi report --text '${FINISHED_TEXT}'`;
   const blocker = `infinitary-task-axi report --text '${BLOCKER_TEXT}' --check-back-minutes 20 --check-back-waiting-for 'the hull check'`;
-  const lines = [
-    `${finished} & sleep 1; ${blocker}; echo 'blocker sent'; wait`,
-    `touch '${sealed}'; ${finished}`,
-  ];
-  return () =>
-    ({ body, isFirstmate, wantsStream }) => {
-      if (isFirstmate || !wantsStream || !body.includes(SLOW_FINISH_MARKER)) return undefined;
-      const { user, results } = sinceLastUser(body);
-      if (!user.includes(SLOW_FINISH_MARKER)) return { text: "" };
-      finishResults.splice(0, finishResults.length, ...results);
-      const command = lines[results.length];
-      return command ? { calls: [{ name: "bash", args: { command } }] } : { text: "" };
-    };
+  return takes(SLOW_FINISH_MARKER, [
+    bash(`${finished} & sleep 1; ${blocker}; echo 'blocker sent'; wait`),
+    bash(`touch '${sealed}'; ${finished}`),
+  ]);
 }

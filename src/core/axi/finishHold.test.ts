@@ -10,7 +10,6 @@ import { checkBeforeFinish, waitForFinishHooks } from "../hooks/finishHooks";
 import { JobManager } from "../jobs/jobManager";
 import { REPORT_TOOL } from "../pi/crewmateTaskTools";
 import { type BoundTool, bindTools } from "../session/tools";
-import type { ReportDeclaration } from "../tasks/taskTurns";
 import type { TaskShell } from "./channel";
 
 /**
@@ -59,21 +58,19 @@ function slowCheck() {
   };
 }
 
-type Sent = { text: string; declared?: ReportDeclaration };
-
 /** A crewmate's shell here, whose report tool runs `hook` first. */
 async function homeShell(hook: HookRun) {
   const jobs = new JobManager({ onExit: () => {} });
   const channel = await openChannel(undefined, (shell, held) => jobs.answering(shell, held));
-  const sent: Sent[] = [];
+  const sent: string[] = [];
   const hooks = { runs: () => [hook], context: { copies: "", owner: "task-a" } };
   const tools = waitForFinishHooks(
     bindTools(
       [REPORT_TOOL],
       checkBeforeFinish(
         {
-          onReport: (text, _summary, declared) => {
-            sent.push({ text, ...(declared ? { declared } : {}) });
+          onReport: (text) => {
+            sent.push(text);
             return "Reported.";
           },
         },
@@ -111,10 +108,10 @@ async function otherShell(hook: HookRun) {
   return {
     jobs,
     shell,
-    get sent(): Sent[] {
+    get sent(): string[] {
       return at.home.effects
         .filter(({ channel: asked }) => asked === "inf:work:report")
-        .map(({ request }) => request as Sent);
+        .map(({ request }) => (request as { text: string }).text);
     },
   };
 }
@@ -152,7 +149,7 @@ describe.each([
       "--text 'The tests need a database.' --check-back-minutes 20 --check-back-waiting-for 'the database'",
     );
     expect(blocker).toMatchObject({ kind: "done", exitCode: 0 });
-    expect(at.sent.map(({ text }) => text)).toEqual(["The tests need a database."]);
+    expect(at.sent).toEqual(["The tests need a database."]);
 
     check.end("3 tests fail in cart.test.ts");
     const words = await refused;
@@ -166,10 +163,7 @@ describe.each([
     expect(at.sent).toHaveLength(1);
     check.end("");
     expect(await passed).toMatchObject({ kind: "done", exitCode: 0 });
-    expect(at.sent.map(({ text }) => text)).toEqual([
-      "The tests need a database.",
-      "The footer is blue.",
-    ]);
+    expect(at.sent).toEqual(["The tests need a database.", "The footer is blue."]);
   });
 
   it("ends with the turn that took the step, sends nothing and says so once", async () => {
@@ -195,6 +189,6 @@ describe.each([
     expect(check.inputs()[1]).toMatchObject({ stop_hook_active: false });
     check.end("");
     expect(await again).toMatchObject({ kind: "done", exitCode: 0 });
-    expect(at.sent.map(({ text }) => text)).toEqual(["The footer is blue."]);
+    expect(at.sent).toEqual(["The footer is blue."]);
   });
 });

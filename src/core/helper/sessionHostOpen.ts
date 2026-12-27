@@ -33,7 +33,7 @@ import {
   type SessionSpec,
 } from "../session/session";
 import { APP_TOOL_REQUESTS } from "../session/toolCrossing";
-import { bindTools } from "../session/tools";
+import { bindTools, type CrewmateToolDelegate } from "../session/tools";
 import { sameNames } from "../session/workRecovery";
 import { withCommitName } from "../workspace/commitName";
 import { conversationHostedTools } from "./besideHosted";
@@ -269,44 +269,41 @@ export class SessionHostOpen {
       const gate = homeActionGate(this.options.homeChanges?.(), (channel, fields, signal) =>
         this.host.home.call(held, channel, fields, signal),
       );
+      // The hooks before a crewmate finishes run here, before the home is asked, so a
+      // long check never spends the request's own time limit.
+      const checked = (callbacks: CrewmateToolDelegate) =>
+        checkBeforeFinish(callbacks, {
+          ...crewHooks,
+          cwd: folders.work,
+          backend: binding.backend,
+          ...(gate.actionGate ? { ask: gate.actionGate } : {}),
+        });
       // An answer too long to read whole is saved here, beside its shell.
-      const bound = serveAnswerFiles(
+      const served = serveAnswerFiles(
         held.openReads.serve(
-          waitForFinishHooks(
-            bindTools(
-              (
-                this.options.tools ??
-                crewmateToolsFor(words).filter(
-                  (tool) =>
-                    FORWARDED_TOOLS.has(tool.name) ||
-                    hosted.runsHere(tool.name) ||
-                    tool.name === CREW_GUIDE_TOOL_NAME,
-                )
-              ).filter((tool) => spec.tools.includes(tool.name)),
-              // The hooks before a crewmate finishes run here, before the home is asked, so a
-              // long check never spends the request's own time limit.
-              checkBeforeFinish(
-                {
-                  ...toolCallbacks(this.host.home.asks(held), folders, this.options),
-                  ...(granted?.browser ? { browser: granted.browser } : {}),
-                  ...hosted.callbacks,
-                  ...(spec.fenced ? { fenced: true as const } : {}),
-                  // Named in `spec.tools` only by a home whose prompt leaves the texts to it.
-                  guides: true,
-                },
-                {
-                  ...crewHooks,
-                  cwd: folders.work,
-                  backend: binding.backend,
-                  ...(gate.actionGate ? { ask: gate.actionGate } : {}),
-                },
-              ),
-            ),
-            crewHooks.hooks,
+          bindTools(
+            (
+              this.options.tools ??
+              crewmateToolsFor(words).filter(
+                (tool) =>
+                  FORWARDED_TOOLS.has(tool.name) ||
+                  hosted.runsHere(tool.name) ||
+                  tool.name === CREW_GUIDE_TOOL_NAME,
+              )
+            ).filter((tool) => spec.tools.includes(tool.name)),
+            checked({
+              ...toolCallbacks(this.host.home.asks(held), folders, this.options),
+              ...(granted?.browser ? { browser: granted.browser } : {}),
+              ...hosted.callbacks,
+              ...(spec.fenced ? { fenced: true as const } : {}),
+              // Named in `spec.tools` only by a home whose prompt leaves the texts to it.
+              guides: true,
+            }),
           ),
         ),
         folders.temp,
       );
+      const bound = waitForFinishHooks(served, crewHooks.hooks);
       const split = commands ? splitAppCommands(bound) : undefined;
       const appHome = listsChange(this.options.homeChanges?.(), TASK_COMMAND_FACTS)
         ? (command: string) => this.host.home.taskCommandFacts(held, command)
