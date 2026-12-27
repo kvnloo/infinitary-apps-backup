@@ -1,7 +1,7 @@
 import type { CutOff } from "@shared/authFailure";
 import { BATCH_CHECK, BATCH_STATUS_WORDS, BATCH_WAITING_WORDS } from "@shared/batches";
 import { type NowGroupInput, workingCountsOf } from "@shared/nowPanel";
-import { taskStatusOf } from "@shared/taskPresentation";
+import { type TaskStatusInput, taskStatusOf } from "@shared/taskPresentation";
 import { threadWaitWords } from "@shared/threadWait";
 import { describe, expect, it } from "vitest";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
@@ -568,7 +568,7 @@ describe("the two timed waits", () => {
           runtime: () => undefined,
         } as never,
       );
-      const task: NowGroupInput = {
+      const task: NowGroupInput & TaskStatusInput = {
         kind: "work",
         status: "active",
         activity,
