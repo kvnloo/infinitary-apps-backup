@@ -115,22 +115,18 @@ describe("glanceOf", () => {
   // as in the record the phone's app writes (PhoneGlanceTest, on the same board).
   it("counts a held task as working and gives it a row", () => {
     const home = focus();
-    const tasks = home.board.tasks.map((task) =>
-      task.id === "t-17"
-        ? {
-            ...task,
-            updatedAt: AT,
-            workPosture: {
-              state: "active" as const,
-              reason: "timed-wait" as const,
-              held: true as const,
-            },
-          }
-        : task,
-    );
+    const held = { state: "active" as const, reason: "timed-wait" as const, held: true as const };
+    // t-3 is held too, but its saved answer lists it under Waiting on you.
+    const tasks = home.board.tasks.map((task) => {
+      if (task.id === "t-17") return { ...task, updatedAt: AT, workPosture: held };
+      if (task.id === "t-3")
+        return { ...task, updatedAt: AT, workPosture: held, answerNoteId: "card-answer" };
+      return task;
+    });
     const glance = glanceOf({ ...home.board, tasks }, home.cards, AT);
     expect(glance.tasks.map((task) => task.id)).toEqual(["t-17", "t-2", "t-4"]);
     expect(glance.working).toBe(7);
+    expect(glance.waiting).toBe(5);
   });
 
   // INF-7418's review of the combined version: a task resting at Working's end, waiting on others (t-11) or put off by

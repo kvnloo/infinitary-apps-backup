@@ -24,7 +24,7 @@ data class PhoneGlance(
     val computer: Computer?,
     /** When these facts were true, in milliseconds since 1970 by this phone's clock (a push's, by its computer's). */
     val at: Double,
-    /** `PhoneProjectFocus.pills(board)`'s totals: every project on the computer shown. */
+    /** `PhoneProjectFocus.pills(board)`'s totals, but `working` also counts a held task that counts in Working. */
     val waiting: Int,
     val working: Int,
     /**
@@ -124,12 +124,12 @@ data class PhoneGlance(
         /**
          * The record for `computer` from its board and the cards its session holds. The counts are
          * `PhoneProjectFocus.pills(board)`'s totals, every project whatever the phone's project focus, so they match the
-         * Filter's All projects. The cards are Home's open stack in its order - minimized ones and ones waiting on their
+         * Filter's All projects but for held tasks, below. The cards are Home's open stack in its order - minimized ones and ones waiting on their
          * author's first close-out left out as Home leaves them out - and of those only the ones that still wait on the
          * captain: Home keeps an answered card, or one its author ended, until it is put aside, but it waits on nothing of
          * theirs. The working tasks are the ones the working total counts (`PhoneProjectFocus.light`), the most recently
-         * written first, so an idle one and one resting at Working's end take no row. A held task still counts here as
-         * working, as in the computer's push, unlike in the Tasks header.
+         * written first, so an idle one and one resting at Working's end take no row. A held task that counts in
+         * Working still counts here as working, as in the computer's push, unlike in the Tasks header.
          */
         fun of(computer: Computer, board: PhoneBoard, cards: List<PhoneCard>, at: Double, colors: Colors?): PhoneGlance {
             val pills = PhoneProjectFocus.pills(board)
@@ -141,12 +141,15 @@ data class PhoneGlance(
                 Card(card.id, card.taskId, task?.key, card.title, ask(card), task?.let { projects[it.projectId] })
             }
             // Tasks written at the same moment keep the board's order, so the widget's rows hold still between writes.
-            val working = board.tasks.withIndex()
-                .filter { PhoneProjectFocus.light(it.value) == PhoneProjectFocus.Light.now || it.value.workPosture?.held == true }
+            // The widget counts a held task as working, unlike the Tasks header, when it counts in Working at all.
+            val counted = board.tasks.filter { task ->
+                val light = PhoneProjectFocus.light(task)
+                light == PhoneProjectFocus.Light.now || (light != null && task.workPosture?.held == true)
+            }
+            val working = counted.withIndex()
                 .sortedWith(compareByDescending<IndexedValue<PhoneTask>> { it.value.updatedAt ?: it.value.createdAt }.thenBy { it.index })
                 .take(TASK_LIMIT).map { Task(it.value.id, it.value.key, it.value.title) }
-            val count = board.tasks.count { PhoneProjectFocus.light(it) == PhoneProjectFocus.Light.now || it.workPosture?.held == true }
-            return make(computer, at, pills.waiting, count, waiting.size, rows, working, colors)
+            return make(computer, at, pills.waiting, counted.size, waiting.size, rows, working, colors)
         }
 
         /** What a card asks: a merge, a choice among its buttons, or nothing but to be read. */

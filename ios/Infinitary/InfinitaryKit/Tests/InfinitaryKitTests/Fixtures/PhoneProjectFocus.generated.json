@@ -1329,6 +1329,132 @@
       "at": 1793984100000
     }
   ],
+  "tallied": {
+    "board": {
+      "seq": 1,
+      "tasks": [
+        {
+          "id": "t-20",
+          "key": "INF-20",
+          "projectId": "p-inf",
+          "parentId": null,
+          "kind": "work",
+          "title": "Publish after review",
+          "goal": null,
+          "priority": 2,
+          "status": "active",
+          "activity": "idle",
+          "closedReason": null,
+          "startPolicy": "when-ready",
+          "flags": {
+            "blocked": false,
+            "held": false,
+            "needsYou": false,
+            "ready": false
+          },
+          "blockedBy": [],
+          "blocks": [],
+          "children": {
+            "total": 0,
+            "closed": 0
+          },
+          "assignee": "crewmate",
+          "model": null,
+          "tier": null,
+          "repo": null,
+          "delivery": null,
+          "outcomeSummary": null,
+          "waitingCardId": null,
+          "createdAt": 1793805600000,
+          "updatedAt": 1793984340000,
+          "startedAt": 1793983980000,
+          "closedAt": null,
+          "workPosture": {
+            "state": "active",
+            "reason": "timed-wait",
+            "held": true
+          }
+        },
+        {
+          "id": "t-21",
+          "key": "INF-21",
+          "projectId": "p-inf",
+          "parentId": null,
+          "kind": "work",
+          "title": "Watch the download",
+          "goal": null,
+          "priority": 2,
+          "status": "active",
+          "activity": "idle",
+          "closedReason": null,
+          "startPolicy": "when-ready",
+          "flags": {
+            "blocked": false,
+            "held": false,
+            "needsYou": false,
+            "ready": false
+          },
+          "blockedBy": [],
+          "blocks": [],
+          "children": {
+            "total": 0,
+            "closed": 0
+          },
+          "assignee": "crewmate",
+          "model": null,
+          "tier": null,
+          "repo": null,
+          "delivery": null,
+          "outcomeSummary": null,
+          "waitingCardId": null,
+          "createdAt": 1793805660000,
+          "updatedAt": 1793984340000,
+          "startedAt": 1793983980000,
+          "closedAt": null,
+          "workPosture": {
+            "state": "active",
+            "reason": "timed-wait"
+          }
+        }
+      ],
+      "projects": [
+        {
+          "id": "p-inf",
+          "key": "INF",
+          "name": "Infinitary",
+          "archived": false,
+          "repo": {
+            "name": "infinitary",
+            "delivery": "direct-pr",
+            "autonomy": false
+          },
+          "counts": {
+            "needsYou": 0,
+            "waitingOnYou": 0,
+            "open": 0,
+            "active": 0,
+            "doneRecent": 0
+          }
+        }
+      ]
+    },
+    "pills": {
+      "projects": [
+        {
+          "id": "p-inf",
+          "key": "INF",
+          "name": "Infinitary",
+          "waiting": 0,
+          "working": 1,
+          "idle": 1
+        }
+      ],
+      "waiting": 0,
+      "working": 1,
+      "idle": 1,
+      "waitingAboutNoProject": 0
+    }
+  },
   "pills": {
     "projects": [
       {

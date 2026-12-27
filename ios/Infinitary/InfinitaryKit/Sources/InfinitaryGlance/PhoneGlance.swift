@@ -19,7 +19,8 @@ public struct PhoneGlance: Codable, Equatable, Sendable {
     public var computer: Computer?
     /// When these facts were true, in seconds since 1970.
     public var at: Double
-    /// `PhoneProjectFocus.pills(board)`'s totals: every project on the computer shown.
+    /// `PhoneProjectFocus.pills(board)`'s totals, every project on the computer shown, except that `working` also
+    /// counts a held task that counts in Working.
     public var waiting: Int
     public var working: Int
     /// How many cards Home holds open, minimized ones left out: the widget's "+N more" counts from it, since a task can

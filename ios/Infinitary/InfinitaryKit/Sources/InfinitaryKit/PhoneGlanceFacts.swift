@@ -5,12 +5,12 @@ import Foundation
 extension PhoneGlance {
     /// The record for `computer` from its board and its open stack. The counts are `PhoneProjectFocus.pills(board)`'s
     /// totals, every project on the computer whatever the phone's project focus, so they match the Filter's All
-    /// projects; the cards are the open stack in Home's order, minimized ones left out as Home leaves them out, and
-    /// answered or author-ended ones too: Home keeps such a card until it is put aside, but it waits on nothing of the
+    /// projects but for held tasks, below; the cards are the open stack in Home's order, minimized ones left out as Home
+    /// leaves them out, and answered or author-ended ones too: Home keeps such a card until it is put aside, but it waits on nothing of the
     /// captain's (`PhoneConversation.waiting`). The working tasks are the ones the working count counts, working now by
     /// their row's ember mark (`PhoneProjectFocus.light`), the most recently written first: an idle one, a checks wait
-    /// included, and one resting at Working's end, waiting on others or put off by you, are left out of both. A held task
-    /// still counts here as working, as in the computer's push, unlike in the Tasks header.
+    /// included, and one resting at Working's end, waiting on others or put off by you, are left out of both. A held task that
+    /// counts in Working still counts here as working, as in the computer's push, unlike in the Tasks header.
     public static func of(computer: Computer, board: PhoneBoard, stack: [PhoneCard], at: Date, colors: Colors?) -> PhoneGlance {
         of(computer: computer, board: board, tally: PhoneProjectFocus.tally(board), stack: stack, at: at, colors: colors)
     }

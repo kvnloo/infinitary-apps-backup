@@ -124,6 +124,8 @@ class PhoneGlanceTest {
         val changed = board(mapOf(
             "t-17" to mapOf("updatedAt" to 1_793_984_400_000, "workPosture" to wait + ("held" to true)),
             "t-13" to mapOf("workPosture" to wait),
+            // Held too, but its saved answer lists it under Waiting on you.
+            "t-3" to mapOf("updatedAt" to 1_793_984_400_000, "workPosture" to wait + ("held" to true), "answerNoteId" to "card-answer"),
         ))
         val lights = changed.tasks.associate { it.id to PhoneProjectFocus.light(it) }
         assertEquals(PhoneProjectFocus.Light.idle, lights["t-17"])
@@ -132,6 +134,7 @@ class PhoneGlanceTest {
         assertEquals(listOf("t-17", "t-2", "t-4"), record.tasks.map { it.id })
         // The six the board already counts, the check-back and the held one.
         assertEquals(8, record.working)
+        assertEquals(5, record.waiting)
     }
 
     // INF-7418's review: a task resting at Working's end, waiting on others or put off by you, is not working in the

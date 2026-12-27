@@ -44,8 +44,8 @@ class SceneBoardOfTest {
     fun aHeldTaskReadsIdleAndACheckBackReadsWorking() {
         val wait = mapOf("state" to "active", "reason" to "timed-wait")
         val board = SceneBoards.board(1, listOf(
-            SceneBoards.task("held", extra = arrayOf("workPosture" to wait + ("held" to true))),
-            SceneBoards.task("back", extra = arrayOf("workPosture" to wait)),
+            SceneBoards.task("held", extra = arrayOf("activity" to "idle", "workPosture" to wait + ("held" to true))),
+            SceneBoards.task("back", extra = arrayOf("activity" to "idle", "workPosture" to wait)),
         ))
         assertEquals(listOf(false, true), board.tasks.map { PhoneSceneRoster.working(it) })
     }

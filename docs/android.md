@@ -624,7 +624,13 @@ The gate passes once three such runs pass with no retries and the Phase 2 journe
 
 ### The home screen widget
 
-Infinitary's home screen widget shows what Home shows, as the iPhone's does (`docs/ios.md`, "The Home Screen widget"): the computer shown and the time its facts were true, how many tasks wait and how many crew work now, up to four waiting cards and up to three working tasks.
+Infinitary's home screen widget shows what Home shows,
+as the iPhone's does (`docs/ios.md`,
+"The Home Screen widget"):
+the computer shown and the time its facts were true,
+how many tasks wait and how many crew work now (counting a held task in Working too,
+unlike the Filter and Tasks),
+up to four waiting cards and up to three working tasks.
 It is drawn with Jetpack Glance 1.2 (`InfinitaryWidget`), in three sizes Android picks by the room the launcher gives it: small, two cells by two, with the count and the first waiting card in Home's order; medium, with two cards beside the count or the first mate beside two working tasks; and large, with three cards, three working tasks and the message box.
 At Android's largest text sizes, 130% and above, each size draws fewer rows so every word it draws stays whole and the time stays: small shows the count without a card, medium one card of one line, and large one card and, while cards wait, one working task, with the computer and the time on a line of their own under the count.
 With no card waiting it shows the first mate at rest with a dot for each working task, and before a join, with only the sample open or after Leave, it says to open Infinitary and join a computer.

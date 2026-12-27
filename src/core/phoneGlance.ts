@@ -33,7 +33,8 @@ export const GLANCE_TITLE_CUT = 100;
  * order, minimized, ended and author-awaited ones left out; the working tasks
  * are the ones the working count counts, as the phone's `PhoneGlance.of` lists
  * them, the most recently written first, the board's order breaking a tie. The
- * widget also counts a held task as working, unlike the Tasks header.
+ * widget also counts a held task as working, unlike the Tasks header, when the
+ * task would count in Working at all: one waiting on you is not counted twice.
  */
 export function glanceOf(
   board: Pick<TaskBoard, "tasks" | "projects">,
@@ -41,9 +42,10 @@ export function glanceOf(
   now: number,
 ): PhonePushGlance {
   const { waiting } = workingCountsOf(board.tasks);
-  const working = board.tasks.filter(
-    (task) => workingLightOf(task) === "now" || task.workPosture?.held,
-  );
+  const working = board.tasks.filter((task) => {
+    const light = workingLightOf(task);
+    return light === "now" || (light !== null && task.workPosture?.held);
+  });
   const tasks = new Map(board.tasks.map((task) => [task.id, task]));
   const projects = new Map(board.projects.map((project) => [project.id, project.name]));
   const open = cards.filter((card) => onStage(card) && !card.minimized && card.ended === undefined);

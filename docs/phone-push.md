@@ -219,7 +219,7 @@ title,
 what it asks and its project;
 and up to three tasks of crew working now,
 the ones the working total counts (`workingLightOf`),
-so none idle under Working or resting at its end,
+so none idle under Working but a held one, and none resting at its end,
 the most recently written first.
 A row's title is cut at 100 characters (`GLANCE_TITLE_CUT`).
 The facts are read from the board and the newest cards broadcast as each push or withdrawal goes, never kept from an earlier one.

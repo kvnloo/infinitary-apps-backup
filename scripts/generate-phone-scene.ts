@@ -709,8 +709,13 @@ try {
       { kind: "spawn", taskKey: "INFRA-3", text: "Started: a key that only begins with INF", at: now - 6 * min },
       { kind: "done", taskKey: "INF-77", text: "Merged: a task the board no longer lists", at: now - 5 * min },
     ];
+    // One held task and one check-back on a board of their own, so the header's totals read them alone.
+    const waits = [true, false].map((held, i) => keyed(20 + i, "INF", "p-inf", held ? "Publish after review" : "Watch the download", {
+      ...started(7), activity: "idle", workPosture: { state: "active", reason: "timed-wait", ...(held ? { held: true } : {}) } }));
+    const tallied = { seq: 1, tasks: waits, projects: projects.slice(0, 1) };
     return {
       board, one, lines,
+      tallied: { board: tallied, pills: projectPillsOf(tallied) },
       pills, shown: pillShown(pills),
       lights: tasks.map((task) => ({ id: task.id, light: workingLightOf(task) })), oneShown: pillShown(projectPillsOf(one)),
       held: ["p-inf", "p-old", "p-gone", null].map((saved) => ({ saved, held: heldFocus(saved, pills),

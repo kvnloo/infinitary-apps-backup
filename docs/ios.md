@@ -1623,7 +1623,38 @@ Infinitary's Home Screen widget shows, at a glance, what Home shows: how many ta
 It comes in the small, medium and large sizes on iPhone and iPad, and draws in the phone's own Theme.
 The widget part (`InfinitaryWidget`, `com.getinfinitary.app.widget`) draws a record the app writes; it holds no connection and changes nothing, so every tap opens the app.
 
-The record (`PhoneGlance`, in the small `InfinitaryGlance` library, which `InfinitaryKit` carries; the widget part links `InfinitaryKit` for the phone's words) holds only what Home already shows: the computer shown, by pin and name; when its facts were true; the waiting and working totals of `PhoneProjectFocus.pills`, every project on that computer whatever the phone's project focus, so they match the Filter's All projects; how many cards of the open stack still wait, minimized ones left out and so are answered cards and cards their author ended, which Home keeps until they are put aside, from which the widget counts "+N more" beyond the cards it draws, since a task can wait with more than one card and the first mate's notes wait with no task; up to four of those cards in Home's order, each with its id, task, key, title, what it asks and its project; up to three tasks of crew working now, the ones the working total counts (`PhoneProjectFocus.light`, the Mac's `workingLightOf`), so none idle under Working or resting at its end, the most recently written first; and the app's colors in each base.
+The record (`PhoneGlance`,
+in the small `InfinitaryGlance` library,
+which `InfinitaryKit` carries;
+the widget part links `InfinitaryKit` for the phone's words) holds only what Home already shows:
+the computer shown,
+by pin and name;
+when its facts were true;
+the waiting and working totals of `PhoneProjectFocus.pills`,
+every project on that computer whatever the phone's project focus,
+so they match the Filter's All projects,
+except that the working total also counts a held task,
+which the Filter reads idle,
+when it counts in Working at all;
+how many cards of the open stack still wait,
+minimized ones left out and so are answered cards and cards their author ended,
+which Home keeps until they are put aside,
+from which the widget counts "+N more" beyond the cards it draws,
+since a task can wait with more than one card and the first mate's notes wait with no task;
+up to four of those cards in Home's order,
+each with its id,
+task,
+key,
+title,
+what it asks and its project;
+up to three tasks of crew working now,
+the ones the working total counts (`PhoneProjectFocus.light`,
+the Mac's `workingLightOf`,
+and held tasks),
+so none idle under Working but a held one,
+and none resting at its end,
+the most recently written first;
+and the app's colors in each base.
 It stays in a glance keychain group the app shares with the widget part and the notification part alone (`PhoneGlanceStore`), apart from the app's own and the push group, on this device only, never synchronized, and readable after the first unlock.
 It has two slots: `app`, which the app writes, and `push`, written only from the computer's pushes; the widget draws the app's record and takes the push record only when it names the same computer and its facts are newer (`PhoneGlance.shown`).
 Each card push and withdrawal carries the computer's facts as it went (INF-7419, `docs/phone-push.md`, "What the widget is told"): the notification part writes a card push's to the push slot, and the app a withdrawal's as it takes it in the background, each only for the computer the app slot names and when newer than the slot holds of it (`PhoneGlanceStore.keepPushed`), and asks iOS to draw the widget again, so the widget stays current while Infinitary is closed.
