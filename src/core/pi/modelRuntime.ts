@@ -271,9 +271,7 @@ function keyFromTheStore(
     shaped.has(provider.id)
       ? storedKeyOnly(
           provider,
-          routed && keepsEnvironmentKeyWhenRouted?.(provider.id) === true
-            ? () => true
-            : undefined,
+          routed && keepsEnvironmentKeyWhenRouted?.(provider.id) === true ? () => true : undefined,
         )
       : provider;
 }
