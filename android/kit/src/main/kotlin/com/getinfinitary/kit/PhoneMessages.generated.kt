@@ -3159,6 +3159,8 @@ object PhoneMessages {
     fun `keptGuidance`(): String = PhoneWords.format("keptGuidance", listOf())
     fun `keptHostQueue`(`place`: String): String = PhoneWords.format("keptHostQueue", listOf(`place`))
     fun `keptHostRemoved`(`place`: String): String = PhoneWords.format("keptHostRemoved", listOf(`place`))
+    fun `keptMergeMethod`(`place`: String): String = PhoneWords.format("keptMergeMethod", listOf(`place`))
+    fun `keptNoMergeMethod`(`place`: String): String = PhoneWords.format("keptNoMergeMethod", listOf(`place`))
     fun `keptOpenWork`(`hold`: String): String = PhoneWords.format("keptOpenWork", listOf(`hold`))
     fun `keptOpenWorkChecks`(`hold`: String): String = PhoneWords.format("keptOpenWorkChecks", listOf(`hold`))
     fun `keptOpenWorkChecksFailed`(`hold`: String): String = PhoneWords.format("keptOpenWorkChecksFailed", listOf(`hold`))

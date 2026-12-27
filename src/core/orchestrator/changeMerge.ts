@@ -33,7 +33,7 @@ import {
   messageWithoutPresentation,
   whichIs,
 } from "../forge";
-import { wayToSend } from "../forge/mergeWays";
+import { MergeWayNotAllowed, wayToSend } from "../forge/mergeWays";
 import { type MergeSend, sendMerge } from "../forge/sendMerge";
 import { currentChange, storyNumberOf } from "../storage/changeProjection";
 import { mergeResult } from "../storage/mergeReceipt";
@@ -1593,6 +1593,7 @@ export class ChangeMerge {
   ): Promise<MergeStop | undefined> {
     if (isSignInForgeFailure(caught)) return "sign-in";
     if (isTransientForgeFailure(caught)) return undefined;
+    if (caught instanceof MergeWayNotAllowed) return caught.stop;
     if (!(caught instanceof ForgeError) || caught.failure !== "refused") return undefined;
     if (
       /^GitHub (?:answered 409 to PUT \S+\/merge(?:-async)?|did not merge \S+): Head branch was modified/i.test(

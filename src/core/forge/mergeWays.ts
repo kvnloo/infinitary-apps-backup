@@ -41,18 +41,30 @@ export async function wayToSend(
   if (!forge.mergeWays) return undefined;
   const ways = await forge.mergeWays();
   if (chosen && !ways[chosen])
-    throw new ForgeError(
-      "refused",
+    throw new MergeWayNotAllowed(
+      "method",
       `this project's Merge method is ${WAY_WORDS[chosen]}, which its settings${forge.place ? ` on ${forge.place}` : ""} no longer allow, so ${forge.label(change)} was not sent; allow it there or change Merge method in Settings → Projects, then merge again`,
-      true,
     );
   const way = chosen ?? changeMergeWay(ways);
   if (way) return way;
-  throw new ForgeError(
-    "refused",
+  throw new MergeWayNotAllowed(
+    "no-method",
     `this project's settings${forge.place ? ` on ${forge.place}` : ""} allow none of a squash, a rebase merge or a merge commit, so ${forge.label(change)} was not sent; allow one of them there, then merge again`,
-    true,
   );
+}
+
+/**
+ * The app's own refusal to send a merge, before anything reaches the host.
+ * `stop` tells a kept merge apart from a refusal of the host's, which its
+ * crewmate could fix: only a setting clears this one.
+ */
+export class MergeWayNotAllowed extends ForgeError {
+  constructor(
+    readonly stop: "method" | "no-method",
+    message: string,
+  ) {
+    super("refused", message, true);
+  }
 }
 
 // i18n-exempt: the English words of a refusal's `ForgeError`, not a catalog label

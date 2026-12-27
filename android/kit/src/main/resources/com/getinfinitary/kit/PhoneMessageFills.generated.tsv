@@ -3153,6 +3153,8 @@ keptEvidence
 keptGuidance		
 keptHostQueue	place	
 keptHostRemoved	place	
+keptMergeMethod	place	
+keptNoMergeMethod	place	
 keptOpenWork	hold	
 keptOpenWorkChecks	hold	
 keptOpenWorkChecksFailed	hold	

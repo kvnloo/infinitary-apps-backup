@@ -3159,6 +3159,8 @@ public enum PhoneMessages {
     public static func `keptGuidance`() -> String { PhoneWords.format("keptGuidance", []) }
     public static func `keptHostQueue`(`place`: String) -> String { PhoneWords.format("keptHostQueue", [`place`]) }
     public static func `keptHostRemoved`(`place`: String) -> String { PhoneWords.format("keptHostRemoved", [`place`]) }
+    public static func `keptMergeMethod`(`place`: String) -> String { PhoneWords.format("keptMergeMethod", [`place`]) }
+    public static func `keptNoMergeMethod`(`place`: String) -> String { PhoneWords.format("keptNoMergeMethod", [`place`]) }
     public static func `keptOpenWork`(`hold`: String) -> String { PhoneWords.format("keptOpenWork", [`hold`]) }
     public static func `keptOpenWorkChecks`(`hold`: String) -> String { PhoneWords.format("keptOpenWorkChecks", [`hold`]) }
     public static func `keptOpenWorkChecksFailed`(`hold`: String) -> String { PhoneWords.format("keptOpenWorkChecksFailed", [`hold`]) }
@@ -13887,6 +13889,8 @@ extension PhoneWords {
         "keptGuidance": [],
         "keptHostQueue": ["place"],
         "keptHostRemoved": ["place"],
+        "keptMergeMethod": ["place"],
+        "keptNoMergeMethod": ["place"],
         "keptOpenWork": ["hold"],
         "keptOpenWorkChecks": ["hold"],
         "keptOpenWorkChecksFailed": ["hold"],

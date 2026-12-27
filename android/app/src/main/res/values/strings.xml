@@ -3490,6 +3490,8 @@
     <string name="keptGuidance">Cannot merge yet: its crewmate has not said whether your newer words change the work you approved. Your merge is kept and runs once it says they do not.</string>
     <string name="keptHostQueue">Waiting for the merge queue: %1$s took this version into your project\'s merge queue. Your merge is kept. %1$s merges it after the queue\'s checks pass.</string>
     <string name="keptHostRemoved">Cannot merge yet: %1$s removed this version from your project\'s merge queue without merging it. Your merge is kept. A fixed version from its crewmate goes to the queue again.</string>
+    <string name="keptMergeMethod">Cannot merge yet: %1$s no longer allows the project\'s Merge method. Your merge is kept. Allow the method there, or change Merge method in Settings → Projects.</string>
+    <string name="keptNoMergeMethod">Cannot merge yet: %1$s allows the project no merge method. Your merge is kept. Allow a merge method in the project\'s settings there.</string>
     <string name="keptOpenWork">Cannot merge yet: %1$s. Your merge is kept and runs once that work closes.</string>
     <string name="keptOpenWorkChecks">Cannot merge yet: %1$s, and its checks have not all passed. Your merge is kept and runs once that work closes and its checks pass.</string>
     <string name="keptOpenWorkChecksFailed">Cannot merge yet: %1$s, and its checks failed. Your merge is kept. A fix brings a new version with fresh checks: when it changed the work, its crewmate asks you again on a new card, unless the task merges on its own or one of your standing directions covers it; otherwise your merge runs once that work closes and the checks pass.</string>

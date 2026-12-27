@@ -126,6 +126,10 @@ export type MergeStop =
   | "questions"
   /** The captain's answer holds it at the last look (`DecisionsHold`). */
   | "decisions"
+  /** The project no longer allows its chosen Merge method, so the app sent nothing. */
+  | "method"
+  /** The project allows no merge at all, so the app sent nothing. */
+  | "no-method"
   | "refused";
 
 /**

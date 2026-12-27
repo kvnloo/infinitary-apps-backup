@@ -113905,6 +113905,78 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `Cannot merge yet: ${place} removed this version from your project's merge queue without merging it. Your merge is kept. A fixed version from its crewmate goes to the queue again.`;
   }
+  function keptMergeMethod(input) {
+    const place = input.place;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر الدمج حاليًا: لم يعد ${place} يسمح بطريقة الدمج المختارة للمشروع. قرار الدمج محفوظ. اسمح بهذه الطريقة هناك، أو غيّر «طريقة الدمج» في الإعدادات ← المشاريع.`;
+      case "cs":
+        return `Zatím nelze sloučit: ${place} už nepovoluje způsob sloučení zvolený pro projekt. Vaše sloučení zůstává naplánované. Povolte tam tento způsob, nebo změňte Způsob sloučení v Nastavení → Projekty.`;
+      case "de":
+        return `Noch kein Zusammenführen möglich: ${place} erlaubt die Merge-Methode des Projekts nicht mehr. Dein Zusammenführen bleibt vorgemerkt. Erlaube die Methode dort oder ändere die Merge-Methode unter Einstellungen → Projekte.`;
+      case "es":
+        return `Todavía no se puede fusionar: ${place} ya no permite el método de fusión del proyecto. Tu fusión queda pendiente. Permite el método allí o cambia Método de fusión en Configuración → Proyectos.`;
+      case "fr":
+        return `Fusion impossible pour l’instant : ${place} n’autorise plus la méthode de fusion du projet. Votre fusion est conservée. Autorisez la méthode là-bas ou changez la Méthode de fusion dans Réglages → Projets.`;
+      case "ja":
+        return `まだマージできません：${place} でプロジェクトのマージ方法が許可されなくなりました。マージの承認はそのまま残ります。${place} でその方法を許可するか、設定 → プロジェクトでマージ方法を変更してください。`;
+      case "ko":
+        return `아직 병합할 수 없어요: ${place}에서 프로젝트의 병합 방식을 더는 허용하지 않아요. 병합 승인은 유지돼요. ${place}에서 이 방식을 허용하거나 설정 → 프로젝트에서 병합 방식을 바꾸세요.`;
+      case "pl":
+        return `Nie można jeszcze scalić: serwis ${place} nie pozwala już na sposób scalania wybrany dla projektu. Twoje scalenie jest zachowane. Zezwól tam na ten sposób albo zmień Sposób scalania w Ustawienia → Projekty.`;
+      case "pt-BR":
+        return `Ainda não é possível mesclar: o ${place} não permite mais o método de mesclagem do projeto. Sua mesclagem está guardada. Permita o método lá ou mude o Método de mesclagem em Ajustes → Projetos.`;
+      case "ru":
+        return `Пока нельзя слить: на ${place} больше не разрешён способ слияния, выбранный для проекта. Ваше слияние сохранено. Разрешите этот способ там или измените «Способ слияния» в разделе Настройки → Проекты.`;
+      case "vi":
+        return `Chưa thể gộp: ${place} không còn cho phép cách gộp của dự án. Lệnh gộp của bạn được giữ lại. Hãy cho phép cách đó tại đấy, hoặc đổi Cách gộp trong Cài đặt → Dự án.`;
+      case "zh-Hans":
+        return `暂时无法合并：${place} 不再允许项目选定的合并方式。你的合并已保留。请在那里允许该方式，或在 设置 → 项目 中更改合并方式。`;
+      case "zh-Hant":
+        return `還不能合併：${place} 不再允許專案選定的合併方式。你的合併會保留。請在那裡允許該方式，或在 設定 → 專案 中變更合併方式。`;
+      case "en-XA":
+        return `[Çáññöţ ɱéŕĝé ýéţ: ${place} ñö ļöñĝéŕ áļļöŵš ţĥé þŕöĵéçţ'š Ṁéŕĝé ɱéţĥöð. Ýöûŕ ɱéŕĝé îš ķéþţ. Åļļöŵ ţĥé ɱéţĥöð ţĥéŕé, öŕ çĥáñĝé Ṁéŕĝé ɱéţĥöð îñ Šéţţîñĝš → Þŕöĵéçţš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Cannot merge yet: ‬${place}‮ no longer allows the project's Merge method. Your merge is kept. Allow the method there, or change Merge method in Settings → Projects.‬`;
+    }
+    return `Cannot merge yet: ${place} no longer allows the project's Merge method. Your merge is kept. Allow the method there, or change Merge method in Settings → Projects.`;
+  }
+  function keptNoMergeMethod(input) {
+    const place = input.place;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر الدمج حاليًا: لا يسمح ${place} بأي طريقة دمج لهذا المشروع. قرار الدمج محفوظ. اسمح بطريقة دمج في إعدادات المشروع هناك.`;
+      case "cs":
+        return `Zatím nelze sloučit: ${place} u tohoto projektu nepovoluje žádný způsob sloučení. Vaše sloučení zůstává naplánované. Povolte některý v nastavení projektu tam.`;
+      case "de":
+        return `Noch kein Zusammenführen möglich: ${place} erlaubt für das Projekt keine Merge-Methode. Dein Zusammenführen bleibt vorgemerkt. Erlaube dort in den Projekteinstellungen eine Merge-Methode.`;
+      case "es":
+        return `Todavía no se puede fusionar: ${place} no permite ningún método de fusión en el proyecto. Tu fusión queda pendiente. Permite alguno en los ajustes del proyecto allí.`;
+      case "fr":
+        return `Fusion impossible pour l’instant : ${place} n’autorise aucune méthode de fusion pour le projet. Votre fusion est conservée. Autorisez-en une dans les réglages du projet là-bas.`;
+      case "ja":
+        return `まだマージできません：${place} でこのプロジェクトに許可されているマージ方法がありません。マージの承認はそのまま残ります。${place} のプロジェクト設定でマージ方法を許可してください。`;
+      case "ko":
+        return `아직 병합할 수 없어요: ${place}에서 이 프로젝트에 허용하는 병합 방식이 없어요. 병합 승인은 유지돼요. ${place}의 프로젝트 설정에서 병합 방식을 허용하세요.`;
+      case "pl":
+        return `Nie można jeszcze scalić: serwis ${place} nie pozwala na żaden sposób scalania w tym projekcie. Twoje scalenie jest zachowane. Zezwól na któryś sposób w ustawieniach projektu w tym serwisie.`;
+      case "pt-BR":
+        return `Ainda não é possível mesclar: o ${place} não permite nenhum método de mesclagem no projeto. Sua mesclagem está guardada. Permita um nas configurações do projeto lá.`;
+      case "ru":
+        return `Пока нельзя слить: на ${place} для проекта не разрешён ни один способ слияния. Ваше слияние сохранено. Разрешите какой-нибудь способ в настройках проекта там.`;
+      case "vi":
+        return `Chưa thể gộp: ${place} không cho phép cách gộp nào cho dự án. Lệnh gộp của bạn được giữ lại. Hãy cho phép một cách gộp trong phần cài đặt dự án tại đấy.`;
+      case "zh-Hans":
+        return `暂时无法合并：${place} 不允许该项目使用任何合并方式。你的合并已保留。请在那里的项目设置中允许一种合并方式。`;
+      case "zh-Hant":
+        return `還不能合併：${place} 不允許此專案使用任何合併方式。你的合併會保留。請在那裡的專案設定中允許一種合併方式。`;
+      case "en-XA":
+        return `[Çáññöţ ɱéŕĝé ýéţ: ${place} áļļöŵš ţĥé þŕöĵéçţ ñö ɱéŕĝé ɱéţĥöð. Ýöûŕ ɱéŕĝé îš ķéþţ. Åļļöŵ á ɱéŕĝé ɱéţĥöð îñ ţĥé þŕöĵéçţ'š šéţţîñĝš ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Cannot merge yet: ‬${place}‮ allows the project no merge method. Your merge is kept. Allow a merge method in the project's settings there.‬`;
+    }
+    return `Cannot merge yet: ${place} allows the project no merge method. Your merge is kept. Allow a merge method in the project's settings there.`;
+  }
   function keptOpenWork(input) {
     const hold = input.hold;
     switch (currentLanguage()) {
@@ -361333,6 +361405,8 @@ var PhoneCardCatalog = (function(exports) {
     keptGuidance,
     keptHostQueue,
     keptHostRemoved,
+    keptMergeMethod,
+    keptNoMergeMethod,
     keptOpenWork,
     keptOpenWorkChecks,
     keptOpenWorkChecksFailed,
@@ -370661,6 +370735,8 @@ var PhoneCardCatalog = (function(exports) {
     "keptGuidance": [],
     "keptHostQueue": ["place"],
     "keptHostRemoved": ["place"],
+    "keptMergeMethod": ["place"],
+    "keptNoMergeMethod": ["place"],
     "keptOpenWork": ["hold"],
     "keptOpenWorkChecks": ["hold"],
     "keptOpenWorkChecksFailed": ["hold"],
@@ -379994,6 +380070,8 @@ var PhoneCardCatalog = (function(exports) {
     keptGuidance,
     keptHostQueue,
     keptHostRemoved,
+    keptMergeMethod,
+    keptNoMergeMethod,
     keptOpenWork,
     keptOpenWorkChecks,
     keptOpenWorkChecksFailed,
