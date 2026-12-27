@@ -1377,6 +1377,12 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
     "inf:settings:decisions:set": (decisions) => services.decisions.setSettings(decisions),
 
+    "inf:decisions:custom": async (action) => {
+      await services.customDecisions.act(action);
+      emit("inf:models:changed", { ok: true });
+      return services.decisions.view();
+    },
+
     "inf:decisions:key:set": (id, key) => services.decisions.setKey(id, key),
 
     "inf:decisions:key:remove": (id) => services.decisions.removeKey(id),

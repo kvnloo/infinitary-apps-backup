@@ -1,4 +1,5 @@
 import type { CrewSpeed } from "@shared/crewSpeed";
+import type { CustomDecisionAction } from "@shared/customDecisionApi";
 import type { DecisionModelId, DecisionsSettings, DecisionsView } from "@shared/decisions";
 import type { DecisionUseRequest } from "@shared/decisionUses";
 import * as m from "@shared/i18n/messages.generated";
@@ -74,6 +75,7 @@ export function ModelsSection({
   onResetSlots,
   onSetDecisions,
   onSetDecisionKey,
+  onCustomDecision,
   onRemoveDecisionKey,
   onSetDecisionUse,
   accountsKey,
@@ -106,6 +108,7 @@ export function ModelsSection({
   /** The row, never a key. */
   onSetDecisions: (decisions: DecisionsSettings) => unknown;
   /** Write-only: the key goes down, the row's new state comes back. */
+  onCustomDecision?: (action: CustomDecisionAction) => Promise<boolean>;
   onSetDecisionKey: (id: DecisionModelId, key: string) => Promise<boolean>;
   onRemoveDecisionKey: (id: DecisionModelId) => void;
   /** One use switched, after the consent dialog when it asks first. */
@@ -336,6 +339,7 @@ export function ModelsSection({
           liveVoiceGeminiKept={liveVoiceGeminiKept}
           onSetDecisions={onSetDecisions}
           onSetDecisionKey={onSetDecisionKey}
+          onCustomDecision={onCustomDecision}
           onRemoveDecisionKey={onRemoveDecisionKey}
           onSetDecisionUse={onSetDecisionUse}
         />
