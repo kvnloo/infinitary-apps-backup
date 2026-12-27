@@ -289,11 +289,19 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
     forgetMoved(host.app.userDataDir);
   }
   // The connection file (docs/custom-api.md, "Connection file").
-  const customApiFile = followCustomApiFile(services.settings, services.vault, () => {
-    services.slots.reconcile();
-    services.firstRun.reconcile();
-    events.emit("inf:models:changed", { ok: true });
-  });
+  const customApiFile = followCustomApiFile(
+    services.settings,
+    services.vault,
+    () => {
+      services.slots.reconcile();
+      services.firstRun.reconcile();
+      events.emit("inf:models:changed", { ok: true });
+    },
+    (path, entries, unreadable) => {
+      services.customDecisions.applyFile(path, entries);
+      if (unreadable) events.emit("inf:models:changed", { ok: true });
+    },
+  );
   // Each computer that runs work follows the connections here it approved its own from
   // (docs/custom-api.md, "On other computers"); any change to them says the models changed.
   services.deviceSignIns.followCustomDefinitions(() =>
