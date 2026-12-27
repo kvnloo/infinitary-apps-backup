@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import type { GateRecord } from "@shared/actionGate";
 import { scratchDir } from "../helpers/scratchDirs";
-import { userHooksHome } from "./hooksFixtures";
+import { stopHookHome } from "./hooksFixtures";
 import { type LaunchedApp, launchApp } from "./launch";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { promptInput } from "./prompt";
@@ -55,10 +55,6 @@ async function commission(page: Page, marker = FINISH_MARKER): Promise<string> {
     .not.toBe("");
   return id;
 }
-
-/** A home whose one hook is a Stop hook running `body`. */
-const stopHookHome = (body: string) =>
-  userHooksHome((command) => ({ Stop: [{ hooks: [{ type: "command", command }] }] }), body);
 
 /** Waits for the script's `count` tool results, and keeps them as proof under `file`. */
 async function resultsRead(count: number, file: string): Promise<void> {
