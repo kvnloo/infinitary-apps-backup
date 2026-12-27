@@ -9425,8 +9425,9 @@
         "status": "active",
         "activity": "interrupted",
         "workPosture": {
-          "state": "idle",
-          "reason": "timed-wait"
+          "state": "active",
+          "reason": "timed-wait",
+          "held": true
         },
         "closedReason": null,
         "startPolicy": "when-ready",

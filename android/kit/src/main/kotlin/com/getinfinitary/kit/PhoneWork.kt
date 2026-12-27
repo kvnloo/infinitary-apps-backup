@@ -288,6 +288,8 @@ data class PhoneTask(
         val review: Review?,
         /** A plan's critique runs while its card waits off the stack for it (the Mac's `critique`), with its model once known. */
         val critique: Critique? = null,
+        /** Its timed wait is the first mate's hold, so it reads as idle (the Mac's `held`). */
+        val held: Boolean? = null,
     ) {
         data class Hold(val `class`: String?)
         data class Review(val state: String, val who: String?)
@@ -300,7 +302,7 @@ data class PhoneTask(
                     f.string("state"), f.string("reason"), f.stringOr("batch"), f.stringOr("atProvider"), f.boolOr("crashHeld"),
                     f.objOr("hold") { Hold(PhoneFields.of(it).stringOr("class")) }, f.boolOr("maintainers"), f.stringOr("putOff"),
                     f.stringOr("outside"), f.objOr("review") { val r = PhoneFields.of(it); Review(r.string("state"), r.stringOr("who")) },
-                    f.objOr("critique") { Critique(PhoneFields.of(it).stringOr("model")) },
+                    f.objOr("critique") { Critique(PhoneFields.of(it).stringOr("model")) }, f.boolOr("held"),
                 )
             }
         }

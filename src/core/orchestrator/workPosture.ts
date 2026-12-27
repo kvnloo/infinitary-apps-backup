@@ -94,9 +94,11 @@ export function deriveWorkPosture(record: TaskRecord, gather: () => PostureFacts
     };
   // The clock and the captain's own turn outrank anyone outside: a check-back
   // still counts as moving work (the captain: "waits on a clock should count").
-  // A hold parks the task until its time, so it reads idle (issue #1174).
+  // A hold parks the task until its time, so updated views count it idle (issue
+  // #1174). The state stays active: an older view offers Continue on an idle,
+  // interrupted task, and that would end the hold early.
   if (facts.timedWait && Number.isFinite(record.gate?.until))
-    return { state: facts.held ? "idle" : "active", reason: "timed-wait" };
+    return { state: "active", reason: "timed-wait", ...(facts.held ? { held: true } : {}) };
   if ((facts.decisionCardOpen && !facts.mergeHeldOnly) || facts.captainGateOwed)
     return { state: "idle", reason: "captain" };
   if (maintainers) return { state: "idle", reason: "checks", maintainers: true };

@@ -218,7 +218,10 @@ export function workingLightOf(task: NowGroupInput): WorkingLight | null {
   const posture = task.workPosture;
   // Open work counts as working only while the first mate holds it.
   if (task.status === "open") return "now";
-  if (posture) return posture.state === "active" && posture.reason !== "checks" ? "now" : "idle";
+  if (posture)
+    return posture.state === "active" && !posture.held && posture.reason !== "checks"
+      ? "now"
+      : "idle";
   return task.activity === "running" || task.activity === "starting" ? "now" : "idle";
 }
 

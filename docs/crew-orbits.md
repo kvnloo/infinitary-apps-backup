@@ -439,9 +439,10 @@ Host jobs remain active past their two-hour inspection bound; that bound remains
 An account cut-off or quota gate pauses queued delivery.
 A question with no continuing work and a dependency with no continuation are idle.
 So is a task the first mate holds until a time:
-the host reads that hold as an idle timed wait (`TaskTurns.holdSetAt` tells it from a check-back),
-so every count and mark shows it idle,
+the host marks the hold in force `held` on its timed-wait posture (`TaskTurns.holdSetAt` tells it from a check-back),
+so every count and mark that reads `held` shows it idle,
 and an interrupted held task offers no Continue.
+The posture itself stays active, so an older view keeps the task working.
 So is a task only someone outside can move - a contribution once its checks finished, a put-off until an event from something connected, an owner its crewmate declared outside - and a put-off until the captain's word; a put-off until a time is an idle timed wait, and one until another task's close or an event the app tells of a task is a dependency.
 Paused/unknown postures stay cool; the Tasks dot's tooltip carries the reason.
 

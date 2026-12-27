@@ -640,19 +640,23 @@ export class TaskTurns {
   }
 
   /**
-   * When the first mate set the task's current hold: the newest status line
-   * that wrote a gate, when it is the first mate's `at-time` hold with the
-   * gate's time. Undefined for a task not held that way, such as one whose
-   * timed wait is its crewmate's check-back.
+   * When the first mate set the hold in force: the newest status line that
+   * wrote a gate, when it is the first mate's `at-time` hold with the gate's
+   * time. Undefined for a task not held that way, such as one whose timed wait
+   * is its crewmate's check-back. A check-back writes the gate with no status
+   * line, so one reported since that line has taken its place, even when both
+   * name the same time.
    */
   holdSetAt(record: TaskRecord): number | undefined {
     const gate = liveGates(record).continuation;
     if (!gate || gate.until === undefined) return undefined;
     const line = this.writer.events.latestWithObject(record.id, "status", "gate");
     const written = line?.data?.gate as { kind?: unknown; until?: unknown } | undefined;
-    return line?.actor === "firstmate" && matchesTimedHold(written, gate.until)
-      ? line.at
-      : undefined;
+    if (line?.actor !== "firstmate" || !matchesTimedHold(written, gate.until)) return undefined;
+    const back = this.writer.events.latestWithObject(record.id, "report", "checkBack");
+    return back && (back.at > line.at || (back.at === line.at && back.id > line.id))
+      ? undefined
+      : line.at;
   }
 
   /** Why a hold of the task would be refused now, or undefined when it would be written. */

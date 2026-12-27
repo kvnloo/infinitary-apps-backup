@@ -692,8 +692,9 @@
         "startedAt": 1793983980000,
         "closedAt": null,
         "workPosture": {
-          "state": "idle",
-          "reason": "timed-wait"
+          "state": "active",
+          "reason": "timed-wait",
+          "held": true
         }
       },
       {
@@ -1234,8 +1235,9 @@
         "startedAt": 1793983980000,
         "closedAt": null,
         "workPosture": {
-          "state": "idle",
-          "reason": "timed-wait"
+          "state": "active",
+          "reason": "timed-wait",
+          "held": true
         }
       },
       {

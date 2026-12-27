@@ -1,6 +1,7 @@
 import type { CutOff } from "@shared/authFailure";
 import { BATCH_CHECK, BATCH_STATUS_WORDS, BATCH_WAITING_WORDS } from "@shared/batches";
 import { type NowGroupInput, workingCountsOf } from "@shared/nowPanel";
+import { type RecordBarInput, recordBarOf } from "@shared/recordBar";
 import { type TaskStatusInput, taskStatusOf } from "@shared/taskPresentation";
 import { threadWaitWords } from "@shared/threadWait";
 import { describe, expect, it } from "vitest";
@@ -548,27 +549,35 @@ describe("a held model group's wait words", () => {
 
 // Issue #1174: the Tasks header counted three tasks the first mate had held until
 // a set time as working. A crewmate's own check-back keeps counting.
+// Source: issue #1174, and the fix's brief that a newer host must not make an older view offer Continue.
 describe("the two timed waits", () => {
   const now = Date.parse("2026-12-27T02:00:00Z");
   const until = Date.parse("2026-12-27T23:30:00Z");
-  function read(wait: (tasks: TaskService) => void, activity: "idle" | "interrupted" = "idle") {
+  function read(
+    wait: (tasks: TaskService, after: (ms: number) => void) => void,
+    activity: "idle" | "interrupted" = "idle",
+  ) {
     const db = openInMemoryDatabase();
     try {
-      const tasks = new TaskService({ db, now: () => now });
+      let at = now;
+      const tasks = new TaskService({ db, now: () => at });
       seedTask(tasks, { id: "t", title: "Work", status: "idle", worktreeDir: "/scratch" });
-      wait(tasks);
+      wait(tasks, (ms) => {
+        at += ms;
+      });
       const record = tasks.get("t");
       if (!record) throw new Error("missing fixture task");
       const postures = new WorkPostures(
         { tasks, inbox: { stuck: () => false, outage: () => ({ failures: 0 }) } } as never,
         {
-          now: () => now,
+          now: () => at,
           witnesses: () => ({ timedWait: true }),
           heldBy: () => undefined,
           runtime: () => undefined,
         } as never,
       );
-      const task: NowGroupInput & TaskStatusInput = {
+      const posture = postures.workPosture(record);
+      const task: NowGroupInput & TaskStatusInput & RecordBarInput = {
         kind: "work",
         status: "active",
         activity,
@@ -577,9 +586,16 @@ describe("the two timed waits", () => {
         flags: { blocked: false, held: false, needsYou: false, ready: false },
         waitingCardId: null,
         children: { total: 0, closed: 0 },
-        workPosture: postures.workPosture(record),
+        blockedBy: [],
+        startedAt: now,
+        workPosture: posture,
       };
-      return { counts: workingCountsOf([task]), mark: taskStatusOf(task).mark };
+      return {
+        posture,
+        counts: workingCountsOf([task]),
+        mark: taskStatusOf(task).mark,
+        next: recordBarOf(task)?.next,
+      };
     } finally {
       db.close();
     }
@@ -587,25 +603,55 @@ describe("the two timed waits", () => {
   const hold = (tasks: TaskService) => {
     tasks.turns.hold("t", { until, reason: "the maintainers must review it" });
   };
+  const checkBack = (tasks: TaskService) => {
+    tasks.turns.recordReport("t", {
+      text: "The site is still down.",
+      declared: { checkBack: { minutes: 24 * 60, waitingFor: "the site to serve again" } },
+    });
+  };
+  const working = { waiting: 0, working: 1, idle: 0 };
 
   it("counts the first mate's hold as idle, with the idle mark", () => {
-    expect(read(hold)).toEqual({ counts: { waiting: 0, working: 0, idle: 1 }, mark: "idle" });
+    const held = read(hold);
+    expect(held.counts).toEqual({ waiting: 0, working: 0, idle: 1 });
+    expect(held.mark).toBe("idle");
   });
 
   it("offers no Continue on a held task whose last turn was interrupted", () => {
-    expect(read(hold, "interrupted").mark).toBe("idle");
+    const held = read(hold, "interrupted");
+    expect(held.mark).toBe("idle");
+    expect(held.next).toBeNull();
+  });
+
+  it("keeps the state and reason an older view reads for a hold", () => {
+    expect(read(hold, "interrupted").posture).toEqual({
+      state: "active",
+      reason: "timed-wait",
+      held: true,
+    });
   });
 
   it("keeps a crewmate's check-back counting as working", () => {
-    const checkBack = (tasks: TaskService) => {
+    const back = read(checkBack);
+    expect(back.counts).toEqual(working);
+    expect(back.mark).toBe("working");
+  });
+
+  it("counts a check-back as working when an ended hold named the same time", () => {
+    const back = read((tasks, after) => {
+      hold(tasks);
+      tasks.turns.clearDeclaration("t");
+      // Half an hour on, so the check-back's whole minutes reach the hold's own time.
+      after(30 * 60_000);
       tasks.turns.recordReport("t", {
-        text: "The site is still down.",
-        declared: { checkBack: { minutes: 24 * 60, waitingFor: "the site to serve again" } },
+        text: "The review has not started.",
+        declared: {
+          checkBack: { minutes: (until - now) / 60_000 - 30, waitingFor: "the review" },
+        },
       });
-    };
-    expect(read(checkBack)).toEqual({
-      counts: { waiting: 0, working: 1, idle: 0 },
-      mark: "working",
+      expect(tasks.get("t")?.gate?.until).toBe(until);
     });
+    expect(back.counts).toEqual(working);
+    expect(back.posture).not.toHaveProperty("held");
   });
 });

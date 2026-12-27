@@ -203,15 +203,14 @@ public struct PhoneTaskFacts: Sendable {
             }
             ?? (running ? PhoneMessages.phoneTaskFactsStatusWorking() : task.activity == "interrupted" ? PhoneMessages.phoneTaskFactsWorkInterrupted()
                 : PhoneMessages.phoneTaskFactsPostureInactive())
-        if task.workPosture?.state == "active" || (task.workPosture == nil && running) {
+        if (task.workPosture?.state == "active" && task.workPosture?.held != true) || (task.workPosture == nil && running) {
             if away != nil { return awayReading("working", nil) }
             let wait = task.workPosture?.state == "active" ? task.workPosture?.reason : nil
             if wait == "checks" && task.workPosture?.batch != nil { return reading("working", reason, wait: "batch") }
             return wait == "checks" || wait == "job" ? reading("working", reason, wait: wait) : reading("working", reason)
         }
         // A held task offers no Continue: its wait ends by itself.
-        let held = task.workPosture?.state == "idle" && task.workPosture?.reason == "timed-wait" && task.workPosture?.putOff == nil
-        if task.activity == "interrupted" && !held { return reading("interrupted", reason) }
+        if task.activity == "interrupted" && task.workPosture?.held != true { return reading("interrupted", reason) }
         if away != nil { return awayReading("idle", nil) }
         if !dependency { return reading("idle", reason) }
         let since = waits.count == 1 ? task.blockedSince?[waits[0]] : nil

@@ -31399,6 +31399,11 @@ ${events}` : prompt;
      */
     crashHeld: literal(true).optional(),
     /**
+     * Beside the active timed-wait posture: the wait is the first mate's hold, so
+     * the task counts and reads as idle. Older views ignore it and keep it working.
+     */
+    held: literal(true).optional(),
+    /**
      * A plan's critique runs while its card waits off the stack for it
      * (docs/delivery-rigor.md, "Critiquing a plan"), with the model it runs
      * on once known. Beside the job posture, so older views read background work.

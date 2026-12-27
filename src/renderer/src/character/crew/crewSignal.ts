@@ -238,7 +238,7 @@ export function applyCrewEvent(model: CrewOrbit, event: FmEvent, now: number): v
       if (event.status === "active") {
         seenActive(model).set(event.taskId, event.seq);
         const status = event.workPosture
-          ? event.workPosture.state === "active"
+          ? event.workPosture.state === "active" && !event.workPosture.held
             ? "working"
             : "idle"
           : crewStatusOf(event.activity);
@@ -298,7 +298,7 @@ export function seedCrew(model: CrewOrbit, tasks: readonly TaskView[], now: numb
       model,
       task.id,
       task.workPosture
-        ? task.workPosture.state === "active"
+        ? task.workPosture.state === "active" && !task.workPosture.held
           ? "working"
           : "idle"
         : crewStatusOf(task.activity),

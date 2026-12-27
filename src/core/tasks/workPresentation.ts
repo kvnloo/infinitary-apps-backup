@@ -201,7 +201,8 @@ export function crewTally(): {
   return {
     see(record, posture) {
       if (record.kind !== "work" || record.status !== "active") return;
-      if (posture()?.state === "active") working += 1;
+      const read = posture();
+      if (read?.state === "active" && !read.held) working += 1;
       else idle += 1;
     },
     // Counted, not read: every crew event asks, and planned work only counts.

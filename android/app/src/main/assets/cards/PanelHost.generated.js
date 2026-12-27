@@ -23955,6 +23955,11 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     crashHeld: literal(true).optional(),
     /**
+     * Beside the active timed-wait posture: the wait is the first mate's hold, so
+     * the task counts and reads as idle. Older views ignore it and keep it working.
+     */
+    held: literal(true).optional(),
+    /**
      * A plan's critique runs while its card waits off the stack for it
      * (docs/delivery-rigor.md, "Critiquing a plan"), with the model it runs
      * on once known. Beside the job posture, so older views read background work.
@@ -27586,15 +27591,15 @@ ${FRAME_KEYBOARD_SCRIPT}
     const dependency = task.workPosture?.reason === "dependency" && waits.length > 0;
     const chain = task.status === "active" && task.waitChain && (dependency ? waits.length === 1 && waits[0] === task.waitChain.on : task.workPosture?.reason === "inactive" && !task.workPosture.atProvider && !task.workPosture.crashHeld) ? task.waitChain : void 0;
     const reason = chain ? waitChainWords(chain, now) : dependency ? dependencyWaitWords(waits) : task.workPosture ? workPostureLabel(task.workPosture) : task.activity === "running" || task.activity === "starting" ? m.taskStatusWordWorking() : task.activity === "interrupted" ? m.taskStatusWorkInterrupted() : m.taskPostureInactive();
-    if (task.workPosture?.state === "active" || !task.workPosture && (task.activity === "running" || task.activity === "starting")) {
+    if (task.workPosture?.state === "active" && !task.workPosture.held || !task.workPosture && (task.activity === "running" || task.activity === "starting")) {
       if (away) return awayReading("working", null);
       const wait = task.workPosture?.state === "active" ? task.workPosture.reason : void 0;
       if (wait === "checks" && task.workPosture?.batch)
         return { ...reading("working", reason), wait: "batch" };
       return wait === "checks" || wait === "job" ? { ...reading("working", reason), wait } : reading("working", reason);
     }
-    const held = task.workPosture?.state === "idle" && task.workPosture.reason === "timed-wait" && !task.workPosture.putOff;
-    if (task.activity === "interrupted" && !held) return reading("interrupted", reason);
+    if (task.activity === "interrupted" && !task.workPosture?.held)
+      return reading("interrupted", reason);
     if (away) return awayReading("idle", null);
     if (!dependency) return reading("idle", reason);
     const since = waits.length === 1 ? task.blockedSince?.[waits[0] ?? ""] : void 0;

@@ -342,7 +342,7 @@ class PhoneSceneRoster(
         }
 
         fun working(task: SceneTask): Boolean {
-            task.workPosture?.let { return it.state == "active" }
+            task.workPosture?.let { return it.state == "active" && it.held != true }
             return task.activity == "running" || task.activity == "starting"
         }
 

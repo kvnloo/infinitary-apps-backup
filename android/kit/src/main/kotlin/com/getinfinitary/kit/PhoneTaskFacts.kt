@@ -230,15 +230,14 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
                 task.activity == "interrupted" -> PhoneMessages.phoneTaskFactsWorkInterrupted()
                 else -> PhoneMessages.phoneTaskFactsPostureInactive()
             }
-            if (task.workPosture?.state == "active" || (task.workPosture == null && running)) {
+            if ((task.workPosture?.state == "active" && task.workPosture.held != true) || (task.workPosture == null && running)) {
                 if (away != null) return awayReading("working", null)
                 val wait = if (task.workPosture?.state == "active") task.workPosture.reason else null
                 if (wait == "checks" && task.workPosture?.batch != null) return reading("working", reason, wait = "batch")
                 return if (wait == "checks" || wait == "job") reading("working", reason, wait = wait) else reading("working", reason)
             }
             // A held task offers no Continue: its wait ends by itself.
-            val held = task.workPosture?.state == "idle" && task.workPosture.reason == "timed-wait" && task.workPosture.putOff == null
-            if (task.activity == "interrupted" && !held) return reading("interrupted", reason)
+            if (task.activity == "interrupted" && task.workPosture?.held != true) return reading("interrupted", reason)
             if (away != null) return awayReading("idle", null)
             if (!dependency) return reading("idle", reason)
             val since = if (waits.size == 1) task.blockedSince?.get(waits[0]) else null
