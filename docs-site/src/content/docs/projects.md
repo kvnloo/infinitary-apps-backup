@@ -257,8 +257,9 @@ Where the project's host refuses drafts, the pull request does not open until yo
 
 With this setting off, a task can still send its existing draft for review without approving a merge.
 
-**Merge method** shows for a project whose changes go through pull requests, unless they are batched.
+**Merge method** shows for a project whose changes go through pull requests. A batched project shows it only while a method is saved, for pull requests that merge alone there.
 It sets how every pull request there is merged, on your click or on its own: **Squash**, **Rebase** or **Merge commit**, offering only what the project allows where it lives.
+A merge that skips the branch rules is always a squash.
 **Default** takes a squash where allowed, then a rebase merge, then a merge commit.
 You can also ask your first mate to set it.
 If the project later stops allowing your choice, the merge waits and nothing is sent until you allow it there or change the setting.

@@ -2363,7 +2363,7 @@
   "settingsProjectsMergeWay": "Méthode de fusion",
   "settingsProjectsMergeWayCommit": "Commit de fusion",
   "settingsProjectsMergeWayDefault": "Par défaut",
-  "settingsProjectsMergeWayDescription": "Comment les demandes de tirage sont fusionnées ici, à votre clic ou seules. Par défaut : un squash si le projet le permet, sinon une fusion par rebasage, puis un commit de fusion.",
+  "settingsProjectsMergeWayDescription": "Comment les demandes de tirage sont fusionnées ici, à votre clic ou seules. Par défaut : un squash si le projet le permet, sinon une fusion par rebasage, puis un commit de fusion. Une fusion qui ignore les règles de la branche est toujours un squash.",
   "settingsProjectsMergeWayRebase": "Rebasage (rebase)",
   "settingsProjectsMergeWaySquash": "Squash",
   "settingsProjectsMergeWayUnread": "Impossible de lire les méthodes de fusion que ce projet autorise.",

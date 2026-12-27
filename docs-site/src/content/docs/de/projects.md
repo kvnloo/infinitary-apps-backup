@@ -257,8 +257,9 @@ Wo der Host des Projekts Entwürfe ablehnt, öffnet sich der Pull Request erst, 
 
 Auch bei ausgeschalteter Einstellung kannst du einen bestehenden Entwurf der Aufgabe zum Review senden, ohne das Zusammenführen zu genehmigen.
 
-**Merge-Methode** erscheint bei einem Projekt, dessen Änderungen über Pull Requests laufen, außer sie werden gebündelt.
+**Merge-Methode** erscheint bei einem Projekt, dessen Änderungen über Pull Requests laufen. Bei einem Projekt, das bündelt, erscheint sie nur, solange eine Methode gespeichert ist, für Pull Requests, die dort einzeln zusammengeführt werden.
 Sie legt fest, wie dort jeder Pull Request zusammengeführt wird, auf deinen Klick oder von selbst: **Squash**, **Rebase** oder **Merge-Commit**; angeboten wird nur, was das Projekt dort erlaubt, wo es liegt.
+Ein Zusammenführen, das die Branch-Regeln überspringt, ist immer ein Squash.
 **Standard** nimmt einen Squash, wo er erlaubt ist, dann einen Rebase-Merge, dann einen Merge-Commit.
 Du kannst auch deinen Ersten Offizier bitten, sie einzustellen.
 Erlaubt das Projekt deine Wahl später nicht mehr, wartet die Zusammenführung und nichts wird gesendet, bis du sie dort erlaubst oder die Einstellung änderst.

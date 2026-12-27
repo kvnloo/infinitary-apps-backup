@@ -9716,7 +9716,7 @@
     <string name="settingsProjectsMergeWay">Método de fusión</string>
     <string name="settingsProjectsMergeWayCommit">Confirmación de fusión</string>
     <string name="settingsProjectsMergeWayDefault">Por defecto</string>
-    <string name="settingsProjectsMergeWayDescription">Cómo se fusionan aquí las solicitudes de incorporación de cambios, con tu clic o por su cuenta. Por defecto: squash si el proyecto lo permite, luego fusión con cambio de base y luego confirmación de fusión.</string>
+    <string name="settingsProjectsMergeWayDescription">Cómo se fusionan aquí las solicitudes de incorporación de cambios, con tu clic o por su cuenta. Por defecto: squash si el proyecto lo permite, luego fusión con cambio de base y luego confirmación de fusión. Una fusión que omite las reglas de la rama siempre es un squash.</string>
     <string name="settingsProjectsMergeWayRebase">Cambio de base (rebase)</string>
     <string name="settingsProjectsMergeWaySquash">Squash</string>
     <string name="settingsProjectsMergeWayUnread">No se pudieron leer los métodos de fusión que permite este proyecto.</string>

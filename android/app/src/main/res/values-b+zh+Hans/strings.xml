@@ -9124,7 +9124,7 @@
     <string name="settingsProjectsMergeWay">合并方式</string>
     <string name="settingsProjectsMergeWayCommit">合并提交</string>
     <string name="settingsProjectsMergeWayDefault">默认</string>
-    <string name="settingsProjectsMergeWayDescription">这里的拉取请求如何合并，无论是你点击还是自动合并。默认：项目允许时用压缩合并，否则用变基合并，再否则用合并提交。</string>
+    <string name="settingsProjectsMergeWayDescription">这里的拉取请求如何合并，无论是你点击还是自动合并。默认：项目允许时用压缩合并，否则用变基合并，再否则用合并提交。跳过分支规则的合并始终是压缩合并。</string>
     <string name="settingsProjectsMergeWayRebase">变基合并</string>
     <string name="settingsProjectsMergeWaySquash">压缩合并</string>
     <string name="settingsProjectsMergeWayUnread">无法读取此项目允许的合并方式。</string>

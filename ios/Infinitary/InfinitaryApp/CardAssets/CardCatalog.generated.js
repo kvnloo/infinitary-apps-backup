@@ -274081,37 +274081,37 @@ var PhoneCardCatalog = (function(exports) {
   function settingsProjectsMergeWayDescription() {
     switch (currentLanguage()) {
       case "ar":
-        return `كيف تُدمج طلبات السحب هنا، بنقرتك أو تلقائيًا. الافتراضي: squash إن سمح المشروع به، ثم الدمج بإعادة التأسيس (rebase)، ثم إيداع دمج.`;
+        return `كيف تُدمج طلبات السحب هنا، بنقرتك أو تلقائيًا. الافتراضي: squash إن سمح المشروع به، ثم الدمج بإعادة التأسيس (rebase)، ثم إيداع دمج. الدمج مع تخطي قواعد الفرع يكون دائمًا squash.`;
       case "cs":
-        return `Jak se tu slučují pull requesty, po vašem kliknutí i samy. Výchozí je squash, pokud ho projekt dovoluje, pak rebase merge a pak merge commit.`;
+        return `Jak se tu slučují pull requesty, po vašem kliknutí i samy. Výchozí je squash, pokud ho projekt dovoluje, pak rebase merge a pak merge commit. Sloučení s obejitím pravidel větve je vždy squash.`;
       case "de":
-        return `Wie Pull Requests hier zusammengeführt werden, auf deinen Klick oder von selbst. Standard ist ein Squash, wo das Projekt ihn erlaubt, dann ein Rebase-Merge, dann ein Merge-Commit.`;
+        return `Wie Pull Requests hier zusammengeführt werden, auf deinen Klick oder von selbst. Standard ist ein Squash, wo das Projekt ihn erlaubt, dann ein Rebase-Merge, dann ein Merge-Commit. Ein Zusammenführen, das die Branch-Regeln überspringt, ist immer ein Squash.`;
       case "es":
-        return `Cómo se fusionan aquí las solicitudes de incorporación de cambios, con tu clic o por su cuenta. Por defecto: squash si el proyecto lo permite, luego fusión con cambio de base y luego confirmación de fusión.`;
+        return `Cómo se fusionan aquí las solicitudes de incorporación de cambios, con tu clic o por su cuenta. Por defecto: squash si el proyecto lo permite, luego fusión con cambio de base y luego confirmación de fusión. Una fusión que omite las reglas de la rama siempre es un squash.`;
       case "fr":
-        return `Comment les demandes de tirage sont fusionnées ici, à votre clic ou seules. Par défaut : un squash si le projet le permet, sinon une fusion par rebasage, puis un commit de fusion.`;
+        return `Comment les demandes de tirage sont fusionnées ici, à votre clic ou seules. Par défaut : un squash si le projet le permet, sinon une fusion par rebasage, puis un commit de fusion. Une fusion qui ignore les règles de la branche est toujours un squash.`;
       case "ja":
-        return `ここのプルリクエストを、クリック時や自動でマージするときの方法です。デフォルトは、プロジェクトが許可していればスカッシュ、次にリベースマージ、次にマージコミットです。`;
+        return `ここのプルリクエストを、クリック時や自動でマージするときの方法です。デフォルトは、プロジェクトが許可していればスカッシュ、次にリベースマージ、次にマージコミットです。ブランチのルールをスキップするマージは、常にスカッシュです。`;
       case "ko":
-        return `선장님이 클릭하거나 알아서 병합될 때 이 프로젝트의 끌어오기 요청을 병합하는 방식이에요. 기본값은 프로젝트가 허용하면 스쿼시, 그다음 리베이스 병합, 그다음 병합 커밋이에요.`;
+        return `선장님이 클릭하거나 알아서 병합될 때 이 프로젝트의 끌어오기 요청을 병합하는 방식이에요. 기본값은 프로젝트가 허용하면 스쿼시, 그다음 리베이스 병합, 그다음 병합 커밋이에요. 브랜치 규칙을 건너뛰는 병합은 항상 스쿼시예요.`;
       case "pl":
-        return `Jak scalane są tu pull requesty, po twoim kliknięciu lub samodzielnie. Domyślnie: squash, jeśli projekt na to pozwala, potem scalenie ze zmianą bazy, potem commit scalający.`;
+        return `Jak scalane są tu pull requesty, po twoim kliknięciu lub samodzielnie. Domyślnie: squash, jeśli projekt na to pozwala, potem scalenie ze zmianą bazy, potem commit scalający. Scalenie z pominięciem reguł gałęzi to zawsze squash.`;
       case "pt-BR":
-        return `Como as solicitações de pull são mescladas aqui, no seu clique ou por conta própria. O padrão é squash quando o projeto permite, depois mesclagem com rebase, depois commit de mesclagem.`;
+        return `Como as solicitações de pull são mescladas aqui, no seu clique ou por conta própria. O padrão é squash quando o projeto permite, depois mesclagem com rebase, depois commit de mesclagem. Uma mesclagem que ignora as regras do branch é sempre um squash.`;
       case "ru":
-        return `Как здесь сливаются пул-реквесты: по вашему щелчку или сами. По умолчанию — squash, если проект его разрешает, затем слияние с перебазированием, затем коммит слияния.`;
+        return `Как здесь сливаются пул-реквесты: по вашему щелчку или сами. По умолчанию — squash, если проект его разрешает, затем слияние с перебазированием, затем коммит слияния. Слияние в обход правил ветки всегда выполняется как squash.`;
       case "vi":
-        return `Cách gộp pull request ở đây, khi bạn bấm hoặc khi tự động. Mặc định: squash nếu dự án cho phép, rồi gộp kiểu rebase, rồi commit gộp.`;
+        return `Cách gộp pull request ở đây, khi bạn bấm hoặc khi tự động. Mặc định: squash nếu dự án cho phép, rồi gộp kiểu rebase, rồi commit gộp. Lần gộp bỏ qua quy tắc của nhánh luôn là squash.`;
       case "zh-Hans":
-        return `这里的拉取请求如何合并，无论是你点击还是自动合并。默认：项目允许时用压缩合并，否则用变基合并，再否则用合并提交。`;
+        return `这里的拉取请求如何合并，无论是你点击还是自动合并。默认：项目允许时用压缩合并，否则用变基合并，再否则用合并提交。跳过分支规则的合并始终是压缩合并。`;
       case "zh-Hant":
-        return `這裡的 pull request 如何合併，無論是你按下或自行合併。預設：專案允許時用壓縮合併，否則用 rebase 合併，再否則用合併提交。`;
+        return `這裡的 pull request 如何合併，無論是你按下或自行合併。預設：專案允許時用壓縮合併，否則用 rebase 合併，再否則用合併提交。略過分支規則的合併一律是壓縮合併。`;
       case "en-XA":
-        return `[Ĥöŵ þûļļ ŕéǫûéšţš ĥéŕé áŕé ɱéŕĝéð, öñ ýöûŕ çļîçķ öŕ öñ ţĥéîŕ öŵñ. Ðéƒáûļţ ţáķéš á šǫûášĥ ŵĥéŕé ţĥé þŕöĵéçţ áļļöŵš öñé, ţĥéñ á ŕéƀášé ɱéŕĝé, ţĥéñ á ɱéŕĝé çöɱɱîţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ĥöŵ þûļļ ŕéǫûéšţš ĥéŕé áŕé ɱéŕĝéð, öñ ýöûŕ çļîçķ öŕ öñ ţĥéîŕ öŵñ. Ðéƒáûļţ ţáķéš á šǫûášĥ ŵĥéŕé ţĥé þŕöĵéçţ áļļöŵš öñé, ţĥéñ á ŕéƀášé ɱéŕĝé, ţĥéñ á ɱéŕĝé çöɱɱîţ. Å ɱéŕĝé ţĥáţ šķîþš ţĥé ƀŕáñçĥ ŕûļéš îš áļŵáýš á šǫûášĥ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮How pull requests here are merged, on your click or on their own. Default takes a squash where the project allows one, then a rebase merge, then a merge commit.‬`;
+        return `‮How pull requests here are merged, on your click or on their own. Default takes a squash where the project allows one, then a rebase merge, then a merge commit. A merge that skips the branch rules is always a squash.‬`;
     }
-    return `How pull requests here are merged, on your click or on their own. Default takes a squash where the project allows one, then a rebase merge, then a merge commit.`;
+    return `How pull requests here are merged, on your click or on their own. Default takes a squash where the project allows one, then a rebase merge, then a merge commit. A merge that skips the branch rules is always a squash.`;
   }
   function settingsProjectsMergeWayRebase() {
     switch (currentLanguage()) {

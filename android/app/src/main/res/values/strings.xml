@@ -9420,7 +9420,7 @@
     <string name="settingsProjectsMergeWay">Merge method</string>
     <string name="settingsProjectsMergeWayCommit">Merge commit</string>
     <string name="settingsProjectsMergeWayDefault">Default</string>
-    <string name="settingsProjectsMergeWayDescription">How pull requests here are merged, on your click or on their own. Default takes a squash where the project allows one, then a rebase merge, then a merge commit.</string>
+    <string name="settingsProjectsMergeWayDescription">How pull requests here are merged, on your click or on their own. Default takes a squash where the project allows one, then a rebase merge, then a merge commit. A merge that skips the branch rules is always a squash.</string>
     <string name="settingsProjectsMergeWayRebase">Rebase</string>
     <string name="settingsProjectsMergeWaySquash">Squash</string>
     <string name="settingsProjectsMergeWayUnread">Could not read which merge methods this project allows.</string>

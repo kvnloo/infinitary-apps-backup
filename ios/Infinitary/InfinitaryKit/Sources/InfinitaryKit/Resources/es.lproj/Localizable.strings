@@ -8233,7 +8233,7 @@
 "settingsProjectsMergeWay" = "Método de fusión";
 "settingsProjectsMergeWayCommit" = "Confirmación de fusión";
 "settingsProjectsMergeWayDefault" = "Por defecto";
-"settingsProjectsMergeWayDescription" = "Cómo se fusionan aquí las solicitudes de incorporación de cambios, con tu clic o por su cuenta. Por defecto: squash si el proyecto lo permite, luego fusión con cambio de base y luego confirmación de fusión.";
+"settingsProjectsMergeWayDescription" = "Cómo se fusionan aquí las solicitudes de incorporación de cambios, con tu clic o por su cuenta. Por defecto: squash si el proyecto lo permite, luego fusión con cambio de base y luego confirmación de fusión. Una fusión que omite las reglas de la rama siempre es un squash.";
 "settingsProjectsMergeWayRebase" = "Cambio de base (rebase)";
 "settingsProjectsMergeWaySquash" = "Squash";
 "settingsProjectsMergeWayUnread" = "No se pudieron leer los métodos de fusión que permite este proyecto.";

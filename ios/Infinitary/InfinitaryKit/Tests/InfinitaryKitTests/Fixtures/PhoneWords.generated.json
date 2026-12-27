@@ -7771,7 +7771,7 @@
   {"said":{"m":"settingsProjectsMergeWay"},"words":"Merge method"},
   {"said":{"m":"settingsProjectsMergeWayCommit"},"words":"Merge commit"},
   {"said":{"m":"settingsProjectsMergeWayDefault"},"words":"Default"},
-  {"said":{"m":"settingsProjectsMergeWayDescription"},"words":"How pull requests here are merged, on your click or on their own. Default takes a squash where the project allows one, then a rebase merge, then a merge commit."},
+  {"said":{"m":"settingsProjectsMergeWayDescription"},"words":"How pull requests here are merged, on your click or on their own. Default takes a squash where the project allows one, then a rebase merge, then a merge commit. A merge that skips the branch rules is always a squash."},
   {"said":{"m":"settingsProjectsMergeWayRebase"},"words":"Rebase"},
   {"said":{"m":"settingsProjectsMergeWaySquash"},"words":"Squash"},
   {"said":{"m":"settingsProjectsMergeWayUnread"},"words":"Could not read which merge methods this project allows."},

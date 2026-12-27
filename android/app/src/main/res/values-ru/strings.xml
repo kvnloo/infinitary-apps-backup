@@ -10012,7 +10012,7 @@
     <string name="settingsProjectsMergeWay">Способ слияния</string>
     <string name="settingsProjectsMergeWayCommit">Коммит слияния</string>
     <string name="settingsProjectsMergeWayDefault">По умолчанию</string>
-    <string name="settingsProjectsMergeWayDescription">Как здесь сливаются пул-реквесты: по вашему щелчку или сами. По умолчанию — squash, если проект его разрешает, затем слияние с перебазированием, затем коммит слияния.</string>
+    <string name="settingsProjectsMergeWayDescription">Как здесь сливаются пул-реквесты: по вашему щелчку или сами. По умолчанию — squash, если проект его разрешает, затем слияние с перебазированием, затем коммит слияния. Слияние в обход правил ветки всегда выполняется как squash.</string>
     <string name="settingsProjectsMergeWayRebase">Перебазирование</string>
     <string name="settingsProjectsMergeWaySquash">Squash</string>
     <string name="settingsProjectsMergeWayUnread">Не удалось прочитать, какие способы слияния разрешает проект.</string>

@@ -8233,7 +8233,7 @@
 "settingsProjectsMergeWay" = "Cách gộp";
 "settingsProjectsMergeWayCommit" = "Commit gộp";
 "settingsProjectsMergeWayDefault" = "Mặc định";
-"settingsProjectsMergeWayDescription" = "Cách gộp pull request ở đây, khi bạn bấm hoặc khi tự động. Mặc định: squash nếu dự án cho phép, rồi gộp kiểu rebase, rồi commit gộp.";
+"settingsProjectsMergeWayDescription" = "Cách gộp pull request ở đây, khi bạn bấm hoặc khi tự động. Mặc định: squash nếu dự án cho phép, rồi gộp kiểu rebase, rồi commit gộp. Lần gộp bỏ qua quy tắc của nhánh luôn là squash.";
 "settingsProjectsMergeWayRebase" = "Rebase";
 "settingsProjectsMergeWaySquash" = "Squash";
 "settingsProjectsMergeWayUnread" = "Không đọc được dự án này cho phép những cách gộp nào.";

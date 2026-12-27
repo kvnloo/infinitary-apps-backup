@@ -9716,7 +9716,7 @@
     <string name="settingsProjectsMergeWay">Método de mesclagem</string>
     <string name="settingsProjectsMergeWayCommit">Commit de mesclagem</string>
     <string name="settingsProjectsMergeWayDefault">Padrão</string>
-    <string name="settingsProjectsMergeWayDescription">Como as solicitações de pull são mescladas aqui, no seu clique ou por conta própria. O padrão é squash quando o projeto permite, depois mesclagem com rebase, depois commit de mesclagem.</string>
+    <string name="settingsProjectsMergeWayDescription">Como as solicitações de pull são mescladas aqui, no seu clique ou por conta própria. O padrão é squash quando o projeto permite, depois mesclagem com rebase, depois commit de mesclagem. Uma mesclagem que ignora as regras do branch é sempre um squash.</string>
     <string name="settingsProjectsMergeWayRebase">Rebase</string>
     <string name="settingsProjectsMergeWaySquash">Squash</string>
     <string name="settingsProjectsMergeWayUnread">Não foi possível ler os métodos de mesclagem que este projeto permite.</string>

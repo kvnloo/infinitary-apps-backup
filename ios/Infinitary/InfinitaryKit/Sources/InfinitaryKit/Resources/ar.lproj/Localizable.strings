@@ -8233,7 +8233,7 @@
 "settingsProjectsMergeWay" = "طريقة الدمج";
 "settingsProjectsMergeWayCommit" = "إيداع دمج";
 "settingsProjectsMergeWayDefault" = "الافتراضي";
-"settingsProjectsMergeWayDescription" = "كيف تُدمج طلبات السحب هنا، بنقرتك أو تلقائيًا. الافتراضي: squash إن سمح المشروع به، ثم الدمج بإعادة التأسيس (rebase)، ثم إيداع دمج.";
+"settingsProjectsMergeWayDescription" = "كيف تُدمج طلبات السحب هنا، بنقرتك أو تلقائيًا. الافتراضي: squash إن سمح المشروع به، ثم الدمج بإعادة التأسيس (rebase)، ثم إيداع دمج. الدمج مع تخطي قواعد الفرع يكون دائمًا squash.";
 "settingsProjectsMergeWayRebase" = "إعادة التأسيس (rebase)";
 "settingsProjectsMergeWaySquash" = "squash";
 "settingsProjectsMergeWayUnread" = "تعذّرت قراءة طرق الدمج التي يسمح بها هذا المشروع.";

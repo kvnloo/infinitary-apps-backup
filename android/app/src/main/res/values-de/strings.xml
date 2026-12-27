@@ -9420,7 +9420,7 @@
     <string name="settingsProjectsMergeWay">Merge-Methode</string>
     <string name="settingsProjectsMergeWayCommit">Merge-Commit</string>
     <string name="settingsProjectsMergeWayDefault">Standard</string>
-    <string name="settingsProjectsMergeWayDescription">Wie Pull Requests hier zusammengeführt werden, auf deinen Klick oder von selbst. Standard ist ein Squash, wo das Projekt ihn erlaubt, dann ein Rebase-Merge, dann ein Merge-Commit.</string>
+    <string name="settingsProjectsMergeWayDescription">Wie Pull Requests hier zusammengeführt werden, auf deinen Klick oder von selbst. Standard ist ein Squash, wo das Projekt ihn erlaubt, dann ein Rebase-Merge, dann ein Merge-Commit. Ein Zusammenführen, das die Branch-Regeln überspringt, ist immer ein Squash.</string>
     <string name="settingsProjectsMergeWayRebase">Rebase</string>
     <string name="settingsProjectsMergeWaySquash">Squash</string>
     <string name="settingsProjectsMergeWayUnread">Die erlaubten Merge-Methoden dieses Projekts konnten nicht gelesen werden.</string>

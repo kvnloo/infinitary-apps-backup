@@ -10604,7 +10604,7 @@
     <string name="settingsProjectsMergeWay">طريقة الدمج</string>
     <string name="settingsProjectsMergeWayCommit">إيداع دمج</string>
     <string name="settingsProjectsMergeWayDefault">الافتراضي</string>
-    <string name="settingsProjectsMergeWayDescription">كيف تُدمج طلبات السحب هنا، بنقرتك أو تلقائيًا. الافتراضي: squash إن سمح المشروع به، ثم الدمج بإعادة التأسيس (rebase)، ثم إيداع دمج.</string>
+    <string name="settingsProjectsMergeWayDescription">كيف تُدمج طلبات السحب هنا، بنقرتك أو تلقائيًا. الافتراضي: squash إن سمح المشروع به، ثم الدمج بإعادة التأسيس (rebase)، ثم إيداع دمج. الدمج مع تخطي قواعد الفرع يكون دائمًا squash.</string>
     <string name="settingsProjectsMergeWayRebase">إعادة التأسيس (rebase)</string>
     <string name="settingsProjectsMergeWaySquash">squash</string>
     <string name="settingsProjectsMergeWayUnread">تعذّرت قراءة طرق الدمج التي يسمح بها هذا المشروع.</string>

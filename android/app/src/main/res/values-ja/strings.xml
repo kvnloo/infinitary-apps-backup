@@ -9124,7 +9124,7 @@
     <string name="settingsProjectsMergeWay">マージ方法</string>
     <string name="settingsProjectsMergeWayCommit">マージコミット</string>
     <string name="settingsProjectsMergeWayDefault">デフォルト</string>
-    <string name="settingsProjectsMergeWayDescription">ここのプルリクエストを、クリック時や自動でマージするときの方法です。デフォルトは、プロジェクトが許可していればスカッシュ、次にリベースマージ、次にマージコミットです。</string>
+    <string name="settingsProjectsMergeWayDescription">ここのプルリクエストを、クリック時や自動でマージするときの方法です。デフォルトは、プロジェクトが許可していればスカッシュ、次にリベースマージ、次にマージコミットです。ブランチのルールをスキップするマージは、常にスカッシュです。</string>
     <string name="settingsProjectsMergeWayRebase">リベース</string>
     <string name="settingsProjectsMergeWaySquash">スカッシュ</string>
     <string name="settingsProjectsMergeWayUnread">このプロジェクトが許可するマージ方法を読み込めませんでした。</string>

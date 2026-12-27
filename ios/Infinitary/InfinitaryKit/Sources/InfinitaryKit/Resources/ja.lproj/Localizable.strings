@@ -8233,7 +8233,7 @@
 "settingsProjectsMergeWay" = "マージ方法";
 "settingsProjectsMergeWayCommit" = "マージコミット";
 "settingsProjectsMergeWayDefault" = "デフォルト";
-"settingsProjectsMergeWayDescription" = "ここのプルリクエストを、クリック時や自動でマージするときの方法です。デフォルトは、プロジェクトが許可していればスカッシュ、次にリベースマージ、次にマージコミットです。";
+"settingsProjectsMergeWayDescription" = "ここのプルリクエストを、クリック時や自動でマージするときの方法です。デフォルトは、プロジェクトが許可していればスカッシュ、次にリベースマージ、次にマージコミットです。ブランチのルールをスキップするマージは、常にスカッシュです。";
 "settingsProjectsMergeWayRebase" = "リベース";
 "settingsProjectsMergeWaySquash" = "スカッシュ";
 "settingsProjectsMergeWayUnread" = "このプロジェクトが許可するマージ方法を読み込めませんでした。";

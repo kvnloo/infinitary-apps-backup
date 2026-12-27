@@ -8233,7 +8233,7 @@
 "settingsProjectsMergeWay" = "Merge method";
 "settingsProjectsMergeWayCommit" = "Merge commit";
 "settingsProjectsMergeWayDefault" = "Default";
-"settingsProjectsMergeWayDescription" = "How pull requests here are merged, on your click or on their own. Default takes a squash where the project allows one, then a rebase merge, then a merge commit.";
+"settingsProjectsMergeWayDescription" = "How pull requests here are merged, on your click or on their own. Default takes a squash where the project allows one, then a rebase merge, then a merge commit. A merge that skips the branch rules is always a squash.";
 "settingsProjectsMergeWayRebase" = "Rebase";
 "settingsProjectsMergeWaySquash" = "Squash";
 "settingsProjectsMergeWayUnread" = "Could not read which merge methods this project allows.";

@@ -10012,7 +10012,7 @@
     <string name="settingsProjectsMergeWay">Způsob sloučení</string>
     <string name="settingsProjectsMergeWayCommit">Merge commit</string>
     <string name="settingsProjectsMergeWayDefault">Výchozí</string>
-    <string name="settingsProjectsMergeWayDescription">Jak se tu slučují pull requesty, po vašem kliknutí i samy. Výchozí je squash, pokud ho projekt dovoluje, pak rebase merge a pak merge commit.</string>
+    <string name="settingsProjectsMergeWayDescription">Jak se tu slučují pull requesty, po vašem kliknutí i samy. Výchozí je squash, pokud ho projekt dovoluje, pak rebase merge a pak merge commit. Sloučení s obejitím pravidel větve je vždy squash.</string>
     <string name="settingsProjectsMergeWayRebase">Rebase</string>
     <string name="settingsProjectsMergeWaySquash">Squash</string>
     <string name="settingsProjectsMergeWayUnread">Nepodařilo se načíst, jaké způsoby sloučení projekt dovoluje.</string>

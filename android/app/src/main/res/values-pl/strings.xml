@@ -10012,7 +10012,7 @@
     <string name="settingsProjectsMergeWay">Sposób scalania</string>
     <string name="settingsProjectsMergeWayCommit">Commit scalający</string>
     <string name="settingsProjectsMergeWayDefault">Domyślnie</string>
-    <string name="settingsProjectsMergeWayDescription">Jak scalane są tu pull requesty, po twoim kliknięciu lub samodzielnie. Domyślnie: squash, jeśli projekt na to pozwala, potem scalenie ze zmianą bazy, potem commit scalający.</string>
+    <string name="settingsProjectsMergeWayDescription">Jak scalane są tu pull requesty, po twoim kliknięciu lub samodzielnie. Domyślnie: squash, jeśli projekt na to pozwala, potem scalenie ze zmianą bazy, potem commit scalający. Scalenie z pominięciem reguł gałęzi to zawsze squash.</string>
     <string name="settingsProjectsMergeWayRebase">Zmiana bazy</string>
     <string name="settingsProjectsMergeWaySquash">Squash</string>
     <string name="settingsProjectsMergeWayUnread">Nie udało się odczytać, na jakie sposoby scalania pozwala ten projekt.</string>

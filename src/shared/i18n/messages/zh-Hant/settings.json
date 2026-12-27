@@ -2263,7 +2263,7 @@
   "settingsProjectsMergeWay": "合併方式",
   "settingsProjectsMergeWayCommit": "合併提交",
   "settingsProjectsMergeWayDefault": "預設",
-  "settingsProjectsMergeWayDescription": "這裡的 pull request 如何合併，無論是你按下或自行合併。預設：專案允許時用壓縮合併，否則用 rebase 合併，再否則用合併提交。",
+  "settingsProjectsMergeWayDescription": "這裡的 pull request 如何合併，無論是你按下或自行合併。預設：專案允許時用壓縮合併，否則用 rebase 合併，再否則用合併提交。略過分支規則的合併一律是壓縮合併。",
   "settingsProjectsMergeWayRebase": "rebase 合併",
   "settingsProjectsMergeWaySquash": "壓縮合併",
   "settingsProjectsMergeWayUnread": "無法讀取此專案允許的合併方式。",

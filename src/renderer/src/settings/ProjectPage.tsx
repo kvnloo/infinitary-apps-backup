@@ -765,11 +765,12 @@ function RepositorySettings({
           }
         />
       )}
-      {/* A batched project's changes merge as its batch does. A new address is another
+      {/* A batch merges its own way, yet a pull request that merges alone there still takes a
+          saved method, so the row stays while one is saved. A new address is another
           project's merges, so the key reads them afresh. */}
       {repo.mergeWay !== undefined &&
         readsPullRequestChecks(repo) &&
-        !ownsBatches(repo.delivery, repo) && (
+        (repo.mergeWay !== null || !ownsBatches(repo.delivery, repo)) && (
           <MergeWayRow key={repo.origin} repo={repo} onPatch={onPatch} />
         )}
       {/* Beside Require pull request checks: both say what holds the merge. */}

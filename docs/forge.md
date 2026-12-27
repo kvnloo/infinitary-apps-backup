@@ -611,7 +611,15 @@ A Bitbucket project added before the app opened pull requests there delivers thi
 - **Its merge** (`putIn`) reads the branch: Bitbucket's merge takes no version, so a branch that moved past the checked version sends nothing and is refused.
   Before that, every merge reads the pull request's readiness, the captain's own click included (`Forge.mergeNamesNoVersion`): an owner's sign-in may merge past a rule Bitbucket does not enforce, so a conflict, a draft or a blocking rule sends no merge.
   It then asks `POST /pullrequests/<N>/merge` with the merge strategy and the message `<title>`, a blank line and the story's plain summary.
-  The strategies the main branch allows are read right before (`mergeWays`, `merge_strategies` on `GET /refs/branches/<main>`): one change goes by `squash` where allowed, otherwise `rebase_merge`, then `merge_commit`, and a batch of several as "Batches of your own" says; the fast-forward strategies are never sent, and a branch read without its strategies sends nothing.
+  The strategies the main branch allows are read right before (`mergeWays`,
+  `merge_strategies` on `GET /refs/branches/<main>`):
+  one change takes the project's Merge method,
+  or with none chosen `squash` where allowed,
+  otherwise `rebase_merge`,
+  then `merge_commit`,
+  and a batch of several as "Batches of your own" says;
+  the fast-forward strategies are never sent,
+  and a branch read without its strategies sends nothing.
   A 409, a ref that moved during the merge, reads as the base moving.
   The approval's last check and the attempt it records run as the merge request leaves, after the branch read and the sign-in (`putIn`'s `beforeSend`, run from the client's send hook; `atDispatch` in `changeMerge.ts`, for the task's own pull request and one named by its number): an approval that ended during those reads sends nothing, the captain's newer guidance that arrived during them holds the merge as the guidance hold does, and a merge interrupted while it still reads holds no attempt.
   A failure before the request left sent nothing (`ForgeError.beforeSend`), so the merge path treats it as a hiccup before sending, never as a merge whose outcome is unknown.
@@ -1582,6 +1590,7 @@ Merge method is one choice for the project (`RepoView.mergeWay`),
 set in Settings → Projects or by the first mate with `project-settings`;
 only a merge the project allows can be chosen (`RepoRegistry.checkDetails`),
 and no merge card offers another.
+The one merge outside it is a merge past the branch rules, always a squash (`GitHubForge.putInSkippingRules`).
 A chosen merge the project stops allowing holds the merge with nothing sent, never taking another, since a merge cannot be taken back.
 Batches keep their own merge ("Batches of your own").
 A project that allows none of them holds the merge with nothing sent, and the click's answer names the project's settings to change.

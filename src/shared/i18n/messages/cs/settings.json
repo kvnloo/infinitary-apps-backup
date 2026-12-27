@@ -2413,7 +2413,7 @@
   "settingsProjectsMergeWay": "Způsob sloučení",
   "settingsProjectsMergeWayCommit": "Merge commit",
   "settingsProjectsMergeWayDefault": "Výchozí",
-  "settingsProjectsMergeWayDescription": "Jak se tu slučují pull requesty, po vašem kliknutí i samy. Výchozí je squash, pokud ho projekt dovoluje, pak rebase merge a pak merge commit.",
+  "settingsProjectsMergeWayDescription": "Jak se tu slučují pull requesty, po vašem kliknutí i samy. Výchozí je squash, pokud ho projekt dovoluje, pak rebase merge a pak merge commit. Sloučení s obejitím pravidel větve je vždy squash.",
   "settingsProjectsMergeWayRebase": "Rebase",
   "settingsProjectsMergeWaySquash": "Squash",
   "settingsProjectsMergeWayUnread": "Nepodařilo se načíst, jaké způsoby sloučení projekt dovoluje.",
