@@ -1592,7 +1592,10 @@ only a merge the project allows can be chosen (`RepoRegistry.checkDetails`),
 and no merge card offers another.
 The one merge outside it is a merge past the branch rules, always a squash (`GitHubForge.putInSkippingRules`).
 A chosen merge the project stops allowing holds the merge with nothing sent, never taking another, since a merge cannot be taken back.
-A kept approval waits on it as `method`, and on a project that allows no merge as `no-method`: typed apart from `refused`, so its line and the first mate's note name what to allow and ask the crewmate for no repair.
+A kept approval waits on it as `method`,
+and on a project that allows no merge as `no-method`:
+typed apart from `refused`,
+so its line and the first mate's note name what to allow and ask the crewmate for no repair.
 Batches keep their own merge ("Batches of your own").
 A project that allows none of them holds the merge with nothing sent, and the click's answer names the project's settings to change.
 `putIn` has no way of its own to fall back on: every caller passes the way it read, and GitHub and GitLab refuse one that was not read.

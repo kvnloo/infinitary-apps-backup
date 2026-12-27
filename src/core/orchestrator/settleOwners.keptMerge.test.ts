@@ -326,8 +326,7 @@ describe("CrewSupervisor", () => {
       await vi.waitFor(() => expect(h.forge.merges).toEqual([REPAIRED]));
     });
 
-    // INA-5's finding on the project's Merge method: the merge the app itself does not send
-    // says so and names what clears it, never that the host refused it.
+    // A merge the app itself does not send names what clears it, never a refusal of the host's.
     it.each([
       {
         ways: { squash: true, rebase: true, merge: false },
