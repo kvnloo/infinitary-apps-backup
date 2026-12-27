@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
+import reading from "../../../tests/fixtures/typed-names/reading.json";
+import { hostNodes } from "../../../tests/helpers/typedNamesPage";
 import { boxesInPoints, pixelsPerPoint } from "./pageStill";
 
 /**
  * How a Chrome page on a screen of more than one pixel to the point reads
- * its layout (INA-3's review of pull request 3101). The readings are those
- * Chrome 159 gave on a screen of 2 pixels to the point
- * (chromeEngine.scale.integration.test.ts).
+ * its layout. The metrics are worked examples of a 1280-point window on a
+ * screen of 2 pixels to the point; the page the nodes are read from is
+ * tests/fixtures/typed-names/reading.json. The live readings are
+ * chromeEngine.scale.integration.test.ts's.
  */
 
 describe("the pixels the browser draws for a point", () => {
@@ -15,22 +18,21 @@ describe("the pixels the browser draws for a point", () => {
   };
 
   it("is the screen's scale for a screenshot's clip", () => {
-    expect(pixelsPerPoint(screen, false)).toBe(2);
+    expect(pixelsPerPoint(screen)).toBe(2);
   });
 
-  it("leaves a page zoom of the browser's window out of a screenshot's scale, but not out of a snapshot's boxes", () => {
+  it("leaves a page zoom of the browser's window out, as the window's size is not zoomed", () => {
     // A page zoomed to 125% on that screen draws 2.5 device pixels to a point.
     const zoomed = {
       layoutViewport: { clientWidth: 3200 },
       cssLayoutViewport: { clientWidth: 1280 },
       cssVisualViewport: { zoom: 1.25 },
     };
-    expect(pixelsPerPoint(zoomed, false)).toBe(2);
-    expect(pixelsPerPoint(zoomed, true)).toBe(2.5);
+    expect(pixelsPerPoint(zoomed)).toBe(2);
   });
 
   it("is 1 when the browser has told nothing", () => {
-    expect(pixelsPerPoint({}, false)).toBe(1);
+    expect(pixelsPerPoint({})).toBe(1);
   });
 });
 
@@ -58,5 +60,28 @@ describe("a snapshot's boxes", () => {
 
   it("stay as they are at one pixel to the point", () => {
     expect(boxesInPoints(frame(), 1)).toEqual(frame());
+  });
+});
+
+describe("the host's reading of a page on a screen of 2 pixels to the point", () => {
+  const scrolled = (scale: number) => {
+    const copy = JSON.parse(JSON.stringify(reading));
+    for (const document of copy.snapshot.documents) {
+      document.scrollOffsetY = 1000;
+      document.layout.bounds = document.layout.bounds.map((box: number[]) =>
+        box.map((n) => n * scale),
+      );
+    }
+    return copy;
+  };
+
+  it("leaves the page's own document as it is, scroll offsets and boxes alike", async () => {
+    const plain = await hostNodes(scrolled(1));
+    expect(await hostNodes(scrolled(1), { screenScale: 2 })).toEqual(plain);
+  });
+
+  it("reads a frame from another site's boxes, drawn in device pixels, as the points they were", async () => {
+    const inPoints = await hostNodes(scrolled(1), { framed: true });
+    expect(await hostNodes(scrolled(2), { framed: true, screenScale: 2 })).toEqual(inPoints);
   });
 });

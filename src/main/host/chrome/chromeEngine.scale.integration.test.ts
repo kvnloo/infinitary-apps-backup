@@ -29,7 +29,7 @@ import { createChromeEngine } from "./chromeEngine";
  * width and a click lands on the page behind it.
  */
 
-// Each case starts its own Chrome (docs/test-cohorts.md budget).
+// Each case starts its own Chrome (docs/test-cohorts/chrome-scale-probe.md budget).
 vi.setConfig({ testTimeout: 20_000 });
 
 serveChromeEngineSite();
@@ -103,7 +103,7 @@ scaledScreens.each([2, 1.5, 1])(
     });
 
     // Windows and Linux take every picture from the page's stream, which Chrome sizes itself.
-    // A Mac's Chrome is told it is Windows' only to choose that path.
+    // The app's engine is told it runs on Windows, though it is on a Mac, only to choose that path.
     it.runIf(process.platform === "darwin")(
       "keeps the size of a crewmate's picture taken from the picture stream",
       async () => {
