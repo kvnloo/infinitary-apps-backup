@@ -55,7 +55,7 @@ Each served skill arrives whole in a `<named_skill>` tag naming its folder, fron
 Its `SKILL.md` is read off the main thread before the turn is composed:
 a brief's when the brief is written,
 a Crewmate tab line's when the line is sent,
-and every skill the task's Crewmate tab lines named again when its conversation opens (`servedSkills.ts`).
+and every skill the task's Crewmate tab lines named, those still waiting on its lane included, when its conversation opens (`servedSkills.ts`).
 `$ARGUMENTS` becomes the words after `/name` as typed,
 code included;
 `$ARGUMENTS[N]` and `$N` become the Nth of those words counting from 0,

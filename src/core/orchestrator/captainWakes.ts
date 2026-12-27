@@ -360,8 +360,9 @@ export type CaptainFacts =
        */
       through?: Through;
       /**
-       * The text of the skills the line names (`namedSkills.ts`), read as the turn serving this
-       * row is composed (`CrewSessions.withStandingNow`); never queued or saved.
+       * The text of the skills the line names (`namedSkills.ts`), read when the line is sent or
+       * its conversation opens (`servedSkills.ts`) and put on the row as the turn serving it is
+       * composed (`CrewSessions.withStandingNow`); never queued or saved.
        */
       skills?: string;
     }

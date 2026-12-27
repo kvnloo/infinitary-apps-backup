@@ -316,10 +316,15 @@ export class CrewSessions {
           }
         : { elsewhere: true };
     task.namedSkills = undefined;
-    const tabNamed = tabNames(this.core.options.tasks.crewmateTabWords(task.id));
-    if (tabNamed.length > 0) {
-      const read = await readNamedSkills(undefined, tabNamed, task.skillPlace);
-      // A line sent during that read holds its own skills' newer reads.
+    // A line sent before this open waits on the lane, its steer not recorded
+    // yet; one sent during a read is read on the next pass.
+    const unread = () =>
+      tabNames(
+        this.core.options.tasks.crewmateTabWords(task.id),
+        this.core.options.inbox.allFor(task.id),
+      ).filter((skill) => !task.namedSkills?.has(skill.name));
+    for (let named = unread(); named.length > 0; named = unread()) {
+      const read = await readNamedSkills(undefined, named, task.skillPlace);
       task.namedSkills = new Map([...read, ...(task.namedSkills ?? [])]);
     }
     const summaryPoint = this.core.options.summaryPoint;

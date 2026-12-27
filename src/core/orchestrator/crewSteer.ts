@@ -1712,11 +1712,12 @@ export class CrewSteer {
         ? await crewmateFiles(this.core, taskId, textBlock, kept)
         : undefined;
       const through = askedFromTheCommand() ? THROUGH_THE_COMMAND : undefined;
-      await readTabLineSkills(this.core.tasks.get(taskId), {
+      const reading = readTabLineSkills(this.core.tasks.get(taskId), {
         words: text,
         captainText: words,
         through,
       });
+      if (reading) await reading;
       await this.steerCrewmate(
         taskId,
         {

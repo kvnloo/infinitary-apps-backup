@@ -64,16 +64,22 @@ export function tabLineThrough(body: WakeBody): { through?: string } {
 /**
  * Reads the skills a Crewmate tab line names into its task's open session
  * before the line is queued, so the turn that serves it finds their text
- * already read; a closed task reads them when its conversation opens.
+ * already read; undefined when there is nothing to read. A task with no
+ * session place yet reads them as its conversation opens, so the line must
+ * reach the lane without yielding first: an open that ran in between would
+ * miss it.
  */
-export async function readTabLineSkills(
+export function readTabLineSkills(
   task: { skillPlace?: ServedSkillPlace; namedSkills?: NamedSkillReads } | undefined,
   line: { words: string; captainText: string; through: string | undefined },
-): Promise<void> {
+): Promise<void> | undefined {
   const { through, ...words } = line;
   const named = tabLineSkills({ ...words, ...(through ? { through } : {}) });
-  if (task?.skillPlace && named.length > 0)
-    task.namedSkills = await readNamedSkills(task.namedSkills, named, task.skillPlace);
+  const place = task?.skillPlace;
+  if (!task || !place || named.length === 0) return undefined;
+  return readNamedSkills(undefined, named, place).then((read) => {
+    task.namedSkills = new Map([...(task.namedSkills ?? []), ...read]);
+  });
 }
 
 /** `message` with the text of the skills its Crewmate tab line names, as `reads` holds them. */
@@ -86,12 +92,22 @@ export function withTabLineSkills(
   return skills ? `${message}\n\n${skills}` : message;
 }
 
-/** Each name the task's Crewmate tab lines named, once, in the order first named. */
-export function tabNames(tabWords: readonly string[]): NamedSkill[] {
+/**
+ * Each name the task's Crewmate tab lines named, once, in the order first
+ * named: those its record keeps (`tabWords`), then those of lines still
+ * waiting on its lane.
+ */
+export function tabNames(
+  tabWords: readonly string[],
+  waiting: readonly Pick<InboxRow, "facts">[],
+): NamedSkill[] {
+  const lines = waiting.flatMap((row) => {
+    const line = row.facts && tabLineOf(row.facts);
+    return line ? [tabLineSkills(line)] : [];
+  });
   const names = new Map<string, NamedSkill>();
-  for (const words of tabWords)
-    for (const skill of skillNamesIn(words))
-      if (!names.has(skill.name)) names.set(skill.name, skill);
+  for (const skills of [...tabWords.map(skillNamesIn), ...lines])
+    for (const skill of skills) if (!names.has(skill.name)) names.set(skill.name, skill);
   return [...names.values()];
 }
 

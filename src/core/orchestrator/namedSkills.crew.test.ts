@@ -211,6 +211,33 @@ describe("skills the captain names reach the crewmate (issue 1387)", () => {
     next.disposeAll();
   });
 
+  // A line sent while the task has no open conversation, such as the first
+  // after the app restarts, is read when the conversation it opens opens.
+  it("serves a /name Crewmate tab line sent while the task's conversation is closed", async () => {
+    const { crewmate, h } = withSkills();
+    const { taskId } = await h.supervisor.intake.commission({
+      title: "Ship the release",
+      intent: intentOf("Ship the release"),
+    });
+    await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(1));
+    await endTurn(crewmate, taskId, "Ready.");
+    h.supervisor.disposeAll();
+    const reopened = fakeCrewmate();
+    const next = reboot(h, async () => reopened, { tasks: h.tasks, inbox: h.inbox });
+    next.setFirstmateHooks({ notifyOp: () => {}, retryConverse: () => {} });
+    expect(next.tasks.has(taskId)).toBe(false);
+    expect(await next.steer.steerFromCrewmateTab(taskId, "/deploy staging")).toEqual({
+      ok: true,
+    });
+    await vi.waitFor(() =>
+      expect(reopened.promptCalls.join("\n")).toContain('<named_skill name="deploy"'),
+    );
+    expect(reopened.promptCalls.join("\n")).toContain("Deploy staging to production:");
+    await next.sessions.interruptCrewmate(taskId, "cancel");
+    await tick();
+    next.disposeAll();
+  });
+
   it("starts a review from the merge card without the skills the build's ask named", async () => {
     const { crewmate, h } = withSkills();
     const builder = await h.supervisor.intake.commission({
