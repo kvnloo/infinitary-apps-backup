@@ -164,6 +164,14 @@ export const crewMemoryEventSchema = z.object({
   agoMs: crewBytesSchema,
 });
 export type CrewMemoryEvent = z.infer<typeof crewMemoryEventSchema>;
+
+/**
+ * The memory a slowed task's programs hold together from which its crewmate is
+ * woken: a task below it has nothing worth ending (#2950). The watch and the
+ * home share it, since a stretch that starts below it is reported again, under
+ * the same event id, once the task reaches it.
+ */
+export const SLOWED_WAKE_BYTES = 1024 ** 3;
 /**
  * A Mac's app stopped a program it had started for opening a device the person allowed
  * for Infinitary alone (`docs/macos-privacy.md`, `load-capture-stops.md`).

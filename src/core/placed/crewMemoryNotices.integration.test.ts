@@ -1,7 +1,7 @@
 import type { CrewMemoryEvent } from "@shared/load";
 import { FIRSTMATE_SESSION_ID } from "@shared/observe";
 import type { ComputerResourcesView, ResourceObservation } from "@shared/resources";
-import { expect, it } from "vitest";
+import { expect, it, test } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
 import type { TypedWake } from "../orchestrator/wakes";
 import { InboxStore } from "../storage/inboxStore";
@@ -25,13 +25,16 @@ const observation: Extract<ResourceObservation, { status: "sampled" }> = {
     memoryPressure: "warning",
   },
 };
-// What the lab VM's watch kept when a runaway ran into the ceiling (crewMemory.test.ts).
+
+const SLOWED_WAKE_NAME = /^crew-memory-slowed:.+:crew-memory:lab-vm:mfz3k1-1$/;
+
+// The lab VM's runaway (crewMemory.test.ts), at the 90% of its ceiling where the kernel slows it.
 const held: CrewMemoryEvent = {
   id: "mfz3k1-1",
   taskId: "795ec4ec",
   kind: "held",
   program: "python3 hog.py 32",
-  memoryBytes: 600_059_904,
+  memoryBytes: 1_279_081_267,
   ceilingBytes: 1_421_201_408,
   agoMs: 4_000,
 };
@@ -66,7 +69,11 @@ function attach(h: ReturnType<typeof home>) {
       work: { ask: async () => undefined, inReach: () => false, takesCurrentWork: () => false },
       notify: () => null,
       steer: () => undefined,
-      steerProgram: (taskId, wake) => steered.push({ taskId, wake }),
+      // As the crew's own steer does: the wake's once-name goes in with its row (`CrewSteer.enqueueSteer`).
+      steerProgram: (taskId, wake) => {
+        if (wake.once) h.inbox.enqueueSteerOnce(taskId, { ...wake, once: wake.once });
+        steered.push({ taskId, wake });
+      },
       steerOverAsk: () => undefined,
       broadcast: () => {},
     },
@@ -100,12 +107,13 @@ it("tells a task's crewmate once, and writes one Activity line, for each thing t
       {
         taskId: "795ec4ec",
         wake: {
+          once: expect.stringMatching(SLOWED_WAKE_NAME),
           facts: {
             kind: "crew-memory",
             label: "Lab VM",
             event: "held",
             program: "python3 hog.py 32",
-            memoryBytes: 600_059_904,
+            memoryBytes: 1_279_081_267,
             ceilingBytes: 1_421_201_408,
           },
         },
@@ -137,6 +145,36 @@ it("tells a task's crewmate once, and writes one Activity line, for each thing t
     const again = attach(h);
     again.observe([held, firstMates, stopped]);
     expect(again.steered).toEqual([]);
+  } finally {
+    h.db.close();
+  }
+});
+
+// #2950: a day of slowing on one computer sent 1,240 wakes to 143 tasks, half of them to
+// tasks holding 0.15 GB or less, which had nothing to end.
+test("wakes no slowed task below 1 GiB, however many there are, and still writes each one's line", () => {
+  const h = home();
+  try {
+    const { steered, observe } = attach(h);
+    const small = Array.from({ length: 30 }, (_, index) => {
+      const id = `5ma11${String(index).padStart(3, "0")}`;
+      seedTask(h.tasks, { id, title: `Wait for a check ${index}`, status: "running" });
+      return { ...held, id: `mfz3k1-${index + 10}`, taskId: id, memoryBytes: 161_061_273 };
+    });
+    const below = { ...held, id: "mfz3k1-1", memoryBytes: 1_073_741_823 };
+    observe([...small, below]);
+    expect(steered).toEqual([]);
+    for (const { taskId } of [...small, below])
+      expect(
+        h.tasks
+          .timeline(taskId)
+          .filter((entry) => entry.kind === "note")
+          .map((entry) => entry.text),
+      ).toEqual(["Slowed python3 hog.py 32: memory limit reached"]);
+    // The same stretch reaches 1 GiB, so its report comes again: a wake, and no second line.
+    observe([...small, { ...below, memoryBytes: 1_073_741_824 }]);
+    expect(steered.map(({ taskId }) => taskId)).toEqual(["795ec4ec"]);
+    expect(h.tasks.timeline("795ec4ec").filter((entry) => entry.kind === "note")).toHaveLength(1);
   } finally {
     h.db.close();
   }

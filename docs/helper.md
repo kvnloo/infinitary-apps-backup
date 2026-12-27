@@ -984,7 +984,10 @@ infinitary.slice                          CPUWeight=20
 - **Telling the crewmate.**
   The computer reads every task's group every five seconds (`CrewMemory`, `src/core/placed/crewMemory.ts`) and the load reading carries what it saw to the home (`load.crew`).
   When a task's slice counts a new `oom_kill` in `memory.events`, or systemd-oomd stopped one of its scopes (one line in the person's journal, `MESSAGE_ID=d989611b15e44c9dbf31e3c81256e4ed`, since that stop counts nothing in `memory.events`), the task's crewmate hears that the system stopped a program, naming it, its memory and the ceiling.
-  When the crew slice counts new `high` events while a task's programs stalled on memory for half a second or more, the crewmate hears that the system is slowing its programs, once per stretch of holding.
+  When the crew slice counts new `high` events while a task's programs stalled on memory for half a second or more,
+  the task is reported as slowed,
+  once per stretch of holding,
+  and its crewmate becomes eligible for a wake at 1 GiB, at most once an hour ([helper/slowed-notices.md](helper/slowed-notices.md)).
   Each writes one Activity line on the task (`CrewMemoryNotices`, `src/core/placed/crewMemoryNotices.ts`); the crewmate decides what to do, and the app stops, pauses and slows nothing itself.
 - **systemd-oomd.**
   Where it watches the person's session (Ubuntu's default),
