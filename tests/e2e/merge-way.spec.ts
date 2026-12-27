@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import * as m from "@shared/i18n/messages.generated";
 import { openDatabase } from "../../src/core/storage/db";
@@ -11,6 +12,15 @@ import { seedHostedOrigins, seedProject } from "./projectSeed";
 import { projectLine, projectSettings } from "./projects";
 import { readSavedData } from "./savedData";
 import { pressKey } from "./windowKeys";
+
+/** A project folder of its own with no remote yet, as `seedRepo` makes one. */
+function ownRepo(dir: string): void {
+  const git = (...args: string[]) => execFileSync("git", args, { stdio: "pipe" });
+  git("init", "-q", "--initial-branch=main", dir);
+  git("-C", dir, "config", "user.name", "Test");
+  git("-C", dir, "config", "user.email", "test@localhost");
+  git("-C", dir, "commit", "-q", "--allow-empty", "-m", "init");
+}
 
 /**
  * The ask on issue 2891 and the maintainer's answer there: one Merge method for
@@ -25,8 +35,8 @@ test("a project's Merge method is picked by keys among the merges it allows", as
   test.setTimeout(120_000);
   const userDataDir = scratchDir("infinitary-merge-way-");
   const { repoDir } = seedRepo(userDataDir);
-  const batchedDir = scratchDir("infinitary-merge-way-batched-");
-  execFileSync("git", ["clone", "-q", repoDir, batchedDir], { stdio: "pipe" });
+  const batchedDir = join(userDataDir, "batched");
+  ownRepo(batchedDir);
   const github = await startGitHubStub();
   github.setMergeButtons({ squash: true, merge: true, rebase: false });
   seedGitHubSignIn(userDataDir);
@@ -49,8 +59,8 @@ test("a project's Merge method is picked by keys among the merges it allows", as
     origin: "https://github.com/o/batched.git",
     delivery: "queue-pr",
   });
-  const savedDir = scratchDir("infinitary-merge-way-saved-");
-  execFileSync("git", ["clone", "-q", repoDir, savedDir], { stdio: "pipe" });
+  const savedDir = join(userDataDir, "batched-saved");
+  ownRepo(savedDir);
   seedProject(db, {
     ...project,
     id: "repo-batched-saved",
@@ -108,7 +118,11 @@ test("a project's Merge method is picked by keys among the merges it allows", as
           .locator("xpath=ancestor::div[contains(@style,'border-top')][1]");
       await heroShot(app, page, {
         region: policyRow(m.settingsProjectsMergeWay()),
-        anchors: [policyRow("Require pull request checks"), policyRow("Ask before merging")],
+        // Whole rows at both ends, so the padded crop cuts none in half.
+        anchors: [
+          page.locator("[data-project-group-label]").filter({ hasText: "Changes" }),
+          policyRow("Decision cards"),
+        ],
         name: "project-merge-method",
         ready: async () => {
           await group.scrollIntoViewIfNeeded();
