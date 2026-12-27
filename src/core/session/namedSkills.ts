@@ -1,8 +1,8 @@
-import { readFileSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { readFileSync, realpathSync, statSync } from "node:fs";
+import { isAbsolute, join, relative } from "node:path";
 import { FEEDBACK_WORD } from "@shared/feedback";
 import { PERSONAL_FILE_BYTES, personalResources } from "./personalResources";
-import { projectSkillFolders, type SkillPlace } from "./projectResources";
+import { PROJECT_SKILL_DIRS, type SkillPlace, skillFolders } from "./projectResources";
 
 /**
  * Skills the captain names in their own typed words (issue 1387): `/name`
@@ -106,6 +106,33 @@ export type ServedSkillPlace =
   | { elsewhere: true };
 
 /**
+ * The working copy's skill folders whose SKILL.md really lies inside it, as
+ * `projectResources` serves them: a skill linked to a file outside the
+ * working copy is never the project's own, so naming it serves nothing.
+ */
+function insideSkillFolders(place: SkillPlace): { name: string; dir: string }[] {
+  if (place.noRepositorySkills) return [];
+  let top: string;
+  try {
+    top = realpathSync(place.cwd);
+  } catch {
+    return [];
+  }
+  const found = new Map<string, string>();
+  for (const root of PROJECT_SKILL_DIRS)
+    for (const { name, dir } of skillFolders([join(place.cwd, root)])) {
+      if (found.has(name)) continue;
+      try {
+        const from = relative(top, realpathSync(join(dir, "SKILL.md")));
+        if (from !== "" && !from.startsWith("..") && !isAbsolute(from)) found.set(name, dir);
+      } catch {
+        // Gone since it was listed.
+      }
+    }
+  return [...found].map(([name, dir]) => ({ name, dir }));
+}
+
+/**
  * The skill folders a session is served, by name: the working copy's, then
  * the person's own under the opt-in, a project name winning as every
  * provider decides it. Plugin skills are not named this way.
@@ -113,7 +140,7 @@ export type ServedSkillPlace =
 export function servedSkillFolders(
   place: SkillPlace & { personalResources?: boolean; personalRoot?: string },
 ): { name: string; dir: string }[] {
-  const project = projectSkillFolders(place);
+  const project = insideSkillFolders(place);
   if (!place.personalResources) return project;
   const personal = personalResources(
     place.personalRoot,

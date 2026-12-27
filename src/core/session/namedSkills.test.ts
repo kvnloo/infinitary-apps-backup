@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -159,6 +159,21 @@ describe("serving named skills (issue 1387)", () => {
       resolveNamedSkills([{ name: "deploy" }], { elsewhere: true }),
     );
     expect(elsewhere).toContain("your task runs on another computer");
+  });
+
+  // A working copy's skills load only from inside it, so a skill linked to a
+  // folder elsewhere is never the project's own, named or not.
+  it("serves no skill whose folder leads outside the working copy", () => {
+    const cwd = project({});
+    const elsewhere = project({});
+    mkdirSync(join(elsewhere, "deploy"));
+    writeFileSync(join(elsewhere, "deploy", "SKILL.md"), DEPLOY);
+    const skills = join(cwd, ".claude", "skills");
+    mkdirSync(skills, { recursive: true });
+    symlinkSync(join(elsewhere, "deploy"), join(skills, "deploy"), "junction");
+    const text = namedSkillsText(resolveNamedSkills([{ name: "deploy" }], { cwd }));
+    expect(text).toContain("The captain also named the skill deploy, which is not served");
+    expect(text).not.toContain("Deploy  to production");
   });
 
   it("serves the person's own skill only while Global instructions and skills is on", () => {
