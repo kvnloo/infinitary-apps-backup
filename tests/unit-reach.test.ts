@@ -1069,6 +1069,7 @@ describe("local direct unit reach", () => {
       "src/main/host/chrome/chromeEngine.integration.test.ts",
       "src/main/host/chrome/chromeEngine.ownBrowser.integration.test.ts",
       "src/main/host/chrome/chromeEngine.profiles.integration.test.ts",
+      "src/main/host/chrome/chromeEngine.scale.integration.test.ts",
     ];
     for (const owner of [
       "src/main/host/chrome/chromePage.ts",

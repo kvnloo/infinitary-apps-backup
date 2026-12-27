@@ -320,9 +320,11 @@ so Chrome's page keeps the screen's scale too (`layOut` with `ProtocolState.scre
 `src/main/host/pageProtocol.ts`):
 a page pinned to one pixel per point on a 2x screen would read such a frame at twice its width,
 and a click on it would land on the page behind.
-Every picture of that page is taken at the reciprocal of the screen's scale (`pixelsPerPoint`),
-so it still holds one pixel per point,
-and the built-in engine,
+A screenshot and a still of that page are taken at the reciprocal of the screen's scale (`pixelsPerPoint`),
+and the picture stream is sized by its own limit, the page's size,
+so every picture still holds one pixel per point.
+A snapshot's boxes are turned back into points before they are read (`boxesInPoints`).
+The built-in engine,
 which has no such split,
 stays pinned to one.
 
@@ -2132,6 +2134,7 @@ and a size the core asked for meanwhile is kept;
 `pngCrop.test.ts` holds the cut against a real Chrome frame and a picture whose rows use every PNG filter.
 `chromeEngine.integration.test.ts` also holds the requests of a frame inside a frame from another site, and of its worker, refused by the core, and websockets reaching only the port on this computer the browser opened, from a page there and from one off it.
 `chromeEngine.profiles.integration.test.ts` also holds the three reasons the built-in engine opens instead, with stand-ins for a Chrome too old and one that does not start, and Chrome stopped after an open that failed.
+`chromeEngine.scale.integration.test.ts` holds a rounded pop-up with a frame from another site, and the pictures of an ordinary page, on a Chrome forced to 2, 1.5 and 1 pixels to the point ("Frames").
 `requestMakers.bounded.test.ts` holds who made each call to a program,
 through the real Chrome page and `decidePageRequest`,
 in every order the page's events and Chrome's pauses can come:

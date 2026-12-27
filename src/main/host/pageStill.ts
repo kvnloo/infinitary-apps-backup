@@ -18,22 +18,50 @@ import type { ProtocolSend } from "./wheelScroll";
 export const WATCH_QUALITY = 80;
 /** A still's pixels per point. */
 const STILL_SCALE = 2;
+
 /** The part of the browser's layout reading that tells its pixel scale. */
 export type LayoutMetrics = {
   layoutViewport?: { clientWidth: number };
   cssLayoutViewport?: { clientWidth: number };
+  /** Its `zoom` is the page zoom of the browser's own window, such as Chrome's 125%. */
+  cssVisualViewport?: { zoom?: number };
 };
 
 /**
- * The pixels the browser draws for one point of the page: 1 where the page
- * is pinned to that, the screen's scale where it keeps that (`layOut`). It is
- * read when a picture is taken, since a page being prepared has no answer yet.
+ * The device pixels the browser draws for one point of the page. A
+ * screenshot's `clip.scale` multiplies the screen's own scale, so it asks
+ * without the browser's page zoom (`withZoom` false); a snapshot's boxes are
+ * drawn with it. The deprecated layout viewport is in device pixels, the css
+ * one in points. It answers the screen's scale even for a page that `layOut`
+ * pins to 1, so callers ask only where `state.screenScale` is set, and when a
+ * picture is taken, since a page being prepared has no answer yet.
  */
-export function pixelsPerPoint(metrics: LayoutMetrics): number {
-  // The deprecated viewport is in device pixels, the css one in points.
+export function pixelsPerPoint(metrics: LayoutMetrics, withZoom: boolean): number {
   const device = metrics.layoutViewport?.clientWidth;
   const points = metrics.cssLayoutViewport?.clientWidth;
-  return device && points ? device / points : 1;
+  const perPoint = device && points ? device / points : 1;
+  return withZoom ? perPoint : perPoint / (metrics.cssVisualViewport?.zoom || 1);
+}
+
+/**
+ * A snapshot's boxes in points. The browser draws them in device pixels, so
+ * on a 2x screen the limits that read them in points (a key's touching
+ * letters, a drawn field's one pixel) would measure twice as much.
+ */
+export function boxesInPoints<T extends { documents?: { layout?: { bounds?: number[][] } }[] }>(
+  snapshot: T,
+  perPoint: number,
+): T {
+  if (perPoint === 1) return snapshot;
+  for (const document of snapshot.documents ?? []) {
+    const bounds = document.layout?.bounds;
+    if (bounds)
+      document.layout = {
+        ...document.layout,
+        bounds: bounds.map((box) => box.map((n) => n / perPoint)),
+      };
+  }
+  return snapshot;
 }
 
 /** How long a resize, an input or a crewmate's picture waits for a still, and a still for the stream after it: each takes well under this unless the page is stopped. */
@@ -177,7 +205,7 @@ export async function takeStill(
       LayoutMetrics & { cssVisualViewport: { pageX: number; pageY: number } }
     >("Page.getLayoutMetrics");
     const view = metrics.cssVisualViewport;
-    const ratio = state.screenScale ? pixelsPerPoint(metrics) : 1;
+    const ratio = state.screenScale ? pixelsPerPoint(metrics, false) : 1;
     const { data } = await send<{ data: string }>("Page.captureScreenshot", {
       format: "jpeg",
       quality: WATCH_QUALITY,

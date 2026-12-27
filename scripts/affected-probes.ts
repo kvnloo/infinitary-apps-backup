@@ -264,6 +264,7 @@ export const PROBES = [
       "src/main/host/chrome/chromeEngine.linuxDesktop.integration.test.ts",
       "src/main/host/chrome/chromeEngine.ownBrowser.integration.test.ts",
       "src/main/host/chrome/chromeEngine.profiles.integration.test.ts",
+      "src/main/host/chrome/chromeEngine.scale.integration.test.ts",
       "src/main/host/chrome/chromeReach.integration.test.ts",
       "src/main/host/chrome/installedBrowserPolicy.integration.test.ts",
     ],

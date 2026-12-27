@@ -34,6 +34,7 @@ import { furnishDocument, guardDocument, prepareDocument } from "./pageDocument"
 import { focusedField } from "./pageField";
 import { answerScript, type Holding, holdPage, newHolding } from "./pageHold";
 import {
+  boxesInPoints,
   inputsBesideStill,
   type LayoutMetrics,
   pixelsPerPoint,
@@ -794,8 +795,11 @@ export async function prepareProtocolPage(
  * Chrome lays a frame from another site out at the screen's scale whatever
  * the override says, and refuses the override on the frame's own session, so
  * a page pinned to 1 on a 2x screen reads such a frame at twice its width and
- * a click on it lands on the page behind. A scale of 0 keeps the screen's, and
- * every picture is then taken at the reciprocal of `pixelsPerPoint`.
+ * a click on it lands on the page behind. A scale of 0 keeps the screen's, so
+ * a screenshot and a still are taken at the reciprocal of `pixelsPerPoint`
+ * and a snapshot's boxes are read back in points (`boxesInPoints`). The
+ * watched stream and the stream's pictures on Windows and Linux are sized by
+ * the stream's own limit, which `screencast` sets to the page's size.
  */
 export function layOut(send: ProtocolSend, state: ProtocolState): Promise<unknown> {
   return send("Emulation.setDeviceMetricsOverride", {
@@ -1268,12 +1272,18 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
       // The page's own document and each frame's, beneath its frame's node;
       // only the page's own elements are placed on its window, and a
       // frame's read as where their frame is.
+      const perPoint = state.screenScale
+        ? pixelsPerPoint(await send<LayoutMetrics>("Page.getLayoutMetrics"), true)
+        : 1;
       return frames.nodes(async (nodes, sessionId, placed) => {
         try {
-          const snapshot = await sendTo<PageSnapshot>(
-            "DOMSnapshot.captureSnapshot",
-            { computedStyles: [...SNAPSHOT_STYLES], includeDOMRects: false },
-            sessionId,
+          const snapshot = boxesInPoints(
+            await sendTo<PageSnapshot>(
+              "DOMSnapshot.captureSnapshot",
+              { computedStyles: [...SNAPSHOT_STYLES], includeDOMRects: false },
+              sessionId,
+            ),
+            perPoint,
           );
           const drawn = applyDrawn(applyTyped(nodes, snapshot), {
             drawnTyped: unreadTyped(snapshot, placed ? nodes : []),
@@ -1425,7 +1435,7 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
     capture: async ({ fullPage, target }) => {
       const size = state.size;
       const ratio = state.screenScale
-        ? pixelsPerPoint(await send<LayoutMetrics>("Page.getLayoutMetrics"))
+        ? pixelsPerPoint(await send<LayoutMetrics>("Page.getLayoutMetrics"), false)
         : 1;
       // A clip is in document coordinates, so the visible page starts where
       // the page is scrolled to, never at the document's top: a clip at
