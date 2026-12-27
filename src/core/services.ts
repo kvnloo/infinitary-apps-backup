@@ -252,8 +252,7 @@ async function buildServices(
   // Optional query index builds run after startCore returns (INF-9443, INF-9464).
   const db = await openDatabaseForStart(paths.userData);
   startTimings.mark("database-open");
-  // The one decision ledger (P6): routing, account and whose-turn sort rows,
-  // one writer.
+  // The one decision ledger (P6): routing, account and whose-turn sort rows, one writer.
   const ledger = new DecisionStore(db);
   const recordReader = new RecordReader(host.recordProcess, join(paths.userData, "firstmate.db"));
   // The person's own-server hosts the app knows (GitHub Enterprise), read from the sign-ins below.
