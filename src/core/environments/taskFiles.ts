@@ -104,7 +104,7 @@ export class TaskFiles {
       await this.#bringKept(files);
       await this.#bringNamed(files, said);
     }).catch(failed);
-    const began = Date.now();
+    const began = await this.#fileClock();
     let told = said;
     try {
       const answer = await run();
@@ -186,10 +186,31 @@ export class TaskFiles {
       for (const path of new Set(this.#namedIn(said))) {
         if (!isWithin(this.#at.cwd, path) || !(await this.#mayCross(path))) continue;
         const found = await stat(path).catch(() => undefined);
-        if (found?.isFile() && found.mtimeMs >= began) written.push(path);
+        // A program can keep a file's own time of writing, but not its time of change.
+        if (!found?.isFile() || found.ctimeMs < began) continue;
+        if ((await stampOf(path)) !== files.get(path)?.here) written.push(path);
       }
       await this.#send(files, written);
     });
+  }
+
+  /**
+   * Now, as a file written now would have it. The system stamps files from a
+   * clock of its own that runs some milliseconds behind `Date.now()` on
+   * Linux, where a file a command wrote at once would look older than it.
+   * With no room for a file, every named one that differs counts as new, since
+   * nothing here may stop a command.
+   */
+  async #fileClock(): Promise<number> {
+    const probe = `${this.#at.note}.${randomUUID().slice(0, 8)}`;
+    try {
+      await writeFile(probe, "", { mode: 0o600 });
+      return (await stat(probe)).ctimeMs;
+    } catch {
+      return 0;
+    } finally {
+      await rm(probe, { force: true });
+    }
   }
 
   async #send(files: Map<string, Crossed>, paths: readonly string[]): Promise<void> {

@@ -6,6 +6,7 @@ import {
   realpathSync,
   rmSync,
   symlinkSync,
+  utimesSync,
   writeFileSync,
 } from "node:fs";
 import { createServer } from "node:net";
@@ -78,6 +79,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+  vi.restoreAllMocks();
   for (const one of opened) one.dispose();
   configureInsideCopies(undefined);
   configureGitRoute(undefined);
@@ -197,6 +199,9 @@ describe.skipIf(process.platform === "win32")("a working copy inside its contain
       `mkdir build; printf 'png' >build/page.png; printf 'shot' >'${evidence}/shot.png'; echo '<img src="${picture}">' >'${card}'; echo big >'${temp}/unnamed'`,
       cwd,
     );
+    // Linux stamps a file from a clock some milliseconds behind this one.
+    const now = Date.now;
+    vi.spyOn(Date, "now").mockImplementation(() => now() + 50);
     const answer = await inside?.files.around(
       JSON.stringify({ command: `infinitary-card-axi emit --body-file "${card}"` }),
       async () => {
@@ -205,15 +210,21 @@ describe.skipIf(process.platform === "win32")("a working copy inside its contain
         );
         mkdirSync(join(cwd, "saved"));
         writeFileSync(join(cwd, "saved/log.txt"), "a log");
+        // A copy can keep the time its source was written.
+        writeFileSync(join(cwd, "saved/copy.txt"), "a copy");
+        utimesSync(join(cwd, "saved/copy.txt"), 1, 1);
         writeFileSync(join(evidence, "from-app.txt"), "kept");
-        return { read, said: `Saved to ${join(cwd, "saved/log.txt")}.` };
+        const saved = ["log.txt", "copy.txt"].map((name) => join(cwd, "saved", name));
+        return { read, said: `Saved to ${saved.join(" and ")}.` };
       },
       ({ said }) => said,
       neverFailed,
     );
     expect(answer?.read).toEqual([`<img src="${picture}">\n`, "png", "shot"]);
     expect(existsSync(join(temp, "unnamed"))).toBe(false);
-    expect(await run(enter, `cat saved/log.txt '${evidence}/from-app.txt'`, cwd)).toBe("a logkept");
+    expect(
+      await run(enter, `cat saved/log.txt saved/copy.txt '${evidence}/from-app.txt'`, cwd),
+    ).toBe("a loga copykept");
   });
 
   it("lets nothing inside lead a file of the app's elsewhere", async () => {
