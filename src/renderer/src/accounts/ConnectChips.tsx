@@ -678,6 +678,7 @@ export function AuthPromptPanel({
               type={prompt.kind === "secret" ? "password" : "text"}
               value={promptValue}
               placeholder={prompt.placeholder ?? ""}
+              aria-label={prompt.message}
               onChange={(event) => onPromptValue(event.target.value)}
               autoFocus
             />

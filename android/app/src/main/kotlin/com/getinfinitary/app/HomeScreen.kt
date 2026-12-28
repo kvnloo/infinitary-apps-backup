@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenu
+import com.getinfinitary.kit.PhoneCardLinks
 import com.getinfinitary.kit.PhoneLimits
 import java.lang.ref.Reference
 import android.net.Uri
@@ -116,7 +117,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
 import com.getinfinitary.kit.PhoneCard
 import com.getinfinitary.kit.PhoneCardDraw
 import com.getinfinitary.kit.PhoneCardDeparture
@@ -442,14 +442,14 @@ private fun CardRow(
             }
         }
         // "N new" sits beside the chevrons, outside their centred group, so they never move under a finger as it comes and goes.
-        PagerPlace(stage.size > 1 && !pagerAside, PhoneMessages.`phoneCardsPagerPosition`(`position` = (pager.currentPage + 1).toString(), `total` = stage.size.toString()), undoInPill = false, pager = {
+        PagerPlace(stage.size > 1 && !pagerAside, PhoneMessages.`phoneCardsPagerPosition`(`position` = PhoneCardLinks.number(pager.currentPage + 1), `total` = PhoneCardLinks.number(stage.size)), undoInPill = false, pager = {
             Row(Modifier.fillMaxHeight().testTag("card-pager"), verticalAlignment = Alignment.CenterVertically) {
                 PagerArrow(PhoneIcons.chevronLeft, PhoneNewWalk.newBefore(stage, current, isNew), "card-new-dot-previous") { turn(-1) }
                 // The count opens a menu of the cards' titles, as the iPhone's does; a pick shows that card.
                 var pagerMenu by remember { mutableStateOf(false) }
                 Box {
                     Text(
-                        PhoneMessages.`phoneCardsPagerPosition`(`position` = (pager.currentPage + 1).toString(), `total` = stage.size.toString()),
+                        PhoneMessages.`phoneCardsPagerPosition`(`position` = PhoneCardLinks.number(pager.currentPage + 1), `total` = PhoneCardLinks.number(stage.size)),
                         style = PhoneFonts.mono, color = palette.secondary,
                         modifier = Modifier.heightIn(min = 48.dp).clickable(role = Role.Button) { pagerMenu = true }
                             .wrapContentHeight().padding(horizontal = PhoneTheme.space2).testTag("card-pager-count"),
@@ -632,6 +632,7 @@ internal fun CardPage(
     val bodyKey = listOf(card.id, card.offerId, card.lifecycleId, card.body, card.actions, card.isPast, card.value["changes"], dark, colorTheme, WebRenderer.generation, linkRevision != null)
     // A replacement starts waiting in the same composition, before the old view's release, even at a kept height.
     var drewBody by remember(bodyKey, retries, keepsBody) { mutableStateOf(false) }
+    val facts = remember(bodyKey, retries) { CardFactsSlot() }
     val draw = PhoneCardDraw.of(CardBody.supported, drewBody, stopped)
     // The choices row keeps the press it was given while its own inputs stay the same, and a stop changes none of them, so a
     // press reads whether the body stopped now; otherwise it sends a stopped card's saved answers as a fresh reading.
@@ -984,7 +985,7 @@ internal fun CardPage(
         val kind = PhoneIntent.Kind.Choose(card.id, card.lifecycleId, card.offerId)
         return {
             CharacterReactions.pressed(card.id)
-            // A plan's Critique leaves the stage at once too: the computer sends the card away until its critique is in.
+            // Critique and Advise leave the stage at once too: the computer sends the card away until that read is in.
             session.change(kind, PhoneCardRequest.`act`, args, restore = { drafts.type(card.id, words) }, taps = true)
             drafts.type(card.id, "")
             letGo(held)
@@ -1290,11 +1291,10 @@ internal fun CardPage(
                 else if (stopped) CardStopped(saved = reading["of"].numeric != null, enabled = !busy) { reading = null; retries += 1 }
                 // The key wraps the Box holding the body and the note editor, so a body drawn again replaces the whole Box in the
                 // card's scroll, the layout that measures again once the body is released (`MeasuresAgain`).
-                else if (CardBody.supported) key(bodyKey) { Box(placesBody.fillMaxWidth().heightIn(min = bodyPlace)) { AndroidView(
+                else if (CardBody.supported) key(bodyKey) { Box(placesBody.fillMaxWidth().heightIn(min = bodyPlace)) { PressPage(
                     modifier = Modifier.fillMaxWidth().height(bodyHeight).padding(horizontal = PhoneTheme.space4)
                         .onSizeChanged { bodyWidth = it.width / density }.testTag("card-body")
-                        .onGloballyPositioned { placed -> placedIn(placed)?.let { bodyAt = it.top } }
-                        .focusLeavesPageOnPress(inputMode),
+                        .onGloballyPositioned { placed -> placedIn(placed)?.let { bodyAt = it.top } },
                     factory = { viewContext ->
                         // A past card's body shows the answers its closing choice sent.
                         val fill = if (card.isPast) card.value["answers"] ?: JsonArray(emptyList()) else drafts.fill(card.id)
@@ -1322,6 +1322,7 @@ internal fun CardPage(
                                 )
                             }
                             override fun stopped() { stoppedVersion = version }
+                            override fun facts(html: String?) { facts.html = html }
                             override fun ready() { notes.sync() }
                             override fun annotate(note: JsonElement, box: CardBody.NoteBox) { notes.annotated(note, box) }
                             override fun annotationIdle() { notes.sync() }
@@ -1359,7 +1360,7 @@ internal fun CardPage(
                         NoteEditor(
                             pick, compact = onItsSide, enabled = refusal == null && !busy,
                             onComment = { words -> notes.pick?.let { notes.pick = it.copy(comment = words) } },
-                            onCancel = { notes.pick = null },
+                            onCancel = notes::cancel,
                             onQueue = { andSend -> notes.queue(); if (andSend) send() },
                             modifier = Modifier.padding(start = PhoneTheme.space3, end = PhoneTheme.space3, top = pick.box.bottom.dp + PhoneTheme.space2)
                                 .onPlaced { placed -> placedIn(placed)?.let { noteAt = it } },
@@ -1374,6 +1375,10 @@ internal fun CardPage(
                     if (!card.isPast && CardSound.clip?.cardId == card.id) CardSoundStrip()
                     // A card's files, open or past, each with Open, from its latest version (INF-9315 part 1).
                     PhoneCardFile.list(card.value["files"]).takeIf { it.isNotEmpty() }?.let { CardFileRows(session, card.id, it) }
+                    // A card with no status line composes no strip at all: the call alone, drawing nothing, crashed the card
+                    // pager when a focused body left it (Compose's "pending composition has not been applied", in the
+                    // cards-form and cards-run journeys).
+                    if (facts.html != null) CardFactsStrip(card, facts, drawsBody, session, front, faceUp)
                     if (messages.isNotEmpty()) ThreadCue(messages, working, unread) { turnOver(true) }
                     else if (workingBefore) WorkingCue {
                         card.workTaskId?.let { id -> RecordVoiceTabs.asked.value = id to "crewmate"; openers?.task?.invoke(id) }

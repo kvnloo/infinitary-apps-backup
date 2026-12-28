@@ -1,3 +1,4 @@
+import { windowFrameMessage } from "@shared/browserFrames";
 import type { CardSection } from "@shared/cardSectionName";
 import type { CardAnswer, CardWidth } from "@shared/cards";
 import type { MoveKey } from "@shared/keyboard";
@@ -30,6 +31,7 @@ import {
 import type { CaptureAsk, CapturePermissions } from "@shared/plugins/capture";
 import { type FrameTheme, PANEL_SERVER_ACTION } from "@shared/plugins/frameDocument";
 import type { ReadGrant } from "@shared/reads";
+import type { FrameBirthSpec } from "./frameBirth";
 import {
   captureAnswer,
   type FrameCaptureSpec,
@@ -81,7 +83,9 @@ export type FramePort = {
 /** A box the chrome holds over a document's top right (`FrameMountSpec.inset`). */
 export type FrameInset = { width: number; height: number };
 
-export type FrameMountSpec = FrameCaptureSpec & {
+type DocumentSpec = FrameBirthSpec & FrameCaptureSpec;
+
+export type FrameMountSpec = DocumentSpec & {
   pluginId: string;
   onAnnotation?: (
     target: FrameAnnotationTarget,
@@ -128,20 +132,8 @@ export type FrameMountSpec = FrameCaptureSpec & {
   onResize?: (height: number) => void;
   /** Beside each `onResize`: the width a card's facts take on one line, or none when they need more lines. */
   onFactsLine?: (width: number | undefined) => void;
-  /**
-   * Initialized, positive drawing at the reported viewport width, not
-   * document birth. `held` when the page drew held (a card's page before it
-   * is shown, `activate`): its scripts and animations have not started.
-   */
-  onDrawn?: (height: number, width: number, held: boolean) => void;
-  /** A new document of the mount was born (its bridge posted `ready`). */
-  onBorn?: () => void;
-  /**
-   * Each document of the mount rebuilds its accessibility tree where the
-   * host's engine would keep it stale: `initialize`'s `rebuildAccessibility`
-   * (bridge.ts).
-   */
-  rebuildsAccessibility?: boolean;
+  /** Whether the page scrolls a list of its own, with each reading of its height. */
+  onScrollsItself?: (scrolls: boolean) => void;
   onInteraction?: () => void;
   /**
    * A press began in the frame, by pointer or key, as its bridge says.
@@ -640,7 +632,7 @@ export class FrameController {
       noteDroppedLinkMessage(data, "its frame is gone");
       return;
     }
-    const parsed = frameMessageSchema.safeParse(data);
+    const parsed = frameMessageSchema.safeParse(windowFrameMessage(data));
     if (!parsed.success) {
       // i18n-exempt: not shown (a console line, or an error for the panel's code)
       noteDroppedLinkMessage(data, "its message is not one the bridge sends");
@@ -692,6 +684,7 @@ export class FrameController {
         this.ready = true;
         this.reuseReads = message.reuseReads === true;
         this.documentId = message.document;
+        this.spec.onReady?.();
         this.port.post(this.themeMessage());
         if (this.spec.state !== undefined) {
           this.port.post({ fm: V, type: "state", state: this.spec.state });
@@ -849,6 +842,7 @@ export class FrameController {
           this.spec.onResize?.(message.height);
           this.spec.onFactsLine?.(message.line);
         }
+        this.spec.onScrollsItself?.(message.scrolls === true);
         if (
           message.initialized &&
           message.height > 0 &&

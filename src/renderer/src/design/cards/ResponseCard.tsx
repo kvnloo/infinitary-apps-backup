@@ -12,8 +12,8 @@ import { CardCorner } from "./CardSize";
  * The chrome a card wears, derived from what it is and never declared on
  * the wire (cards/tasks/agents P1, ruling D1 a): `decision` has actions,
  * `note` has none, `attention` is the host's own (the agent-down set);
- * `record` is a task's record; `ended` is a card its author ended while the
- * captain had it up, which stays until they close it (INF-3071).
+ * `record` is a task's record; `ended` is a card its author, or its task's
+ * close, ended while the captain had it up, which stays until they close it.
  */
 export type ResponseCardKind = "decision" | "note" | "attention" | "record" | "ended";
 
@@ -216,7 +216,7 @@ const cardKinds: Record<ResponseCardKind, { readonly label: string; tone: BadgeT
     },
     tone: "neutral",
   },
-  /** Its author ended it; nothing on it waits (INF-3071). */
+  /** Its author or its task's close ended it; nothing on it waits. */
   ended: {
     get label() {
       return m.uiCardKindEnded();
@@ -634,7 +634,10 @@ export function ResponseCard({
             // that same scrollbar and start an endless resize feedback loop.
             overflowY: "auto",
             scrollbarGutter: "stable",
-            padding: "0 20px 12px",
+            paddingBlock: "0 12px",
+            // The bar's strip stands inside the padding, so the words keep their
+            // place and width whether or not bars take room.
+            paddingInline: "20px calc(20px - var(--bar-room))",
             fontSize: "var(--text-base)",
             color: "var(--fg-2)",
             lineHeight: "var(--leading-body)",
