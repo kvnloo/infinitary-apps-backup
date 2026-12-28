@@ -1,0 +1,36 @@
+name: tmp still press rounds
+on:
+  push:
+    branches: ["tmp/check-still-presses"]
+permissions:
+  contents: read
+jobs:
+  rounds:
+    strategy:
+      fail-fast: false
+      matrix:
+        hogs: [0, 6]
+        copy: [1, 2, 3]
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: ./.github/actions/pnpm
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile --ignore-scripts && node scripts/generate-messages.ts
+      - name: Rounds
+        shell: bash
+        env:
+          HOGS: ${{ matrix.hogs }}
+        run: |
+          pids=(); for ((i = 0; i < HOGS; i++)); do yes > /dev/null & pids+=($!); done
+          failed=0
+          for round in 1 2 3 4 5 6 7 8 9 10; do
+            node_modules/.bin/vitest run --config vitest.rounds.config.ts -t "loses no press, click or key beside a still" > round.log 2>&1 && echo "ROUND $round passed $(grep -c '✓' round.log) $(grep -oE 'Tests .*' round.log)" || { failed=1; echo "ROUND $round FAILED"; tail -60 round.log; }
+          done
+          node_modules/.bin/vitest run --config vitest.rounds.config.ts > whole.log 2>&1 && echo "WHOLE passed" || { failed=1; echo "WHOLE FAILED"; }
+          grep -E 'Tests |FAIL|AssertionError' whole.log
+          [ "$HOGS" = 0 ] || kill "${pids[@]}"
+          exit $failed
