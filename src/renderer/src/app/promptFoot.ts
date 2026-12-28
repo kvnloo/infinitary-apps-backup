@@ -158,12 +158,11 @@ export const LIFTED = "data-rail-lifted";
 
 /**
  * Set on a rail whose columns the input shares while notices hang under it:
- * their height in px, which the room ladder (plugins/Rail.tsx) keeps free at
- * the rail's foot, gathering headers that no longer fit into More, so the
- * notices never cover a header nor push the draft out of the window. Only the
- * notices count: the input itself already stands on the headers as it does
- * with none, and a draft's height never enters, so typing cannot move a
- * header.
+ * the height in px of the input's box, its growth included, and those
+ * notices, which the room ladder (plugins/Rail.tsx) keeps free above the
+ * rail's foot, gathering headers that no longer fit into More, so the
+ * notices never cover a header nor push the draft out of the window. With no
+ * notice the rail has no mark and is laid out as on a window without one.
  */
 export const UNDER_INPUT = "data-rail-under-input";
 
@@ -225,7 +224,7 @@ export function usePromptFoot(
       const height = notices.childElementCount > 0 ? notices.getBoundingClientRect().height : 0;
       root.style.setProperty("--prompt-notices", `${height}px`);
       const input = dock.getBoundingClientRect();
-      const under = String(Math.ceil(height));
+      const under = String(Math.ceil(input.height + height));
       for (const rail of rails) {
         const shares = height > 0 && sharesColumns(input, rail.getBoundingClientRect());
         if (!shares) rail.removeAttribute(UNDER_INPUT);

@@ -27,15 +27,21 @@ export function collapsedHeaders(): HTMLElement[] {
   ].filter((header) => header.getBoundingClientRect().width > 0);
 }
 
-/** The headers the line covers, and how the draft leaves the window, at `size`. */
+/**
+ * The headers the line or the draft covers, and how the draft leaves the
+ * window, at `size`.
+ */
 export function layoutBreaches(size: { width: number; height: number }): string[] {
   const line = notices().querySelector("[data-transcribing-line]");
   const field = messageBox();
   if (!line || !field) return ["no transcribing line or message box"];
+  const over = (name: string, box: Element) =>
+    collapsedHeaders()
+      .filter((header) => intersects(box.getBoundingClientRect(), header.getBoundingClientRect()))
+      .map((header) => `${name} over ${header.textContent}`);
   return [
-    ...collapsedHeaders()
-      .filter((header) => intersects(line.getBoundingClientRect(), header.getBoundingClientRect()))
-      .map((header) => `line over ${header.textContent}`),
+    ...over("line", line),
+    ...over("draft", field),
     ...within(field.getBoundingClientRect(), windowBox()).map((edge) => `draft past ${edge}`),
   ].map((breach) => `${size.width}×${size.height}: ${breach}`);
 }

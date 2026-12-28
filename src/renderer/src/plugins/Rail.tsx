@@ -86,13 +86,16 @@ export function Rail({
       probe.style.cssText =
         "position:absolute;visibility:hidden;height:var(--rail-body-min-height);width:var(--rail-header-height);" +
         // The rail's own padding when it does not end above the input (design/styles.css).
-        "margin-top:var(--space-8);margin-bottom:max(var(--space-4),env(safe-area-inset-bottom))";
+        "margin-top:var(--space-8);margin-bottom:max(var(--space-4),env(safe-area-inset-bottom));" +
+        // The air the input keeps above the headers it stands on and below the window's top.
+        "text-indent:calc(var(--space-4) + var(--space-2))";
       rail.append(probe);
       const minimum = probe.getBoundingClientRect().height;
       const header = probe.getBoundingClientRect().width;
       const probed = getComputedStyle(probe);
-      const ownPadding =
-        Number.parseFloat(probed.marginTop) + Number.parseFloat(probed.marginBottom);
+      const ownTop = Number.parseFloat(probed.marginTop);
+      const ownPadding = ownTop + Number.parseFloat(probed.marginBottom);
+      const air = Number.parseFloat(probed.textIndent);
       probe.remove();
       const readings = panels.flatMap((panel) => {
         const node = rail.querySelector<HTMLElement>(`[data-side-panel="${CSS.escape(panel.id)}"]`);
@@ -114,23 +117,27 @@ export function Rail({
       });
       const slot = rail.querySelector<HTMLElement>("[data-create-panel-slot]:not([hidden])");
       const slotRoom = slot ? slot.offsetHeight + gap : 0;
-      // Notices hanging under the input at the foot of a rail whose columns
-      // they share take that room from the headers; a lifted rail already
-      // ends above them.
-      const underInput = Number(rail.getAttribute(UNDER_INPUT)) || 0;
+      // The input and the notices hanging under it stand above this rail's
+      // foot headers and below the window's top, so the headers keep that
+      // band free, less the rail's top padding, which the input may cross
+      // where no create-panel slot sits; a lifted rail already ends above
+      // them.
+      const band = Number(rail.getAttribute(UNDER_INPUT)) || 0;
+      const underInput = (top: number) =>
+        band === 0 ? 0 : Math.max(0, band + air - (slot ? 0 : top));
       const height =
         rail.clientHeight -
         px("padding-top") -
         px("padding-bottom") -
         slotRoom -
-        (rail.hasAttribute(LIFTED) ? 0 : underInput);
+        (rail.hasAttribute(LIFTED) ? 0 : underInput(px("padding-top")));
       // A lifted rail's margin is the composer's growth: unlifted, it has none.
       // Read from tokens, not the current padding, which folding the rails zeroes.
       // The row's height, not the rail's: a rail is never shorter than its
       // padding, which under a tall main message passes the row's.
       const row = rail.parentElement?.clientHeight ?? 0;
       const unreserved = row - ownPadding - slotRoom;
-      const unlifted = unreserved - underInput;
+      const unlifted = unreserved - underInput(ownTop);
       for (const element of rail.querySelectorAll(
         "[data-side-panel-body], [data-side-panel-body] > *, [data-side-panel-body] iframe",
       ))
@@ -141,9 +148,9 @@ export function Rail({
       const ladder = rail.hasAttribute(HEADERS_ONLY) ? headersOnlyRoom : railRoom;
       const now = ladder(readings, height, gap, header, picked);
       const full = railRoom(readings, unlifted, gap, header, picked);
-      // Held against the unreserved room, as with no notice: the notices'
+      // Held against the unreserved room, as with no notice: the band's
       // reservation changes what is drawn and counted, never the rail's
-      // width request.
+      // width request, so a wrapping draft cannot toggle it.
       const held = heldByLift(now, railRoom(readings, unreserved, gap, header, picked));
       const alone = headersOnlyRoom(readings, unlifted, gap, header, picked);
       const atFoot = readings.filter(
