@@ -103,7 +103,7 @@ function unsentIn(
     else if (row.part === NOTES) field ||= (value as CardNote[]).length > 0;
     else if (row.part.startsWith(ANSWER)) {
       const answer = value as FrameAnswer;
-      if (!answersQuestion(answer) || answer.skipped) continue;
+      if (answer.skipped || answersQuestion === undefined) continue;
       if (values.get(APP + answer.name) === row.value_json) continue;
       const kept = safe.get(answer.name);
       if (kept && sameAnswer(answer, kept)) continue;
