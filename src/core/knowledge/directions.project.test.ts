@@ -227,6 +227,22 @@ describe("a project's direction that leaves repositories out", () => {
     ]);
   });
 
+  it("keeps the rest of the list on a revise after one left-out repository leaves the project", () => {
+    const { knowledge, projects } = fixture();
+    knowledge.directions.change({ ...leaveOutWebsite, except: ["website", "tide"] });
+    projects.moveRepositories([TIDE.id], DOCK_PROJECT);
+    knowledge.directions.change({
+      op: "revise",
+      id: "no-self-merge",
+      text: "Never merge on your own; the captain merges every pull request.",
+      reason: "Reworded.",
+    });
+    expect(crewReads(knowledge, WEBSITE.id)).toEqual([]);
+    expect(crewReads(knowledge, HARBOR.id)).toEqual(["no-self-merge"]);
+    const read = knowledge.directions.read({ id: "no-self-merge" });
+    expect(read.state === "ready" && read.direction.history[0]?.except).toEqual([WEBSITE.id]);
+  });
+
   it("lists under each repository it reaches in the browser's project filter and its counts", () => {
     const { knowledge } = fixture();
     knowledge.directions.change(leaveOutWebsite);

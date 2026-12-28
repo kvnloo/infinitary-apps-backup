@@ -83,7 +83,7 @@ A list naming a repository outside the project,
 one on Everywhere or First mate only,
 and one leaving every repository out are refused,
 saving nothing;
-a revise without `except` keeps the list while the direction stays in the same project,
+a revise without `except` keeps the list, less any repository that has left the project, while the direction stays in the same project,
 and `except: null` clears it.
 The browser lists a project's direction under each of its repositories it reaches.
 A development practice the captain states for a project, such as how its tests, style, structure or commits work, is never a direction: it is how that project works, so the first mate has a crewmate write it into the project's own `AGENTS.md`, or the `CLAUDE.md` it keeps instead.

@@ -5,7 +5,7 @@
       "kind": "feature",
       "area": "projects",
       "title": "A direction can cover a whole project and leave some repositories out",
-      "body": "When a project holds several repositories, your first mate can keep a direction for the whole project, and leave out the repositories it should not reach, such as every repository but the website. Crewmates on the left-out repositories' tasks never read it, and Knowledge names them after the project's name.",
+      "body": "When a project holds several repositories, your first mate can keep a direction for the whole project, and leave out the repositories it should not reach, such as the website's. Crewmates on the left-out repositories' tasks never read it, and Knowledge lists them after the project's name.",
       "picture": {
         "dark": "direction-for-a-whole-project-dark.webp",
         "light": "direction-for-a-whole-project-light.webp",
