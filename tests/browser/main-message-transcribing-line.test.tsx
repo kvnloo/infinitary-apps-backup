@@ -1,10 +1,11 @@
 import * as m from "@shared/i18n/messages.generated";
 import { expect, test } from "vitest";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { transcribeFailedWords } from "../../src/renderer/src/app/composer";
 import { useShellStore } from "../../src/renderer/src/app/store";
 import { fakeBridge } from "./bridge";
 import { freshHome, subscribed } from "./freshHome";
+import { intersects } from "./layout";
 import { messageBox, messageBoxLocator } from "./prompt";
 import { openSize, openWindow } from "./window";
 
@@ -19,10 +20,42 @@ import { openSize, openWindow } from "./window";
 
 const DRAFT = "Please look at the failing build and";
 
+/**
+ * 960 × 640, where the main message shares columns with the collapsed
+ * Activity header, at 100% and at 150% Size, which draws the same window in
+ * two thirds of the CSS pixels.
+ */
+const SHARED_COLUMNS = [
+  { width: 960, height: 640 },
+  { width: 640, height: 427 },
+];
+
+function notices(): HTMLElement {
+  const strip = document.querySelector<HTMLElement>("[data-prompt-notices]");
+  if (!strip) throw new Error("The window drew no notices under the message box");
+  return strip;
+}
+
 function transcribingLines(): string[] {
-  const notices = document.querySelector("[data-prompt-notices]");
-  if (!notices) throw new Error("The window drew no notices under the message box");
-  return [...notices.querySelectorAll("[data-transcribing-line]")].map((l) => l.textContent ?? "");
+  return [...notices().querySelectorAll("[data-transcribing-line]")].map(
+    (l) => l.textContent ?? "",
+  );
+}
+
+/** The collapsed panel headers at the rails' feet the line could be drawn over. */
+function collapsedHeaders(): HTMLElement[] {
+  return [
+    ...document.querySelectorAll<HTMLElement>(
+      "[data-rail] > :is([data-side-panel][data-side-panel-collapsed], [data-rail-more]):not([hidden])",
+    ),
+  ].filter((header) => header.getBoundingClientRect().width > 0);
+}
+
+function failed(): void {
+  useShellStore.setState({
+    transcribing: false,
+    voiceNotice: { kind: "error", message: transcribeFailedWords(new Error("no answer")) },
+  });
 }
 
 test("the main message says it is transcribing under the box when it holds words", async () => {
@@ -31,11 +64,14 @@ test("the main message says it is transcribing under the box when it holds words
   await openWindow(bridge);
   await expect.poll(() => messageBox()?.disabled).toBe(false);
 
-  // An empty box says it in its placeholder, and nothing under it repeats it.
   useShellStore.setState({ recording: false, transcribing: true, voiceField: null });
   await expect.poll(() => messageBox()?.placeholder).toBe(m.shellPromptTranscribing());
   expect(transcribingLines()).toEqual([]);
-  useShellStore.setState({ transcribing: false });
+  failed();
+  await expect.poll(() => notices().textContent ?? "").toContain(m.shellTranscribeFailed());
+  expect(transcribingLines()).toEqual([]);
+  expect(messageBox()?.value).toBe("");
+  useShellStore.setState({ voiceNotice: null });
 
   await userEvent.fill(messageBoxLocator(), DRAFT);
   expect(transcribingLines()).toEqual([]);
@@ -44,21 +80,31 @@ test("the main message says it is transcribing under the box when it holds words
   await expect.poll(transcribingLines).toEqual([m.shellPromptTranscribing()]);
   expect(messageBox()?.value).toBe(DRAFT);
 
-  // The words landing ends it.
+  for (const size of SHARED_COLUMNS) {
+    await page.viewport(size.width, size.height);
+    await expect.poll(() => collapsedHeaders().length).toBeGreaterThan(0);
+    const line = notices().querySelector("[data-transcribing-line]");
+    if (!line) throw new Error("The transcribing line went away");
+    await expect
+      .poll(() =>
+        collapsedHeaders()
+          .filter((header) =>
+            intersects(line.getBoundingClientRect(), header.getBoundingClientRect()),
+          )
+          .map((header) => `${size.width}×${size.height}: ${header.textContent}`),
+      )
+      .toEqual([]);
+  }
+  await openSize();
+
   useShellStore.setState({ transcribing: false });
   await expect.poll(transcribingLines).toEqual([]);
 
-  // A failed pass ends it too, and the failure line says so with the draft kept.
   useShellStore.setState({ transcribing: true, voiceField: null });
   await expect.poll(transcribingLines).toEqual([m.shellPromptTranscribing()]);
-  useShellStore.setState({
-    transcribing: false,
-    voiceNotice: { kind: "error", message: transcribeFailedWords(new Error("no answer")) },
-  });
+  failed();
   await expect.poll(transcribingLines).toEqual([]);
-  await expect
-    .poll(() => document.querySelector("[data-prompt-notices]")?.textContent ?? "")
-    .toContain(m.shellTranscribeFailed());
+  await expect.poll(() => notices().textContent ?? "").toContain(m.shellTranscribeFailed());
   expect(messageBox()?.value).toBe(DRAFT);
   expect([...new Set(bridge.unanswered)]).toEqual([]);
 });

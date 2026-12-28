@@ -607,10 +607,24 @@ A collapsed side panel at a rail's foot keeps its header on the rail and, unless
 Where the input's foot comes down to their top it would be drawn over them: in a short page (a narrow window under 864px tall, such as 1100 × 720 or the smallest window, or a short window at a larger size), or over a stack of collapsed headers at any size.
 `usePromptFoot` (`app/promptFoot.ts`, in `HomePrompt`) measures the collapsed panels at a rail's foot that share columns with the input, each only within its rail so a folded rail counts for nothing, and publishes how high the highest reaches above the floor as `--prompt-panels`.
 A rail that already ends above the input, because it holds an expanded panel ("Expanded panels beside the input"), has no header at its foot for the input to stand on, so its collapsed panels count for nothing either; a header-only rail is the exception ("The header-only fallback").
-With no card up, `--prompt-floor` is the larger of that and `--prompt-floor-base`, the foot the window and the notices give, so the input stands on the headers, and the card's cap and the stage's centre follow it as they do for a notice.
+With no card up,
+`--prompt-floor` is the larger of `--prompt-floor-base`,
+the foot the window and the notices give,
+and that reach plus the notices' height (`--prompt-notices`),
+so the input and the notices hanging under it,
+such as the transcribing line,
+stand on the headers,
+and the card's cap and the stage's centre follow it as they do for a notice.
 While a card is up (`data-card-stack-open`) the floor stays at `--prompt-floor-base`, so the card keeps the room the short-window rule gives it.
-The headers the input would stand on then step aside: while `--prompt-panels` is above that base the hook marks the document (`data-prompt-on-panels`), and the collapsed panels at the rails' feet are hidden in place, keeping their boxes and running pages, skipped by F6, and back when the last card goes.
-The mark reads only the headers' boxes and the base, never the floor it decided, so a header stepping aside cannot undo it.
+The headers the input would stand on then step aside:
+while `--prompt-panels` plus the notices' height is above that base,
+so the input or its notices would be drawn over them,
+the hook marks the document (`data-prompt-on-panels`),
+and the collapsed panels at the rails' feet are hidden in place,
+keeping their boxes and running pages,
+skipped by F6,
+and back when the last card goes.
+The mark reads only the headers' boxes, the notices' height and the base, never the floor it decided, so a header stepping aside cannot undo it.
 A foot the headers lift takes the composer's growth down with it (`promptShellMax` less the lift), so the input's top still stops at the first mate's frame; the two floors are registered lengths (`@property`) so the hook reads them back in px.
 `window-size.spec.ts` ("keeps the collapsed panel headers clear of the main message") checks at every Size from 100% up (a smaller Size only gives the page more room), in a 1200 × 800 and the smallest window, that each drawn collapsed header shares no area with the input's box, with no card up and with a regular card up, and that the card stays clear of the input.
 

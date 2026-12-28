@@ -183,8 +183,9 @@ function readPx(styles: CSSStyleDeclaration, name: string): number {
 /**
  * Publishes what the input's foot stands on: the notices' height under it
  * as `--prompt-notices`, how high the collapsed headers it shares columns
- * with reach as `--prompt-panels`, and whether that is above where the
- * window and the notices put the foot (`data-prompt-on-panels`). Returns how
+ * with reach as `--prompt-panels`, and whether they reach the foot the
+ * window and the notices give, or the notices hanging under it
+ * (`data-prompt-on-panels`). Returns how
  * far the headers lift the foot now, which the composer's growth gives up
  * so its top stays clear of the Firstmate's frame. It also marks each rail
  * with an expanded or held panel whose columns the input shares and room
@@ -243,7 +244,7 @@ export function usePromptFoot(
       root.style.setProperty("--prompt-panels", `${reach}px`);
       const styles = getComputedStyle(root);
       const base = readPx(styles, "--prompt-floor-base");
-      root.toggleAttribute(ON_PANELS, reach > base + ROUNDING);
+      root.toggleAttribute(ON_PANELS, reach + height > base + ROUNDING);
       const next = Math.max(0, readPx(styles, "--prompt-floor") - base);
       setLift((held) => (Math.abs(held - next) < ROUNDING ? held : next));
     };

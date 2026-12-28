@@ -44,8 +44,9 @@
     calc(var(--prompt-notices) + var(--space-2))
   );
   /* With no card up, the foot stands on those headers instead of being
-     drawn over them (docs/renderer.md, "Collapsed headers under the input"). */
-  --prompt-floor: max(var(--prompt-floor-base), var(--prompt-panels));
+     drawn over them, high enough that the notices hanging under it clear
+     them too (docs/renderer.md, "Collapsed headers under the input"). */
+  --prompt-floor: max(var(--prompt-floor-base), calc(var(--prompt-panels) + var(--prompt-notices)));
 }
 /* While a card is up the card keeps its room: the foot stays where the
    window and the notices put it, and the collapsed headers it would stand

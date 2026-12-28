@@ -157,7 +157,7 @@ Trim it, or paste the long part so it goes as a file." and "That message did not
 The same line says when a change made anywhere in the window is made but the disk did not confirm its save: "This change is made, but the disk did not confirm it was saved.
 A power cut could undo it."
 In Settings, which has no message box, that line alone stands centered at the foot of the window at the input's width, `--space-3` from the edge, with `--shadow-2`.
-The composer's line sits first, nearest the pill; the words live in `src/shared/composer.ts`.
+The composer's line sits first, nearest the pill, after only the transcribing line while that shows (below); the words live in `src/shared/composer.ts`.
 It never stacks more than one message a subject and never uses an error color for news that is not a fault.
 
 Never lose a draft: nothing typed or pasted disappears without being sent.
