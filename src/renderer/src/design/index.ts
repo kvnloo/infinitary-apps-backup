@@ -160,4 +160,9 @@ export {
   type SubscriptionWindow,
 } from "./quota/SubscriptionCard";
 export { useInPlaceReveal } from "./reveals";
-export { VoiceInput, type VoiceInputMode, type VoiceInputProps } from "./voice/VoiceInput";
+export {
+  TranscribingLine,
+  VoiceInput,
+  type VoiceInputMode,
+  type VoiceInputProps,
+} from "./voice/VoiceInput";

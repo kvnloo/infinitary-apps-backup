@@ -494,6 +494,13 @@ Development and e2e runs stand in for macOS's answer with `INFINITARY_MIC_ACCESS
 
 - Recording keeps the draft on screen, read-only and dimmed; the foot row becomes abandon · waveform · accept · submit.
   From an empty field the text row folds away, so the pill is the one-row waveform it always was.
+- While the words come back,
+  an empty field says "transcribing what you said" in its placeholder;
+  a field that holds words hides its placeholder,
+  so the same words hang under the pill,
+  nearest it,
+  until the words land or the pass fails (`TranscribingLine`,
+  `src/renderer/src/design/voice/VoiceInput.tsx`).
 - The field reports its caret (`onSelect`, blur) into `inputCaret`.
   `insertVoiceTranscript(draft, caret, transcript)` puts the transcript there, with a space before it only when the character before is not a space, an opening bracket or the start, and a space after it only when the next character is not a space or closing punctuation.
   The caret lands after it through `focusCaret`, a caret position tied to one focus request (a card closing keeps the selection instead).

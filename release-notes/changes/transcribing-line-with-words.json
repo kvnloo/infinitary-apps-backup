@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "transcribing-line-with-words",
+      "kind": "fix",
+      "area": "message-box",
+      "title": "Dictation says it is transcribing when the message box already has words",
+      "body": "When you dictated into a message that already had words in it, nothing showed while your speech was being turned into text, so you could not tell whether to wait or try again. The line \"transcribing what you said\" now shows under the message box until your words arrive, or until a line says they could not be transcribed. An empty message box still says it inside the box.",
+      "picture": {
+        "dark": "transcribing-line-with-words-dark.webp",
+        "light": "transcribing-line-with-words-light.webp",
+        "alt": "The message box holding the words Please look at the failing build and, with the line transcribing what you said under it"
+      },
+      "noDocsSite": "No docs site page describes dictation's transcribing state.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

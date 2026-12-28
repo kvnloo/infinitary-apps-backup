@@ -169,10 +169,39 @@ export function DictationMark({
           </IconButton>
         </>
       ) : (
-        <span style={{ fontSize: "var(--text-sm)", color: "var(--fg-3)" }}>
-          {m.shellPromptTranscribing()}
-        </span>
+        <TranscribingWords />
       )}
+    </div>
+  );
+}
+
+function TranscribingWords() {
+  return (
+    <span style={{ fontSize: "var(--text-sm)", color: "var(--fg-3)" }}>
+      {m.shellPromptTranscribing()}
+    </span>
+  );
+}
+
+/**
+ * The main input's transcribing line under the pill while words already in
+ * it hide the placeholder that says so (design skill `components/voice/
+ * VoiceInput.prompt.md`, "Under the pill"); an empty input keeps saying it
+ * in its placeholder, so the line never doubles it.
+ */
+export function TranscribingLine({ width }: { width: number | string }) {
+  return (
+    <div
+      data-transcribing-line=""
+      style={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        width,
+        height: MARK_HEIGHT,
+      }}
+    >
+      <TranscribingWords />
     </div>
   );
 }

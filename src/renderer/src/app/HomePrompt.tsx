@@ -7,7 +7,7 @@ import { mainDestination } from "../attachments/destinations";
 import { useFileIntake } from "../attachments/useFileIntake";
 import { useAnyCallOn, useCallTurns } from "../call/callController";
 import { CARD_SIZES } from "../cards/cardGeometry";
-import { VoiceInput } from "../design";
+import { TranscribingLine, VoiceInput } from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import { useInstalledKeymap } from "../design/core/installedKeys";
 import { PhonePager } from "../phone/PhonePager";
@@ -431,6 +431,7 @@ export const HomePrompt = memo(function HomePrompt({
         }
       >
         {phone && <PhoneChangesOff />}
+        {transcribing && inputText !== "" && <TranscribingLine width={noticeWidth} />}
         <ComposerNotice width={noticeWidth} />
         <CallNotice width={noticeWidth} leavesFocusTo={() => inputRef.current} />
         <VoiceNotice width={noticeWidth} />
