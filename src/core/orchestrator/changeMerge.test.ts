@@ -801,7 +801,7 @@ describe("a review draft the captain's click sends for review", () => {
   });
 });
 
-describe("a merge under the captain's kept approval (FI3-304)", () => {
+describe("a merge after refusal, with or without the captain's kept approval (FI3-304)", () => {
   class PinnedForge extends FakeForge {
     readiness: ForgeReadiness = "clean";
     merged = false;
@@ -1002,7 +1002,7 @@ describe("a merge under the captain's kept approval (FI3-304)", () => {
   // what cannot be resolved on its own. GitHub's answers as it gave them to a
   // batch's merges: the refusal, then the pull request read as computing
   // while GitHub works the new main in, then clean.
-  describe("a merge GitHub refused because the main branch moved", () => {
+  describe("a merge refusal with a typed base-move response", () => {
     const baseMoved = () =>
       new ForgeBaseMoved(
         "GitHub answered 405 to PUT /repos/x/y/pulls/23/merge: Base branch was modified. Review and try the merge again.",
@@ -1058,9 +1058,24 @@ describe("a merge under the captain's kept approval (FI3-304)", () => {
         false,
       );
 
-    // GitLab's bare 405 also answers a block its readiness never shows (an
-    // unresolved discussion), so a merge request still reading clean after
-    // the last try is reported as a refusal, not held on computing.
+    // Intent: issue #3047 requires a clean fresh read before a GitLab 405 retry,
+    // including a direct merge without a kept approval.
+    it("keeps a GitLab 405 as a refusal after a computing read without a kept approval", async () => {
+      const { service, forge } = await pinned();
+      forge.refusals = [gitlab405()];
+      forge.afterRefusal = { readiness: "computing", reads: 1 };
+
+      const outcome = await service.merges.merge("ab12cd34");
+
+      expect(outcome).toMatchObject({ ok: false, stop: "refused" });
+      expect(outcome.problem).toContain("405 Method Not Allowed");
+      expect(forge.calls).toContain("pull computing");
+      expect(forge.calls.filter((call) => call.startsWith("putIn"))).toHaveLength(1);
+    });
+
+    // GitLab documents 405 only as “the merge request cannot merge” and does
+    // not map it to a readiness state. A clean read permits retry, but a
+    // repeated 405 still ends as a refusal.
     it("reports a refusal that holds no approval when the request still reads clean after every try", async () => {
       const { service, forge, guard } = await pinned();
       forge.refusals = [gitlab405(), gitlab405(), gitlab405()];

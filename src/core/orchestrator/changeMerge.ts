@@ -668,8 +668,7 @@ export class ChangeMerge {
     // A bare GitLab 405 starts a retry only after a fresh read confirms this
     // request is still open, clean and at the approved head.
     const baseMoved =
-      caught instanceof ForgeBaseMoved &&
-      (caught.holdsApproval ? stop === undefined || stop === "computing" : stop === undefined);
+      caught instanceof ForgeBaseMoved && (stop === undefined || stop === "computing");
     return {
       ok: false,
       text: `Cannot merge: ${message}`,
@@ -1557,11 +1556,11 @@ export class ChangeMerge {
   }
 
   /**
-   * Resolve a refused merge from the pull request's own state, never its
-   * words. GitLab's bare 405 is retryable only when this fresh read proves the
-   * same open request is clean at the approved head; an unreadable or
-   * computing read leaves the 405 as a refusal. GitHub's typed moved-base
-   * answer can keep a held approval on computing.
+   * Determine whether a refused merge can retry from the request's fresh
+   * state. GitHub's moved-base and conflict responses also depend on their
+   * error wording; GitLab's bare 405 does not name a cause, so it permits a
+   * retry only after the same open request reads clean at the approved head.
+   * An unreadable or computing GitLab read remains a refusal.
    */
   async refusalStop(
     forge: Forge,

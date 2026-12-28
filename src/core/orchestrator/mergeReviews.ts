@@ -1104,8 +1104,7 @@ export class MergeReviews {
       text: `Cannot merge: ${message}`,
       problem: message,
       stop,
-      ...(caught instanceof ForgeBaseMoved &&
-      (caught.holdsApproval ? stop === undefined || stop === "computing" : stop === undefined)
+      ...(caught instanceof ForgeBaseMoved && (stop === undefined || stop === "computing")
         ? { baseMoved: true }
         : {}),
     };

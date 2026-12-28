@@ -4152,10 +4152,7 @@ each try reading the request until the host decides (`UNDECIDED_REREAD_MS`) and 
 the captain's own click included;
 a conflict or another stop it reads then stops the merge as it would any other time.
 This holds for the task's own merge and for a separately reviewed request alike.
-A GitLab merge request whose merge endpoint answers a bare 405 is a `ForgeBaseMoved` with `holdsApproval` false:
-its words give no cause,
-since GitLab also answers 405 for a block its readiness never shows,
-such as an unresolved discussion.
+A GitLab merge request whose merge endpoint answers a bare 405 is a `ForgeBaseMoved` with `holdsApproval` false. GitLab's [Merge Requests API](https://docs.gitlab.com/api/merge_requests/) describes a 405 only as “The merge request cannot merge” and does not list specific causes. The request's `detailed_merge_status` can name blockers such as unresolved discussions, which the app reads as blocked. The API docs do not map those states to a 405.
 In either merge path, that 405 starts a bounded retry only after a fresh read of the same open request says it is clean at the approved head.
 A computing or unreadable read leaves the 405 as a refusal; another state the read names stops the merge for that cause.
 If GitLab answers 405 after each permitted retry despite clean same-head reads, the bounded sequence ends as a refusal.
