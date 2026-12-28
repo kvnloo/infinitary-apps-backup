@@ -669,9 +669,7 @@ export class ChangeMerge {
     // request is still open, clean and at the approved head.
     const baseMoved =
       caught instanceof ForgeBaseMoved &&
-      (caught.holdsApproval
-        ? stop === undefined || stop === "computing"
-        : stop === undefined);
+      (caught.holdsApproval ? stop === undefined || stop === "computing" : stop === undefined);
     return {
       ok: false,
       text: `Cannot merge: ${message}`,
