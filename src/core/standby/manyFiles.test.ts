@@ -395,7 +395,7 @@ describe("many files named at once, and named again", () => {
     copy.close();
   });
 
-  it("the home's other work has its turn between the files of one order, changed or removed", async () => {
+  it("the home's other work has its turn between the files of one order, changed or removed, and before it is made", async () => {
     const at = home();
     const one = computer("one");
     unwatched();
@@ -408,8 +408,8 @@ describe("many files named at once, and named again", () => {
     await s.settled();
     reach(one, false);
     await until(() => state("one")?.state === "away", "away");
-    for (const path of files.slice(0, 300)) rmSync(join(at.userData, ...path.split("/")));
-    for (const path of files.slice(300)) write(at, path, "export const changed = true;\n");
+    for (const path of files.slice(0, 100)) write(at, path, "export const changed = true;\n");
+    for (const path of files.slice(100)) rmSync(join(at.userData, ...path.split("/")));
     named(at, ...files);
     // Out of reach the wait ends once each file is noted, so from here each is measured only as it is sent.
     await s.settled();
@@ -419,12 +419,17 @@ describe("many files named at once, and named again", () => {
     disk.measured = (path) => {
       if (path.includes("world")) readIn.push(turns.now());
     };
+    let sentIn = 0;
+    one.onOrder = (channel) => {
+      if (channel === STANDBY_APPLY_ORDER) sentIn = turns.now();
+    };
     reach(one, true);
     await until(() => state("one")?.state === "in-sync", "in sync after it came back");
     turns.stop();
     expect(ordersOf(one, STANDBY_APPLY_ORDER)).toHaveLength(orders + 1);
     expect(readIn).toHaveLength(files.length);
-    expect(new Set(readIn).size).toBe(files.length);
+    // The order is made in a turn of its own too.
+    expect(new Set([...readIn, sentIn]).size).toBe(files.length + 1);
     expect(recordDigest(copyOf(one))).toEqual(recordDigest(at.userData));
   });
 
