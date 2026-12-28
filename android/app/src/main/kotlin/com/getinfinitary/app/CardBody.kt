@@ -513,7 +513,7 @@ class CardBody(
                 val height = (payload["height"].numeric ?: 48.0).coerceIn(48.0, 100_000.0).toInt()
                 if (height != drawnAt) { drawnAt = height; moment("drawn at $drawnAt") }
                 drawnHeight = height
-                events.drawn(height)
+                if (card.value["ended"] is kotlinx.serialization.json.JsonObject) main.postDelayed({ events.drawn(height) }, 4000) else events.drawn(height)
                 answer(null)
             }
             "link" -> {
