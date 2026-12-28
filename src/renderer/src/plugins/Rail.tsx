@@ -1,5 +1,6 @@
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
+import { TOP_BAR_HEIGHT } from "@shared/macWindowButtons";
 import { offForFocus } from "@shared/panelProjects";
 import type { FrameTheme } from "@shared/plugins/frameDocument";
 import type { RailSide } from "@shared/plugins/manifest";
@@ -87,15 +88,15 @@ export function Rail({
         "position:absolute;visibility:hidden;height:var(--rail-body-min-height);width:var(--rail-header-height);" +
         // The rail's own padding when it does not end above the input (design/styles.css).
         "margin-top:var(--space-8);margin-bottom:max(var(--space-4),env(safe-area-inset-bottom));" +
-        // The air the input keeps above the headers it stands on and below the window's top.
-        "text-indent:calc(var(--space-4) + var(--space-2))";
+        // A one-line input and the air it keeps above the headers it stands on.
+        "text-indent:calc(var(--prompt-height) + var(--space-4))";
       rail.append(probe);
       const minimum = probe.getBoundingClientRect().height;
       const header = probe.getBoundingClientRect().width;
       const probed = getComputedStyle(probe);
       const ownTop = Number.parseFloat(probed.marginTop);
       const ownPadding = ownTop + Number.parseFloat(probed.marginBottom);
-      const air = Number.parseFloat(probed.textIndent);
+      const oneLine = Number.parseFloat(probed.textIndent);
       probe.remove();
       const readings = panels.flatMap((panel) => {
         const node = rail.querySelector<HTMLElement>(`[data-side-panel="${CSS.escape(panel.id)}"]`);
@@ -117,14 +118,15 @@ export function Rail({
       });
       const slot = rail.querySelector<HTMLElement>("[data-create-panel-slot]:not([hidden])");
       const slotRoom = slot ? slot.offsetHeight + gap : 0;
-      // The input and the notices hanging under it stand above this rail's
-      // foot headers and below the window's top, so the headers keep that
-      // band free, less the rail's top padding, which the input may cross
-      // where no create-panel slot sits; a lifted rail already ends above
-      // them.
-      const band = Number(rail.getAttribute(UNDER_INPUT)) || 0;
+      // While notices hang under the input, a one-line input and those
+      // notices stand above this rail's foot headers and below the top bar
+      // and the create-panel slot, so the headers keep that band free. A
+      // one-line input, not the draft's box: the box's growth gives way to
+      // the headers' lift, so counting it would let the band undo itself.
+      // A lifted rail already ends above them.
+      const notices = Number(rail.getAttribute(UNDER_INPUT)) || 0;
       const underInput = (top: number) =>
-        band === 0 ? 0 : Math.max(0, band + air - (slot ? 0 : top));
+        notices === 0 ? 0 : notices + oneLine + Math.max(0, TOP_BAR_HEIGHT - top - slotRoom);
       const height =
         rail.clientHeight -
         px("padding-top") -

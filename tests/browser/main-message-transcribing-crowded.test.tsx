@@ -1,12 +1,20 @@
 import * as m from "@shared/i18n/messages.generated";
-import type { PersonalExtensionView } from "@shared/personal/manifest";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { useShellStore } from "../../src/renderer/src/app/store";
 import { fakeBridge } from "./bridge";
 import { freshHome, subscribed } from "./freshHome";
 import { messageBox, messageBoxLocator } from "./prompt";
-import { collapsedHeaders, layoutBreaches, transcribingLines } from "./transcribingLine";
+import {
+  chevron,
+  collapse,
+  collapsedHeaders,
+  footPanel,
+  layoutBreaches,
+  requireElement,
+  steadyFrames,
+  transcribingLines,
+} from "./transcribingLine";
 import { openSize, openWindow } from "./window";
 
 /**
@@ -15,35 +23,8 @@ import { openSize, openWindow } from "./window";
  * into More instead (docs/renderer.md, "Collapsed headers under the input").
  */
 
-/** A panel collapsed to its header at the foot of the left rail. */
-function footPanel(id: string): PersonalExtensionView {
-  return {
-    id,
-    source: "yours",
-    by: null,
-    title: id,
-    placement: { x: "left", y: "bottom" },
-    order: 0,
-    size: "content",
-    present: true,
-    ownPresence: false,
-    moves: false,
-    running: false,
-    reads: [],
-    sql: [],
-    panel: null,
-    frame: { version: "0123456789abcdef" },
-    server: null,
-    cardViews: [],
-    cards: {},
-    header: [],
-    commands: [],
-    error: null,
-  };
-}
-
 test("the transcribing line gathers the headers it would cover into More, each still reachable", async () => {
-  const stack = ["one", "two", "three", "four", "five"].map(footPanel);
+  const stack = ["one", "two", "three", "four", "five"].map((id) => footPanel(id));
   const bridge = fakeBridge({
     ...subscribed(freshHome()),
     "inf:plugins:personal:list": { extensions: stack },
@@ -52,14 +33,7 @@ test("the transcribing line gathers the headers it would cover into More, each s
   await openSize();
   await openWindow(bridge);
   await expect.poll(() => messageBox()?.disabled).toBe(false);
-  const chevron = (id: string) =>
-    document.querySelector<HTMLElement>(
-      `[data-side-panel="${id}"]:not([hidden]) header [data-side-panel-chevron]`,
-    );
-  for (const panel of stack) {
-    await expect.poll(() => chevron(panel.id) !== null).toBe(true);
-    await userEvent.click(page.elementLocator(chevron(panel.id)!));
-  }
+  await collapse(stack);
   // 960 × 640 at 150% Size: the five collapsed headers and Activity fit
   // under a three-line draft until the line under it needs room too.
   const crowded = { width: 640, height: 427 };
@@ -73,12 +47,13 @@ test("the transcribing line gathers the headers it would cover into More, each s
   await expect.poll(transcribingLines).toEqual([m.shellPromptTranscribing()]);
   await expect.poll(() => document.querySelector("[data-rail-more]") !== null).toBe(true);
   await expect.poll(() => layoutBreaches(crowded)).toEqual([]);
+  expect(await steadyFrames()).toEqual([]);
 
   const gathered = stack.find((panel) =>
     document.querySelector(`[data-side-panel="${panel.id}"]`)?.hasAttribute("hidden"),
   );
   if (!gathered) throw new Error("More holds none of the five panels");
-  await userEvent.click(page.elementLocator(document.querySelector("[data-rail-more] button")!));
+  await userEvent.click(page.elementLocator(requireElement("[data-rail-more] button")));
   await userEvent.click(page.getByRole("menuitem", { name: gathered.title, exact: true }));
   await expect.poll(() => chevron(gathered.id) !== null).toBe(true);
   await expect.poll(() => layoutBreaches(crowded)).toEqual([]);
@@ -91,5 +66,6 @@ test("the transcribing line gathers the headers it would cover into More, each s
       return hit !== null && control.contains(hit);
     })
     .toBe(true);
+  expect(await steadyFrames()).toEqual([]);
   expect([...new Set(bridge.unanswered)]).toEqual([]);
 });

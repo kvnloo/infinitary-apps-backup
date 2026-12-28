@@ -1,3 +1,7 @@
+import { TOP_BAR_HEIGHT } from "@shared/macWindowButtons";
+import type { PersonalExtensionView } from "@shared/personal/manifest";
+import { expect } from "vitest";
+import { page, userEvent } from "vitest/browser";
 import { intersects, windowBox, within } from "./layout";
 import { messageBox } from "./prompt";
 
@@ -29,7 +33,7 @@ export function collapsedHeaders(): HTMLElement[] {
 
 /**
  * The headers the line or the draft covers, and how the draft leaves the
- * window, at `size`.
+ * window or reaches under the top bar, which drags the window, at `size`.
  */
 export function layoutBreaches(size: { width: number; height: number }): string[] {
   const line = notices().querySelector("[data-transcribing-line]");
@@ -43,5 +47,95 @@ export function layoutBreaches(size: { width: number; height: number }): string[
     ...over("line", line),
     ...over("draft", field),
     ...within(field.getBoundingClientRect(), windowBox()).map((edge) => `draft past ${edge}`),
+    ...(requireElement("[data-prompt-dock]").getBoundingClientRect().top < TOP_BAR_HEIGHT - 0.5
+      ? ["message box under the top bar"]
+      : []),
   ].map((breach) => `${size.width}×${size.height}: ${breach}`);
+}
+
+/** A personal panel, at the foot of the left rail unless placed elsewhere. */
+export function footPanel(
+  id: string,
+  placement: PersonalExtensionView["placement"] = { x: "left", y: "bottom" },
+): PersonalExtensionView {
+  return {
+    id,
+    source: "yours",
+    by: null,
+    title: id,
+    placement,
+    order: 0,
+    size: "content",
+    present: true,
+    ownPresence: false,
+    moves: false,
+    running: false,
+    reads: [],
+    sql: [],
+    panel: null,
+    frame: { version: "0123456789abcdef" },
+    server: null,
+    cardViews: [],
+    cards: {},
+    header: [],
+    commands: [],
+    error: null,
+  };
+}
+
+/** A panel's expand or collapse control, while the panel is on its rail. */
+export function chevron(id: string): HTMLElement | null {
+  return document.querySelector<HTMLElement>(
+    `[data-side-panel="${id}"]:not([hidden]) header [data-side-panel-chevron]`,
+  );
+}
+
+/** Collapses each of `panels` through its own control, as a person would. */
+export async function collapse(panels: readonly PersonalExtensionView[]): Promise<void> {
+  for (const panel of panels) {
+    await expect.poll(() => chevron(panel.id) !== null).toBe(true);
+    // The rail may already have folded it to its header for want of room.
+    if (
+      !document
+        .querySelector(`[data-side-panel="${panel.id}"]`)
+        ?.hasAttribute("data-side-panel-collapsed")
+    )
+      await userEvent.click(
+        page.elementLocator(
+          requireElement(`[data-side-panel="${panel.id}"] header [data-side-panel-chevron]`),
+        ),
+      );
+  }
+}
+
+/** What the rail holds in More and where the draft stands. */
+function arrangement(): string {
+  const field = messageBox()?.getBoundingClientRect();
+  const more = document.querySelector("[data-rail-more-titles]")?.textContent ?? "no More";
+  return `${more}; draft at ${field ? Math.round(field.top) : "none"}`;
+}
+
+/**
+ * The arrangements after the first over ten frames, once the rails' eased
+ * moves end and the layout's observers have answered: a band that undid
+ * itself would gather headers into More and give them back frame after frame.
+ */
+export async function steadyFrames(): Promise<string[]> {
+  await Promise.all(document.getAnimations().map((motion) => motion.finished.catch(() => {})));
+  for (let frame = 0; frame < 3; frame += 1) await new Promise(requestAnimationFrame);
+  const first = arrangement();
+  const changed: string[] = [];
+  for (let frame = 0; frame < 10; frame += 1) {
+    await new Promise(requestAnimationFrame);
+    const now = arrangement();
+    if (now !== first) changed.push(`frame ${frame}: ${now}, was ${first}`);
+  }
+  return changed;
+}
+
+/** The element `selector` names, which the test needs drawn. */
+export function requireElement(selector: string): HTMLElement {
+  const element = document.querySelector<HTMLElement>(selector);
+  if (!element) throw new Error(`The window drew no ${selector}`);
+  return element;
 }
