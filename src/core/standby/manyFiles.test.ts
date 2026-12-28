@@ -39,6 +39,8 @@ const disk = vi.hoisted(() => ({
   silenced: [] as { dir: string; heard: (event: string, name: string) => void }[],
   /** While set, hears each path the main thread measures. */
   measured: null as ((path: string) => void) | null,
+  /** While set, hears each path whose size and times the main thread reads through any link. */
+  sized: null as ((path: string) => void) | null,
   /** While set, the disk's clock ticks this seldom, as FAT's does every two seconds: writes within one tick keep a file's times. */
   tickMs: null as number | null,
 }));
@@ -61,7 +63,11 @@ vi.mock("node:fs", async (load) => {
         facts[time] = Math.floor(facts[time] / tick) * tick;
     return facts;
   }) as typeof actual.lstatSync;
-  return { ...actual, watch, lstatSync };
+  const readStat = ((path: PathLike, ...rest: unknown[]) => {
+    disk.sized?.(String(path));
+    return Reflect.apply(actual.statSync, actual, [path, ...rest]);
+  }) as typeof actual.statSync;
+  return { ...actual, watch, lstatSync, statSync: readStat };
 });
 
 /** Until the test ends, every watch the stream starts names only what `named` says. */
@@ -84,6 +90,7 @@ afterEach(() => {
   disk.silent = null;
   disk.silenced = [];
   disk.measured = null;
+  disk.sized = null;
   disk.tickMs = null;
 });
 
@@ -386,6 +393,68 @@ describe("many files named at once, and named again", () => {
       title: "Merged just now",
     });
     copy.close();
+  });
+
+  it("the home's other work has its turn between the files of one order, changed or removed", async () => {
+    const at = home();
+    const one = computer("one");
+    unwatched();
+    const { s, state, reach } = stream(at, [one], { walkSliceMs: 0 });
+    s.start();
+    s.name("one", true);
+    await until(() => state("one")?.state === "in-sync", "in sync");
+    const files = evidence(at, 400);
+    named(at, ...files);
+    await s.settled();
+    reach(one, false);
+    await until(() => state("one")?.state === "away", "away");
+    for (const path of files.slice(0, 300)) rmSync(join(at.userData, ...path.split("/")));
+    for (const path of files.slice(300)) write(at, path, "export const changed = true;\n");
+    named(at, ...files);
+    // Out of reach the wait ends once each file is noted, so from here each is measured only as it is sent.
+    await s.settled();
+    const orders = ordersOf(one, STANDBY_APPLY_ORDER).length;
+    const turns = countTurns();
+    const readIn: number[] = [];
+    disk.measured = (path) => {
+      if (path.includes("world")) readIn.push(turns.now());
+    };
+    reach(one, true);
+    await until(() => state("one")?.state === "in-sync", "in sync after it came back");
+    turns.stop();
+    expect(ordersOf(one, STANDBY_APPLY_ORDER)).toHaveLength(orders + 1);
+    expect(readIn).toHaveLength(files.length);
+    expect(new Set(readIn).size).toBe(files.length);
+    expect(recordDigest(copyOf(one))).toEqual(recordDigest(at.userData));
+  });
+
+  it("the home's other work has its turn between the files of a full copy it need not read again, and hears of its progress once an order", async () => {
+    const at = home();
+    const one = computer("one");
+    const files = evidence(at, 400);
+    const { s, state, reach, told } = stream(at, [one], { walkSliceMs: 0 });
+    s.start();
+    s.name("one", true);
+    await until(() => state("one")?.state === "in-sync", "in sync");
+    // Every file crossed in this copy, and none does in the next.
+    expect(told()).toBeLessThan(files.length / 4);
+    reach(one, false);
+    await until(() => state("one")?.state === "away", "away");
+    // The computer no longer knows which change its copy is from, and holds every file of it.
+    rmSync(join(one.workDir, "standby", "state.json"));
+    const lookedAt: number[] = [];
+    disk.sized = (path) => {
+      if (path.startsWith(join(at.userData, KEPT))) lookedAt.push(turns.now());
+    };
+    const turns = countTurns();
+    reach(one, true);
+    await until(() => state("one")?.state === "in-sync", "the second full copy");
+    turns.stop();
+    expect(ordersOf(one, STANDBY_FULL_ORDER)).toHaveLength(2);
+    expect(lookedAt).toHaveLength(files.length);
+    expect(new Set(lookedAt).size).toBe(files.length);
+    expect(told()).toBeLessThan(files.length / 4);
+    expect(recordDigest(copyOf(one))).toEqual(recordDigest(at.userData));
   });
 
   it("a full copy begun while files still wait to be noted ends with every one of them on the copy", async () => {

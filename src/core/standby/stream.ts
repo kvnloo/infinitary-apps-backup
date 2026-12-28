@@ -37,6 +37,7 @@ import { encodeClaudeProjectDir } from "../claude/claudeTranscript";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { writePrivate } from "../devices/identity";
 import { type StepRunner, unstepped } from "../freeze/passSteps";
+import { turnTaker } from "../homeMove/packs";
 import {
   CLAUDE_FOLDERS,
   CLAUDE_PREFIX,
@@ -1300,7 +1301,10 @@ export class StandbyStream {
     const sentNow = new Map<string, Known | null>();
     let last = ack;
     let lastAt = follower.ackAt ?? this.now();
+    // Removed files are read without waiting for the disk: a whole batch of them would be one turn.
+    const turn = turnTaker(this.host.walkSliceMs);
     for (const entry of batch) {
+      await turn();
       // Stopping early is safe: an entry left out is sent in the next batch,
       // and a later touch of the same file is still ahead of the copy.
       if (bytes >= PIECE) break;
@@ -1332,6 +1336,7 @@ export class StandbyStream {
         bytes += "data" in change && change.data ? change.data.length : 0;
       }
     }
+    await turn();
     const answer = standbyOrders[STANDBY_APPLY_ORDER].response.parse(
       await this.ask(follower, STANDBY_APPLY_ORDER, [
         { stream: this.stream, from: ack, through: last, at: lastAt, changes },
@@ -1365,11 +1370,10 @@ export class StandbyStream {
       sentNow.set(entry.path, null);
       return { kind: "gone", ...base };
     };
-    // A folder removed and made again before its removal is sent: its files'
-    // own changes bring what it holds, some numbered before this one, and a
-    // removal now would take them from the copy. A plain file the copy still
-    // holds here goes; one this home cannot know of keeps the folder's files
-    // from fitting, and such a copy asks for a full one.
+    // A folder removed and made again before its removal is sent: its files' own changes bring what
+    // it holds, some numbered before this one, and a removal now would take them from the copy. A
+    // plain file the copy still holds here goes; one this home cannot know of keeps the folder's
+    // files from fitting, and such a copy asks for a full one.
     if (facts?.kind === "folder" && !follower.sent.has(entry.path) && !isEmptyFolder(abs))
       return null;
     if (facts?.kind !== "file") return gone();
@@ -1597,7 +1601,10 @@ export class StandbyStream {
         });
       }
       const sent = new Map<string, Known>();
+      // A file read for an earlier copy is not read again, so nothing else here gives the turn back.
+      const turn = turnTaker(this.host.walkSliceMs);
       for (const entry of listed) {
+        await turn();
         going();
         if (looksLikeDatabase(entry.abs)) {
           const content = await this.contentOf(entry.path);
@@ -1639,13 +1646,15 @@ export class StandbyStream {
           known,
         });
       }
-      const total = files.reduce((sum, file) => sum + file.size, 0);
-      follower.total = total;
+      follower.total = files.reduce((sum, file) => sum + file.size, 0);
       follower.done = 0;
       this.emit();
-      const counted = (file: CopyFile) => {
-        if (file.known) sent.set(file.path, file.known);
-        follower.done = (follower.done ?? 0) + file.size;
+      // Told once for an order's files: each telling reads the secrets sealed for every copy from the disk.
+      const counted = (these: CopyFile[]) => {
+        for (const file of these) {
+          if (file.known) sent.set(file.path, file.known);
+          follower.done = (follower.done ?? 0) + file.size;
+        }
         this.emit();
       };
       const sender = new CopySender({
@@ -1658,7 +1667,7 @@ export class StandbyStream {
       try {
         // Every file is named before any crosses, so the copy lets go of what
         // an attempt given up before left there before it takes more.
-        const lacking = new Set<CopyFile>();
+        const lacking: CopyFile[] = [];
         for (let start = 0; start < files.length; start += STANDBY_FILES_PER_ORDER) {
           const part = files.slice(start, start + STANDBY_FILES_PER_ORDER);
           const { lacks } = standbyOrders[STANDBY_LACKS_ORDER].response.parse(
@@ -1666,15 +1675,11 @@ export class StandbyStream {
               { files: part.map(({ path, size, sha256 }) => ({ path, size, sha256 })) },
             ]),
           );
-          for (const index of lacks) {
-            const file = part[index];
-            if (file) lacking.add(file);
-          }
+          const lacked = new Set(lacks);
+          lacking.push(...part.filter((_, index) => lacked.has(index)));
+          counted(part.filter((_, index) => !lacked.has(index)));
         }
-        for (const file of files) {
-          if (lacking.has(file)) await sender.send(file);
-          else counted(file);
-        }
+        for (const file of lacking) await sender.send(file);
         await sender.finish();
       } catch (error) {
         // The orders still on their way end before the full copy's folder goes.
