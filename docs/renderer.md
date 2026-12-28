@@ -614,6 +614,7 @@ and that reach plus the notices' height (`--prompt-notices`),
 so the input and the notices hanging under it,
 such as the transcribing line,
 stand on the headers,
+unless that would push the one-line input past the window's top, where the notices hang over the headers instead of the draft being cut off,
 and the card's cap and the stage's centre follow it as they do for a notice.
 While a card is up (`data-card-stack-open`) the floor stays at `--prompt-floor-base`, so the card keeps the room the short-window rule gives it.
 The headers the input would stand on then step aside:
@@ -667,7 +668,12 @@ The mark reads columns, which the rail ending higher leaves alone, and which pan
 A rail whose room above a one-line input could not show a header for each of its panels does not end above the input: it is marked `data-rail-headers-only` instead.
 It keeps the window's height, folds every panel to its header and stacks them all at its foot, its top group included, and the input stands on all of them.
 Its held panels stay held, so the width the rails ask for does not change; a visible header alone does not make a panel held.
-The room is judged against the headers the other rail leaves under the input, as the ladder run over that rail's whole height counts them, More included (`data-rail-foot`, or `data-rail-headers` once that rail is itself header-only).
+The room is judged against the headers the other rail leaves under the input,
+as the ladder run over that rail's whole height counts them,
+More included (`data-rail-foot`,
+or `data-rail-headers` once that rail is itself header-only),
+plus the notices hanging under the input,
+as `--prompt-floor` places them.
 None of that reads the draft's growth or the lift's own folds, so the mark cannot undo itself; a long draft may therefore still gather headers of a lifted rail into More.
 A window too short for every header on a full-height rail still gathers some into More.
 A held panel (`data-side-panel-held`) is one that would have its body open at the rail's full height but is folded, or gathered into More, only to clear the message box, by the lift or by the header-only fallback.

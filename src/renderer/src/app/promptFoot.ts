@@ -82,7 +82,8 @@ export const HEADER_COUNT = "data-rail-headers";
 
 /**
  * Whether `rail`, ended above a one-line input that stands on `stacked`
- * headers, could still show a header for each of its panels. Lifting one that
+ * headers with its notices under it, as `--prompt-floor` puts it, could
+ * still show a header for each of its panels. Lifting one that
  * could not would send panels into More with no room to bring any back.
  * The typed draft is left out: counting it would let the answer undo itself.
  */
@@ -99,7 +100,7 @@ function liftedRoomShowsHeaders(rail: HTMLElement, stacked: number): boolean {
   const stack = (count: number) => Math.max(0, count * (header + gap) - gap);
   const standsOn = stacked === 0 ? 0 : stack(stacked) + px("var(--space-4)");
   const taken = px(
-    `calc(var(--space-8) + max(var(--prompt-floor-base), ${standsOn}px) + var(--prompt-height) + 108px + var(--space-4))`,
+    `calc(var(--space-8) + max(var(--prompt-floor-base), calc(${standsOn}px + var(--prompt-notices))) + var(--prompt-height) + 108px + var(--space-4))`,
   );
   probe.remove();
   const slot = rail.querySelector<HTMLElement>("[data-create-panel-slot]:not([hidden])");

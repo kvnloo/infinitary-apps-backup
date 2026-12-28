@@ -5,7 +5,7 @@ import { transcribeFailedWords } from "../../src/renderer/src/app/composer";
 import { useShellStore } from "../../src/renderer/src/app/store";
 import { fakeBridge } from "./bridge";
 import { freshHome, subscribed } from "./freshHome";
-import { intersects } from "./layout";
+import { intersects, windowBox, within } from "./layout";
 import { messageBox, messageBoxLocator } from "./prompt";
 import { openSize, openWindow } from "./window";
 
@@ -95,6 +95,16 @@ test("the main message says it is transcribing under the box when it holds words
       )
       .toEqual([]);
   }
+  // A page with less room above the Activity header than the box and the
+  // line need, as a tall stack of collapsed headers leaves: the line gives
+  // way over the header rather than pushing the draft out of the window.
+  await page.viewport(960, 125);
+  await expect
+    .poll(() => {
+      const field = messageBox();
+      return field ? within(field.getBoundingClientRect(), windowBox()) : ["no message box"];
+    })
+    .toEqual([]);
   await openSize();
 
   useShellStore.setState({ transcribing: false });
