@@ -36,6 +36,7 @@ import type {
 } from "../storage/knowledgeStore";
 import { KNOWLEDGE_LIMITS, PRIVATE_SCOPE, refuse, scopesFor, WINDOW } from "./access";
 import { chooseGraph, degreesOf, neighborhoodOf, pageOf, standingOf } from "./browse";
+import { directionListedUnder } from "./directions";
 import { type FindingStatus, named, status, summary, titleOf } from "./entries";
 import type { KnowledgeHandle } from "./knowledgeService";
 import { matchOf, SEARCH_WINDOW, searchTerms } from "./search";
@@ -73,7 +74,9 @@ export class KnowledgeWindow {
           ...collection,
           concepts: count(collection.scope, "concept"),
           findings: count(collection.scope, "finding"),
-          directions: directions.filter((row) => row.scope === collection.scope).length,
+          directions: directions.filter((row) =>
+            directionListedUnder(row, collection.scope, this.handle.deps.projects),
+          ).length,
         })),
       };
     });

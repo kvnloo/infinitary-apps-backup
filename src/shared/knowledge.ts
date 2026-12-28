@@ -232,6 +232,10 @@ export function servedUntil(until: KnowledgeDirectionUntil | undefined): { until
   return until ? { until: `${until.key} is done` } : {};
 }
 
+/** A repository a direction leaves out, by id and its name for reading. */
+export const knowledgeDirectionExceptSchema = z.object({ id: z.string(), name: z.string() });
+export type KnowledgeDirectionExcept = z.infer<typeof knowledgeDirectionExceptSchema>;
+
 /** Directions are instructions or advice, never ordinary findings or permissions. */
 export const knowledgeDirectionRowSchema = z.object({
   id: z.string(),
@@ -247,6 +251,11 @@ export const knowledgeDirectionRowSchema = z.object({
   heard: knowledgeDirectionHeardSchema.optional(),
   /** The task whose finish retires the direction; absent when nothing but a change retires it. */
   until: knowledgeDirectionUntilSchema.optional(),
+  /**
+   * The repositories of its project the direction leaves out (#1480), by id
+   * and name: their crewmates never read it. Absent when it leaves none out.
+   */
+  except: z.array(knowledgeDirectionExceptSchema).optional(),
 });
 export type KnowledgeDirectionRow = z.infer<typeof knowledgeDirectionRowSchema>;
 
@@ -276,6 +285,8 @@ export const knowledgeDirectionSchema = knowledgeDirectionRowSchema.extend({
       at: z.number(),
       heard: knowledgeDirectionHeardSchema.optional(),
       until: knowledgeDirectionUntilSchema.optional(),
+      /** The ids of the repositories this revision left out; absent when it left none out. */
+      except: z.array(z.string()).optional(),
     }),
   ),
   page: z.number().int().nonnegative(),
@@ -310,6 +321,18 @@ const directionChangeUntilSchema = z
   .strictObject({ task: z.string().trim().min(1).max(64), key: z.string().min(1).optional() })
   .nullable()
   .optional();
+/**
+ * Repositories of the direction's project to leave out (#1480), each by its
+ * id or name: their crewmates never read it. Only a project's or a
+ * repository's scope takes it. A revise without it keeps the current list
+ * while the direction stays in the same project; null or an empty list
+ * clears it.
+ */
+const directionChangeExceptSchema = z
+  .array(z.string().trim().min(1).max(128))
+  .max(64)
+  .nullable()
+  .optional();
 export const knowledgeDirectionChangeSchema = z.discriminatedUnion("op", [
   z.strictObject({
     op: z.literal("add"),
@@ -319,9 +342,11 @@ export const knowledgeDirectionChangeSchema = z.discriminatedUnion("op", [
     /**
      * `captain` for First mate only, read by the first mate alone;
      * `everywhere`, read by every crewmate in every project too; or one
-     * project's id, read by its crewmates too.
+     * project, by its id, its task key or the id of any of its
+     * repositories, read by its crewmates too.
      */
     scope: scopeSchema.optional(),
+    except: directionChangeExceptSchema,
     until: directionChangeUntilSchema,
     reason: directionChangeReasonSchema,
     heard: knowledgeDirectionHeardSchema.optional(),
@@ -332,6 +357,7 @@ export const knowledgeDirectionChangeSchema = z.discriminatedUnion("op", [
     text: directionChangeTextSchema,
     /** A new scope, as add takes it; the id and history stay. Absent keeps the current one. */
     scope: scopeSchema.optional(),
+    except: directionChangeExceptSchema,
     until: directionChangeUntilSchema,
     expectedRevision: directionChangeRevisionSchema,
     reason: directionChangeReasonSchema,

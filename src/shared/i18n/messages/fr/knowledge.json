@@ -104,6 +104,7 @@
   "knowledgePanelDirectionNote": "Connaissances fournit cette consigne. Seuls vos mots sont des instructions ; aucun élément enregistré n’accorde d’autorisation.",
   "knowledgePanelDirectionRetiredRevision": "Cette révision a retiré l’élément sans nouveaux mots.",
   "knowledgePanelDirectionRevisionHead": "Révision {revision} · {op} · {when}",
+  "knowledgePanelDirectionScopeExcept": "{scope}, sauf {repositories}",
   "knowledgePanelDirectionScopedLabel": "{text} · {scope} · Ouvrir Connaissances",
   "knowledgePanelDirectionsEverywhere": "Second uniquement",
   "knowledgePanelDirectionsLabel": "Consignes",

@@ -111,6 +111,7 @@
   "knowledgePanelDirectionNote": "Это указание поступает из Знаний. Инструкции — только ваши слова; никакая запись не даёт разрешений.",
   "knowledgePanelDirectionRetiredRevision": "Эта редакция отозвала запись без новых слов.",
   "knowledgePanelDirectionRevisionHead": "Редакция {revision} · {op} · {when}",
+  "knowledgePanelDirectionScopeExcept": "{scope}, кроме {repositories}",
   "knowledgePanelDirectionScopedLabel": "{text} · {scope} · Открыть Знания",
   "knowledgePanelDirectionsEverywhere": "Только старпом",
   "knowledgePanelDirectionsLabel": "Указания",

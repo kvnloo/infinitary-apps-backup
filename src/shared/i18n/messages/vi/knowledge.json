@@ -90,6 +90,7 @@
   "knowledgePanelDirectionNote": "Kiến thức cung cấp chỉ dẫn này. Chỉ lời của bạn mới là mệnh lệnh; không có bản ghi nào tự cấp quyền.",
   "knowledgePanelDirectionRetiredRevision": "Phiên bản này đã ngừng dùng bản ghi mà không có nội dung mới.",
   "knowledgePanelDirectionRevisionHead": "Phiên bản {revision} · {op} · {when}",
+  "knowledgePanelDirectionScopeExcept": "{scope}, trừ {repositories}",
   "knowledgePanelDirectionScopedLabel": "{text} · {scope} · Mở Kiến thức",
   "knowledgePanelDirectionsEverywhere": "Chỉ thuyền phó",
   "knowledgePanelDirectionsLabel": "Chỉ dẫn",

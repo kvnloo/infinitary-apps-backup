@@ -6,6 +6,7 @@ import {
   knowledgeDirectionHeardSchema,
 } from "@shared/knowledge";
 import Database from "better-sqlite3";
+import { z } from "zod";
 import { type AppDatabase, readDatabaseSnapshot, schemaHistoryKnown } from "./db";
 import { limitLogFile, syncFoldsFully } from "./logFold";
 
@@ -213,6 +214,18 @@ const MIGRATIONS: readonly string[] = [
     PRIMARY KEY (id, revision)
   );
   `,
+  // The repositories a project's direction leaves out (#1480), kept per
+  // revision as its until is: the JSON list of their ids; a revision with
+  // no row leaves none out.
+  // i18n-exempt: SQL, never shown to a person
+  `
+  CREATE TABLE direction_except (
+    id TEXT NOT NULL,
+    revision INTEGER NOT NULL,
+    repositories TEXT NOT NULL,
+    PRIMARY KEY (id, revision)
+  );
+  `,
 ];
 
 export const KNOWLEDGE_DB_FILE = "knowledge.db";
@@ -243,6 +256,8 @@ export type DirectionRevision = {
   at: number;
   heard: DirectionMark;
   until?: KnowledgeDirectionUntil;
+  /** The ids of the repositories this revision leaves out; absent when it leaves none out. */
+  except?: string[];
 };
 
 export type KnowledgeKind = "concept" | "finding";
@@ -521,27 +536,35 @@ export class KnowledgeStore {
    * The current directions, each with its current revision's heard mark and
    * the task whose finish retires it, when it names one.
    */
-  directions(): (DirectionRow & { heard: DirectionMark; until?: KnowledgeDirectionUntil })[] {
+  directions(): (DirectionRow & {
+    heard: DirectionMark;
+    until?: KnowledgeDirectionUntil;
+    except?: string[];
+  })[] {
     return this.db
       .prepare(`SELECT d.id, d.scope, d.text, d.origin, d.revision, d.retired,
       d.created_at AS createdAt, d.updated_at AS updatedAt,
-      h.revision AS marked, h.heard AS heard, u.task_id AS untilTask, u.task_key AS untilKey
+      h.revision AS marked, h.heard AS heard, u.task_id AS untilTask, u.task_key AS untilKey,
+      x.repositories AS exceptIds
       FROM directions d LEFT JOIN direction_heard h ON h.id = d.id AND h.revision = d.revision
       LEFT JOIN direction_until u ON u.id = d.id AND u.revision = d.revision
+      LEFT JOIN direction_except x ON x.id = d.id AND x.revision = d.revision
       ORDER BY d.created_at, d.id`)
       .all()
       .map((row) => {
-        const { marked, heard, retired, untilTask, untilKey, ...entry } = row as Omit<
+        const { marked, heard, retired, untilTask, untilKey, exceptIds, ...entry } = row as Omit<
           DirectionRow,
           "retired"
         > &
           MarkColumns &
-          UntilColumns & { retired: number };
+          UntilColumns &
+          ExceptColumns & { retired: number };
         return {
           ...entry,
           retired: Boolean(retired),
           heard: markOf({ marked, heard }),
           ...untilOf({ untilTask, untilKey }),
+          ...exceptOf({ exceptIds }),
         };
       });
   }
@@ -549,22 +572,26 @@ export class KnowledgeStore {
   directionHistory(id: string): DirectionRevision[] {
     return this.db
       .prepare(`SELECT r.revision, r.text, r.origin, r.scope, r.op, r.evidence, r.at,
-      h.revision AS marked, h.heard AS heard, u.task_id AS untilTask, u.task_key AS untilKey
+      h.revision AS marked, h.heard AS heard, u.task_id AS untilTask, u.task_key AS untilKey,
+      x.repositories AS exceptIds
       FROM direction_history r LEFT JOIN direction_heard h ON h.id = r.id AND h.revision = r.revision
       LEFT JOIN direction_until u ON u.id = r.id AND u.revision = r.revision
+      LEFT JOIN direction_except x ON x.id = r.id AND x.revision = r.revision
       WHERE r.id = ? ORDER BY r.revision DESC`)
       .all(id)
       .map((row) => {
-        const { marked, heard, untilTask, untilKey, ...revision } = row as Omit<
+        const { marked, heard, untilTask, untilKey, exceptIds, ...revision } = row as Omit<
           DirectionRevision,
-          "heard" | "until"
+          "heard" | "until" | "except"
         > &
           MarkColumns &
-          UntilColumns;
+          UntilColumns &
+          ExceptColumns;
         return {
           ...revision,
           heard: markOf({ marked, heard }),
           ...untilOf({ untilTask, untilKey }),
+          ...exceptOf({ exceptIds }),
         };
       });
   }
@@ -579,7 +606,11 @@ export class KnowledgeStore {
     op: DirectionRevision["op"],
     evidence: string,
     heard: KnowledgeDirectionHeard | null = null,
-    { unmarked = false, until }: { unmarked?: boolean; until?: KnowledgeDirectionUntil } = {},
+    {
+      unmarked = false,
+      until,
+      except,
+    }: { unmarked?: boolean; until?: KnowledgeDirectionUntil; except?: readonly string[] } = {},
   ): void {
     this.db
       .prepare(`INSERT INTO directions VALUES (@id, @scope, @text, @origin, @revision,
@@ -601,6 +632,11 @@ export class KnowledgeStore {
         // i18n-exempt: SQL, never shown to a person
         .prepare("INSERT INTO direction_until VALUES (?, ?, ?, ?)")
         .run(row.id, row.revision, until.taskId, until.key);
+    if (except?.length)
+      this.db
+        // i18n-exempt: SQL, never shown to a person
+        .prepare("INSERT INTO direction_except VALUES (?, ?, ?)")
+        .run(row.id, row.revision, JSON.stringify(except));
   }
 
   entry(id: string): EntryRow | undefined {
@@ -1099,9 +1135,16 @@ export type SearchWords = { title: string; aliases: string; body: string };
 
 type MarkColumns = { marked: number | null; heard: string | null };
 type UntilColumns = { untilTask: string | null; untilKey: string | null };
+type ExceptColumns = { exceptIds: string | null };
 
 function untilOf({ untilTask, untilKey }: UntilColumns): { until?: KnowledgeDirectionUntil } {
   return untilTask && untilKey ? { until: { taskId: untilTask, key: untilKey } } : {};
+}
+
+function exceptOf({ exceptIds }: ExceptColumns): { except?: string[] } {
+  if (!exceptIds) return {};
+  const parsed = z.array(z.string()).safeParse(JSON.parse(exceptIds));
+  return parsed.success && parsed.data.length ? { except: parsed.data } : {};
 }
 
 /** A revision's mark as the join reads it: no row is no mark, a null column is unheard. */

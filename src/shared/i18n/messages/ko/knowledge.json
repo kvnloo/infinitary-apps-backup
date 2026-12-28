@@ -90,6 +90,7 @@
   "knowledgePanelDirectionNote": "이 지침은 지식에서 제공해요. 지시가 되는 것은 선장님의 말뿐이고, 어떤 기록도 권한을 주지 않아요.",
   "knowledgePanelDirectionRetiredRevision": "이 수정본은 새 문구 없이 기록을 폐기했어요.",
   "knowledgePanelDirectionRevisionHead": "수정본 {revision} · {op} · {when}",
+  "knowledgePanelDirectionScopeExcept": "{scope}({repositories} 제외)",
   "knowledgePanelDirectionScopedLabel": "{text} · {scope} · 지식 열기",
   "knowledgePanelDirectionsEverywhere": "일등항해사만",
   "knowledgePanelDirectionsLabel": "지침",

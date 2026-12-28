@@ -63,6 +63,9 @@ import { KnowledgeWrites, type RecordInput, type RecordOutcome } from "./writes"
 
 export type KnowledgeProject = { id: string; name: string; path: string };
 
+/** A project as a direction's scope names it (#1480): its own id, name and repositories. */
+export type KnowledgeProjectGroup = { id: string; name: string; repositories: string[] };
+
 export type KnowledgeDeps = {
   /** The collection's folder; absent, an in-memory store (tests). */
   dir?: string;
@@ -75,6 +78,13 @@ export type KnowledgeDeps = {
      * each. Absent, a repository is its own project.
      */
     together?: (id: string) => string[];
+    /**
+     * The project a direction's scope names by its id or task key, with its
+     * registered repositories (#1480), following a project combined into
+     * another; none for Scratch or a removed project. Absent, only a
+     * repository's id names a project.
+     */
+    group?: (ref: string) => KnowledgeProjectGroup | undefined;
   };
   /** Task reports a finding may cite. */
   tasks?: {

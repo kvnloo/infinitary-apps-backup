@@ -90,6 +90,7 @@
   "knowledgePanelDirectionNote": "この方針はナレッジから提供されます。指示となるのはあなたの言葉だけで、記録が許可を与えることはありません。",
   "knowledgePanelDirectionRetiredRevision": "この改訂は、新しい文言なしで記録を廃止しました。",
   "knowledgePanelDirectionRevisionHead": "改訂 {revision} · {op} · {when}",
+  "knowledgePanelDirectionScopeExcept": "{scope}（{repositories} を除く）",
   "knowledgePanelDirectionScopedLabel": "{text} · {scope} · ナレッジを開く",
   "knowledgePanelDirectionsEverywhere": "一等航海士のみ",
   "knowledgePanelDirectionsLabel": "方針",
