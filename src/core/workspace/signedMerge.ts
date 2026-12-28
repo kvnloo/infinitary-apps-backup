@@ -1,6 +1,6 @@
 import { englishOf, type SaidPart, saidPart } from "@shared/i18n/said";
 import { SaidError } from "@shared/i18n/saidError";
-import { git } from "./git";
+import { APP_GIT_IDENTITY, git } from "./git";
 
 /**
  * How long a person has to answer their signing program: enough to type a
@@ -59,7 +59,15 @@ export class MergeSigner {
     const already = this.signed.get(key);
     if (already) return already;
     const named = parents.flatMap((sha) => ["-p", sha]);
-    const commit = await this.ask(["commit-tree", "-S", tree, ...named, "-m", message]);
+    const commit = await this.ask([
+      ...APP_GIT_IDENTITY,
+      "commit-tree",
+      "-S",
+      tree,
+      ...named,
+      "-m",
+      message,
+    ]);
     this.signed.set(key, commit);
     return commit;
   }

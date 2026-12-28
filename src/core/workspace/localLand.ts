@@ -3,7 +3,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import * as m from "@shared/i18n/messages.generated";
 import { KeyedTurns } from "../keyedTurns";
 import { defaultBranchName, resolveCommit } from "./changeReading";
-import { git, gitFailure, gitFolderOf } from "./git";
+import { APP_GIT_IDENTITY, git, gitFailure, gitFolderOf } from "./git";
 import { GIT_SAYS_ENGLISH, MergeUndo } from "./mergeUndo";
 import { MergeNotSigned, type MergeSigner } from "./signedMerge";
 
@@ -218,7 +218,9 @@ export async function landInFolder(
       const onto = forward ? head : signed;
       await git(
         repoDir,
-        onto ? ["merge", "--ff-only", onto] : ["merge", "--no-ff", "-m", message, head],
+        onto
+          ? ["merge", "--ff-only", onto]
+          : [...APP_GIT_IDENTITY, "merge", "--no-ff", "-m", message, head],
         { env: GIT_SAYS_ENGLISH },
       );
     }
@@ -352,7 +354,17 @@ export async function landBesideFolder(
     await requireNotCheckedOut(repoDir, into);
     check();
   } else
-    commit = await git(repoDir, ["commit-tree", tree, "-p", target, "-p", head, "-m", message]);
+    commit = await git(repoDir, [
+      ...APP_GIT_IDENTITY,
+      "commit-tree",
+      tree,
+      "-p",
+      target,
+      "-p",
+      head,
+      "-m",
+      message,
+    ]);
   await git(repoDir, ["update-ref", "-m", reason, ref, commit, target], {
     env: GIT_SAYS_ENGLISH,
   });

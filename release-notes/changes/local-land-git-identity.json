@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "local-land-git-identity",
+      "kind": "fix",
+      "area": "projects",
+      "title": "Local merges pass the app identity to git",
+      "body": "In a project with no Git name or email set, a local merge that writes a commit now uses the app's own identity instead of failing. A merge that cannot run is no longer reported as a conflict when the real error was something else, and the signing program also gets that identity when it writes a merge commit.",
+      "noPicture": "The change is in what git writes; no view changes.",
+      "noDocsSite": "No page covers Git identity for local merges.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

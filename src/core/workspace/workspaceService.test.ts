@@ -1318,6 +1318,45 @@ describe("landTaskWork (forge-agnostic local landing)", () => {
     expect(existsSync(task.cwd)).toBe(false);
   });
 
+  it("stamps merge commits with the app identity when the project has no git identity", async () => {
+    for (const name of Object.keys(process.env))
+      if (/^GIT_CONFIG_(COUNT|KEY_|VALUE_)/.test(name)) vi.stubEnv(name, undefined);
+    vi.stubEnv("GIT_CONFIG_GLOBAL", "/dev/null");
+    vi.stubEnv("GIT_CONFIG_NOSYSTEM", "1");
+    const committer = ["-c", "user.name=Test", "-c", "user.email=test@example.test"];
+    try {
+      const { workspace } = await service();
+      for (const place of ["in the folder", "beside the folder"] as const) {
+        const task = await workspace.createTaskWorktree(
+          place === "in the folder" ? "ident1111" : "ident2222",
+        );
+        writeFileSync(join(task.cwd, "feature.txt"), "done\n");
+        await git(task.cwd, ["add", "-A"]);
+        await git(task.cwd, [...committer, "commit", "-m", "feat: branch work"]);
+        writeFileSync(join(task.cwd, "more.txt"), "more\n");
+        await git(task.cwd, ["add", "-A"]);
+        await git(task.cwd, [...committer, "commit", "-m", "feat: branch work again"]);
+        await git(task.repoDir, ["config", "--unset-all", "user.name"]).catch(() => {});
+        await git(task.repoDir, ["config", "--unset-all", "user.email"]).catch(() => {});
+        writeFileSync(join(task.repoDir, "main.txt"), "main\n");
+        await git(task.repoDir, ["add", "-A"]);
+        await git(task.repoDir, [...committer, "commit", "-m", "chore: main advanced"]);
+        if (place === "beside the folder")
+          await git(task.repoDir, ["checkout", "--quiet", "-b", "notes"]);
+        const result = await workspace.landTaskWork(task);
+        expect(result.mode).toBe("merge");
+        expect(await git(task.repoDir, ["log", "-1", "--format=%an <%ae>", "main"])).toBe(
+          "Infinitary <infinitary@localhost>",
+        );
+        if (place === "beside the folder")
+          await git(task.repoDir, ["checkout", "--quiet", "main"]);
+        await workspace.removeTaskWorktree(task);
+      }
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it.each([
     [false, "main"],
     [true, "main"],
