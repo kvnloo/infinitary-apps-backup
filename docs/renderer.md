@@ -615,14 +615,13 @@ so the input and the notices hanging under it,
 such as the transcribing line,
 stand on the headers,
 and the card's cap and the stage's centre follow it as they do for a notice.
-So that the input and its notices fit above those headers,
-the hook marks each rail whose columns the input shares with the height they take (`data-rail-under-input`:
-the input's box,
-its growth included,
-and the notices),
-and the rail's room ladder (`plugins/Rail.tsx`) keeps that much of its height free,
-gathering the headers that do not fit into More,
+So that the notices fit too,
+the hook marks each rail whose columns the input shares with the notices' height while any show (`data-rail-under-input`),
+and the rail's room ladder (`plugins/Rail.tsx`) keeps that much more of its height free,
+gathering the headers that no longer fit into More,
 as a short window does.
+Only the notices count, never the draft's height, so typing never moves a header and a rail with no notice is laid out as before;
+the rail's width request (`data-side-panel-held`) is still worked out from its unreserved room.
 Only in a window too short even for More does the floor stop where the input's box still fits, with the notices hanging over the More header instead of the draft leaving the window.
 While a card is up (`data-card-stack-open`) the floor stays at `--prompt-floor-base`, so the card keeps the room the short-window rule gives it.
 The headers the input would stand on then step aside:

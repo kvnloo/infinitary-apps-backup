@@ -114,8 +114,9 @@ export function Rail({
       });
       const slot = rail.querySelector<HTMLElement>("[data-create-panel-slot]:not([hidden])");
       const slotRoom = slot ? slot.offsetHeight + gap : 0;
-      // The input and its notices stand at the foot of a rail whose columns
-      // they share; a lifted rail already ends above them.
+      // Notices hanging under the input at the foot of a rail whose columns
+      // they share take that room from the headers; a lifted rail already
+      // ends above them.
       const underInput = Number(rail.getAttribute(UNDER_INPUT)) || 0;
       const height =
         rail.clientHeight -
@@ -128,7 +129,8 @@ export function Rail({
       // The row's height, not the rail's: a rail is never shorter than its
       // padding, which under a tall main message passes the row's.
       const row = rail.parentElement?.clientHeight ?? 0;
-      const unlifted = row - ownPadding - slotRoom - underInput;
+      const unreserved = row - ownPadding - slotRoom;
+      const unlifted = unreserved - underInput;
       for (const element of rail.querySelectorAll(
         "[data-side-panel-body], [data-side-panel-body] > *, [data-side-panel-body] iframe",
       ))
@@ -139,7 +141,10 @@ export function Rail({
       const ladder = rail.hasAttribute(HEADERS_ONLY) ? headersOnlyRoom : railRoom;
       const now = ladder(readings, height, gap, header, picked);
       const full = railRoom(readings, unlifted, gap, header, picked);
-      const held = heldByLift(now, full);
+      // Held against the unreserved room, as with no notice: the notices'
+      // reservation changes what is drawn and counted, never the rail's
+      // width request.
+      const held = heldByLift(now, railRoom(readings, unreserved, gap, header, picked));
       const alone = headersOnlyRoom(readings, unlifted, gap, header, picked);
       const atFoot = readings.filter(
         (panel) =>

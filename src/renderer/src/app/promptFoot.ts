@@ -157,11 +157,13 @@ function railsWithoutRoom(
 export const LIFTED = "data-rail-lifted";
 
 /**
- * Set on a rail whose columns the input shares: the height in px the input
- * and the notices hanging under it take at that rail's foot, which the room
- * ladder (plugins/Rail.tsx) keeps free of headers, gathering what does not
- * fit into More, so the draft and its notices never cover a header or leave
- * the window.
+ * Set on a rail whose columns the input shares while notices hang under it:
+ * their height in px, which the room ladder (plugins/Rail.tsx) keeps free at
+ * the rail's foot, gathering headers that no longer fit into More, so the
+ * notices never cover a header nor push the draft out of the window. Only the
+ * notices count: the input itself already stands on the headers as it does
+ * with none, and a draft's height never enters, so typing cannot move a
+ * header.
  */
 export const UNDER_INPUT = "data-rail-under-input";
 
@@ -223,9 +225,9 @@ export function usePromptFoot(
       const height = notices.childElementCount > 0 ? notices.getBoundingClientRect().height : 0;
       root.style.setProperty("--prompt-notices", `${height}px`);
       const input = dock.getBoundingClientRect();
-      const under = String(Math.ceil(input.height + height));
+      const under = String(Math.ceil(height));
       for (const rail of rails) {
-        const shares = sharesColumns(input, rail.getBoundingClientRect());
+        const shares = height > 0 && sharesColumns(input, rail.getBoundingClientRect());
         if (!shares) rail.removeAttribute(UNDER_INPUT);
         else if (rail.getAttribute(UNDER_INPUT) !== under) rail.setAttribute(UNDER_INPUT, under);
       }
