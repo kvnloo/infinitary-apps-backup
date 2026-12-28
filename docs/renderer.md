@@ -625,9 +625,9 @@ as a short window does.
 The band counts a one-line input,
 never the draft's box:
 the box's growth gives way to the headers' lift (`promptShellMax` less the lift),
-so counting it would gather headers,
-lower the lift,
-grow the box and give them back.
+so counting it would gather headers into More,
+whose row raises the lift and shrinks the box,
+which then gives the headers back and takes the More row away.
 A rail with no notice has no mark and is laid out as before, so typing alone never moves a header;
 the rail's width request (`data-side-panel-held`) is still worked out from its unreserved room, so a wrapping draft cannot toggle it.
 While notices show,
@@ -698,10 +698,8 @@ More included (`data-rail-foot`,
 or `data-rail-headers` once that rail is itself header-only),
 plus the notices hanging under the input,
 as `--prompt-floor` places them.
-None of that reads the lift's own folds or where the headers are drawn,
-the notices' band reads a one-line input,
-and the draft's growth reaches it only through the headers the other rail keeps clear of the input,
-which a taller draft only lowers,
+None of that reads the lift's own folds, where the headers are drawn or the draft's growth:
+the counts come from the ladder run over the whole height, which keeps free only the notices and a one-line input,
 so the mark cannot undo itself;
 a long draft may therefore still gather headers of a lifted rail into More.
 A window too short for every header on a full-height rail still gathers some into More.

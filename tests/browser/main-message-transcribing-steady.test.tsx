@@ -12,8 +12,9 @@ import { openSize, openWindow } from "./window";
  * Issue #2163's transcribing line beside a tall draft: the room a rail keeps
  * for the line and the main message must not depend on how tall the draft's
  * box is drawn, which the headers' lift itself caps, or gathering headers
- * into More would shrink the lift, grow the box and give them back, frame
- * after frame (docs/renderer.md, "Collapsed headers under the input").
+ * into More would add a More row that raises the lift and shrinks the box,
+ * which gives them back, frame after frame (docs/renderer.md, "Collapsed
+ * headers under the input").
  */
 
 test("a tall draft beside a column of top headers holds still while the line shows", async () => {

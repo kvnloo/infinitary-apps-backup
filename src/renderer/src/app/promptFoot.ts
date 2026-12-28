@@ -81,13 +81,19 @@ export const FOOT_COUNT = "data-rail-foot";
 export const HEADER_COUNT = "data-rail-headers";
 
 /**
- * Whether `rail`, ended above a one-line input that stands on `stacked`
- * headers with its notices under it, as `--prompt-floor` puts it, could
- * still show a header for each of its panels. Lifting one that
- * could not would send panels into More with no room to bring any back.
- * The typed draft is left out: counting it would let the answer undo itself.
+ * Whether `count` of `rail`'s headers, under its create-panel slot, fit
+ * between its top padding and a one-line input that stands on `stacked`
+ * headers with its notices under it, as `--prompt-floor` puts it, and `lane`
+ * of room above that input. It reads counts, never where the headers are
+ * drawn now, and leaves the typed draft out: counting either would let a
+ * decision made from it undo itself.
  */
-function liftedRoomShowsHeaders(rail: HTMLElement, stacked: number): boolean {
+function headersFitAboveInput(
+  rail: HTMLElement,
+  count: number,
+  stacked: number,
+  lane: string,
+): boolean {
   const probe = document.createElement("div");
   const gap = Number.parseFloat(getComputedStyle(rail).rowGap) || 0;
   // Outside the rail, whose children these observers watch.
@@ -97,18 +103,27 @@ function liftedRoomShowsHeaders(rail: HTMLElement, stacked: number): boolean {
     return probe.getBoundingClientRect().height;
   };
   const header = px("var(--rail-header-height)");
-  const stack = (count: number) => Math.max(0, count * (header + gap) - gap);
+  const stack = (headers: number) => Math.max(0, headers * (header + gap) - gap);
   const standsOn = stacked === 0 ? 0 : stack(stacked) + px("var(--space-4)");
   const taken = px(
-    `calc(var(--space-8) + max(var(--prompt-floor-base), calc(${standsOn}px + var(--prompt-notices))) + var(--prompt-height) + 108px + var(--space-4))`,
+    `calc(var(--space-8) + max(var(--prompt-floor-base), calc(${standsOn}px + var(--prompt-notices))) + var(--prompt-height) + ${lane} + var(--space-4))`,
   );
   probe.remove();
   const slot = rail.querySelector<HTMLElement>("[data-create-panel-slot]:not([hidden])");
+  const need = stack(count) + (slot ? slot.offsetHeight + gap : 0);
+  return (rail.parentElement?.clientHeight ?? 0) - taken >= need;
+}
+
+/**
+ * Whether `rail`, ended above the input with the last turn's lane over it,
+ * could still show a header for each of its panels. Lifting one that could
+ * not would send panels into More with no room to bring any back.
+ */
+function liftedRoomShowsHeaders(rail: HTMLElement, stacked: number): boolean {
   const panels = rail.querySelectorAll(
     ":scope > [data-side-panel]:not([data-side-panel-off-rail])",
   ).length;
-  const need = stack(panels) + (slot ? slot.offsetHeight + gap : 0);
-  return (rail.parentElement?.clientHeight ?? 0) - taken >= need;
+  return headersFitAboveInput(rail, panels, stacked, "108px");
 }
 
 /** A rail's panels in its top group, on the rail. */
@@ -116,34 +131,13 @@ const TOP_PANEL =
   ':scope > [data-side-panel][data-side-panel-placement-y="top"]:not([data-side-panel-off-rail])';
 
 /**
- * Whether `rail`'s top headers end above a one-line input standing on
- * `stacked` headers with the notices under it, as `--prompt-floor` puts it.
- * Like `liftedRoomShowsHeaders` it reads counts, never where the headers are
- * drawn now, so stacking them at the foot cannot undo the answer.
+ * Whether `rail`'s top headers end above the input, which stands on its own
+ * foot headers or the `stacked` headers of the others, whichever reach higher.
  */
 function topHeadersClear(rail: HTMLElement, stacked: number): boolean {
   const top = rail.querySelectorAll(TOP_PANEL).length;
-  if (top === 0) return true;
-  const probe = document.createElement("div");
-  const gap = Number.parseFloat(getComputedStyle(rail).rowGap) || 0;
-  document.body.append(probe);
-  const px = (value: string) => {
-    probe.style.cssText = `position:absolute;visibility:hidden;height:${value}`;
-    return probe.getBoundingClientRect().height;
-  };
-  const header = px("var(--rail-header-height)");
-  const stack = (count: number) => Math.max(0, count * (header + gap) - gap);
   const own = Number(rail.getAttribute(FOOT_COUNT)) || 0;
-  const under = Math.max(stacked, own);
-  const standsOn = under === 0 ? 0 : stack(under) + px("var(--space-4)");
-  const below = px(
-    `calc(max(var(--prompt-floor-base), calc(${standsOn}px + var(--prompt-notices))) + var(--prompt-height) + var(--space-4))`,
-  );
-  const above = px("var(--space-8)");
-  probe.remove();
-  const slot = rail.querySelector<HTMLElement>("[data-create-panel-slot]:not([hidden])");
-  const reach = above + (slot ? slot.offsetHeight + gap : 0) + stack(top);
-  return (rail.parentElement?.clientHeight ?? 0) - below >= reach;
+  return top === 0 || headersFitAboveInput(rail, top, Math.max(stacked, own), "0px");
 }
 
 /**

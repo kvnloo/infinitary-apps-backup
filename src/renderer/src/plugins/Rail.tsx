@@ -122,7 +122,8 @@ export function Rail({
       // notices stand above this rail's foot headers and below the top bar
       // and the create-panel slot, so the headers keep that band free. A
       // one-line input, not the draft's box: the box's growth gives way to
-      // the headers' lift, so counting it would let the band undo itself.
+      // the headers' lift, so a More row the band adds would shrink the box
+      // and give the gathered headers back.
       // A lifted rail already ends above them.
       const notices = Number(rail.getAttribute(UNDER_INPUT)) || 0;
       const underInput = (top: number) =>
