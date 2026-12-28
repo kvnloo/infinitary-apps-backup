@@ -1556,11 +1556,12 @@ export class ChangeMerge {
   }
 
   /**
-   * Determine whether a refused merge can retry from the request's fresh
-   * state. GitHub's moved-base and conflict responses also depend on their
-   * error wording; GitLab's bare 405 does not name a cause, so it permits a
-   * retry only after the same open request reads clean at the approved head.
-   * An unreadable or computing GitLab read remains a refusal.
+   * The stop a refused merge waits on, from its typed error and the request's
+   * fresh state; only GitHub's 409 Head branch was modified and the conflict
+   * answers isMergeConflict recognizes are read from their words. GitLab's bare
+   * 405 names no cause, so it retries only after the same open request reads
+   * clean at the approved head, and a computing or unreadable read leaves it
+   * refused.
    */
   async refusalStop(
     forge: Forge,

@@ -801,7 +801,7 @@ describe("a review draft the captain's click sends for review", () => {
   });
 });
 
-describe("a merge after refusal, with or without the captain's kept approval (FI3-304)", () => {
+describe("a merge under the captain's kept approval (FI3-304)", () => {
   class PinnedForge extends FakeForge {
     readiness: ForgeReadiness = "clean";
     merged = false;
