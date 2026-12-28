@@ -60,6 +60,7 @@ import { asSentence, openLimitWords, refusedOpenWords } from "./openRefusalWords
 import { publicationRepo } from "./publicationRepo";
 import { carryPassedReview, sameFilesOf, taskChangeReader } from "./reviewCarry";
 import { batchSquash } from "./storySquash";
+import { trainCommitWordsLine } from "./trainCommitWords";
 
 /**
  * The branch the task's working copy has checked out, read where the task
@@ -556,6 +557,20 @@ export class ChangePublication {
   }
 
   /**
+   * The line an explicit review's merge card opens with (`trainCommitWordsLine`), read where the
+   * reviewed request lives; empty for a review the task does not hold, or one it cannot reach.
+   */
+  async reviewTrainWords(taskId: string, reviewId: string): Promise<string> {
+    const review = this.options.tasks
+      .get(taskId)
+      ?.delivery?.mergeReviews?.find((candidate) => candidate.id === reviewId);
+    if (!review) return "";
+    const located = this.context.locate(taskId, "check", review);
+    if ("said" in located) return "";
+    return trainCommitWordsLine(located.forge);
+  }
+
+  /**
    * The local story's committed version, checked before its merge card shows
    * and again before the local merge. The version read is the working copy's
    * checkout while the merge lands the task's own branch, so another branch
@@ -687,7 +702,17 @@ export class ChangePublication {
       else await this.selectOpened(located.record, forge, current, undefined);
       this.checks.noteChange(taskId, { change: current, forge });
     }
-    return { ...completion, revision: shown };
+    // A contribution's maintainers merge it, and a batch of the person's own merges directly:
+    // only a click on a standalone change's own card may take a train.
+    const standalone =
+      !contributesUpstream(located.record.delivery?.contribution) &&
+      (fork || branch !== located.record.branch || !this.context.ownBatch(taskId));
+    const train = standalone ? await trainCommitWordsLine(forge) : "";
+    return {
+      ...completion,
+      ...(train ? { body: `${train}${completion.body}` } : {}),
+      revision: shown,
+    };
   }
 
   /**

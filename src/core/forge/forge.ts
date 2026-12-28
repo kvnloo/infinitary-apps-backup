@@ -745,16 +745,34 @@ export interface Forge {
      * On a host whose merge names no version (`mergeNamesNoVersion`), runs
      * once as the merge request leaves, after every read before it; a throw
      * stops the request with nothing sent. Other hosts never run it, so
-     * their caller runs its check before the call.
+     * their caller runs its check before the call. A train add, which is
+     * also a merge, runs it too.
      */
     beforeSend?: () => void,
+    /**
+     * Take the change onto the project's merge train instead of merging it
+     * (`mergesOnTrain`). Only a merge card's click asks for it; a batch never
+     * does, and a host without trains ignores it.
+     */
+    onTrain?: true,
   ): Promise<MergeAnswer | undefined>;
+  /**
+   * Whether the project merges through a merge train now, read from where it
+   * lives. Absent on a host with none.
+   */
+  mergesOnTrain?(): Promise<boolean>;
   /**
    * Whether the host's own merge queue holds this change now. Read, never
    * written: a change the host removed from its queue is not sent again by
    * a retry. Absent on a host whose branches have no merge queue of their own.
    */
   inHostQueue?(number: number): Promise<boolean>;
+  /**
+   * Whether the project's merge train holds this change now, read by number
+   * only, since a car names no head. Read for a merge a merge card's click
+   * handed over, never for a batch, which merges directly.
+   */
+  inMergeTrain?(number: number): Promise<boolean>;
   /**
    * The merges the project allows, from its own settings and its default
    * branch's rules, as the host answers them now.

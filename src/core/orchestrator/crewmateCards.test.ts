@@ -41,6 +41,7 @@ import {
   setup,
   tick,
 } from "../../../tests/helpers/crewHarness";
+import { reviewOnAnotherHost } from "../../../tests/helpers/reviewOnAnotherHost";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { presentationCardBody, presentationContentHash, presentationMarkdown } from "../forge";
@@ -587,6 +588,48 @@ describe("a crewmate's merge cards and refusals", () => {
         effect: { kind: "merge", review: "mr-1", after: "continue" },
       }),
     ]);
+  });
+
+  // Intent: a merge card for an explicit review, which has no saved story, opens with the line
+  // the host reads for the reviewed request, before the choice, and still offers the merge.
+  it.each([
+    ["a train line", "<p>Its merge train writes the commit.</p>", true],
+    ["no line", "", false],
+  ])(
+    "shows %s on an explicit review's merge card, with the merge still offered",
+    async (_name, line, shown) => {
+      const trainCommitWords = vi.fn(async () => line);
+      const h = await crewmateOn({ trainCommitWords });
+      await h.emitCard.run(MERGE_REQUEST);
+      expect(trainCommitWords).toHaveBeenCalledWith(h.taskId, "mr-1");
+      const card = h.own()[0];
+      expect(card?.body.startsWith(line + MERGE_REQUEST.body)).toBe(true);
+      expect(card?.body.includes("merge train")).toBe(shown);
+      expect(card?.actions.some((action) => action.id === "merge")).toBe(true);
+    },
+  );
+
+  // Intent: the line on an explicit review's merge card names the forge that merges the reviewed
+  // request, composed from the real reader on a task whose project is on another host.
+  it("names the reviewed request's own forge on its merge card when the task's project is on another host", async () => {
+    const { at, reviewId } = reviewOnAnotherHost();
+    const h = await crewmateOn({
+      trainCommitWords: (_taskId, id) => at.service.publication.reviewTrainWords("ab12cd34", id),
+    });
+    await h.emitCard.run({
+      ...MERGE_REQUEST,
+      actions: [
+        {
+          id: "",
+          label: "",
+          effect: { kind: "merge" as const, review: reviewId, after: "continue" as const },
+        },
+      ],
+    });
+    const card = h.own()[0];
+    expect(card?.body).toContain("GitLab merges this project through a merge train");
+    expect(card?.body).not.toContain("GitHub");
+    expect(card?.actions.some((action) => action.id === "merge")).toBe(true);
   });
 
   // Intent: the approved plan for outside pull requests in batches - the click on a reviewed
