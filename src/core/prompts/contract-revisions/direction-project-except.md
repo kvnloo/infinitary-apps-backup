@@ -5,11 +5,11 @@ Outside issue #1480, which a maintainer marked pr-welcome: someone grouped sever
 What the first mate is now told:
 
 - The `direction` line of `app_change` says a direction's scope may be a project by its task key or id, or any of its repositories' ids, and reaches the crewmates of every repository in it.
-- The same line says `except` on add or revise leaves some of that project's repositories out, by id or name, so their crewmates never read it; a revise without `except` keeps the list while the project stays, less any repository that has left it, and `except: null` clears it.
+- The same line says `except` on add or revise leaves some of that project's repositories out, by id or name, so their crewmates never read it; a revise without `except` keeps the list while the project stays, and `except: null` clears it.
 - Served directions carry `"except": "<repository names>"` on a direction that leaves repositories out, so the first mate sees where it does not apply; the crewmates of a left-out repository are not served it at all.
 
 Homes: the scope and `except` rules are the `direction` line; what a direction leaves out is the served direction's own field.
-The first mate's fixed context grows by about fifty tokens for the `direction` line's words.
+The first mate's fixed context is unchanged: action lines are served in `app_state`'s answer, where the `direction` line grows by about fifty tokens; a served direction grows only when it leaves repositories out.
 
 The marked list from `node scripts/served-sentences.ts`: it lists no removed or altered sentence for the first mate or a crewmate. Marked by hand from the line itself:
 
