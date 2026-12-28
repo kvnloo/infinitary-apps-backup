@@ -110,7 +110,10 @@ export async function collapse(panels: readonly PersonalExtensionView[]): Promis
   }
 }
 
-/** Whether `id`'s expand control takes a click at its centre. */
+/**
+ * Whether `id`'s expand control is what a pointer at its centre lands on:
+ * nothing is drawn over it. It says nothing of what a click there does.
+ */
 export function chevronReachable(id: string): boolean {
   const control = chevron(id);
   if (!control) return false;

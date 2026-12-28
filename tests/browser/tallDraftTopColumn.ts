@@ -21,7 +21,7 @@ import { openSize, openWindow } from "./window";
  * of the `side` rail, while the transcribing line shows: the layout holds
  * still, neither the box nor the line covers a header, and the lowest top
  * header before dictation, brought back from More if the rail gathered it,
- * takes a click. Activity stays at the left rail's foot, so on the right the
+ * has nothing drawn over its expand control's centre. Activity stays at the left rail's foot, so on the right the
  * column has no bottom panel.
  */
 export async function expectTallDraftBesideTopColumn(side: "left" | "right"): Promise<void> {
