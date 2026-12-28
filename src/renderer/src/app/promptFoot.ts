@@ -195,11 +195,11 @@ export const LIFTED = "data-rail-lifted";
 
 /**
  * Set on a rail whose columns the input shares while notices hang under it:
- * their height in px. The room ladder (plugins/Rail.tsx) keeps that and a
- * one-line input free above the rail's foot headers, gathering headers that
- * no longer fit into More, so the notices never cover a header nor push the
- * input under the top bar. With no notice the rail has no mark and is laid
- * out as on a window without one.
+ * their height in px. The room ladder (plugins/Rail.tsx) reserves that and a
+ * one-line input above the rail's foot headers, gathering headers that no
+ * longer fit into More. A taller draft, an attachment row or a window too
+ * short even for More can still overlap them (design/styles.css). With no
+ * notice the rail has no mark and is laid out as on a window without one.
  */
 export const UNDER_INPUT = "data-rail-under-input";
 
