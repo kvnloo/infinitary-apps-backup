@@ -61,7 +61,6 @@ import {
   newestAnsweredCall,
   scriptedCallId,
   slowCommandLine,
-  WAIT_LINE,
 } from "./scriptedView";
 import { asServed, commandCall, servedToolName } from "./servedCalls";
 import { starterFor } from "./starters";
@@ -1133,8 +1132,11 @@ export async function startMockProvider(
           return;
         }
 
-        const slow =
-          slowCommandLine(rawBody) ?? (commandStillRuns(rawBody) ? WAIT_LINE : undefined);
+        const slow = slowCommandLine(rawBody);
+        if (!slow && commandStillRuns(rawBody)) {
+          streamText("");
+          return;
+        }
         const followUp = slow && commandCall(rawBody, slow);
         if (followUp) {
           streamToolCalls([followUp], true);
