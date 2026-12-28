@@ -433,7 +433,7 @@ describe("many files named at once, and named again", () => {
     expect(recordDigest(copyOf(one))).toEqual(recordDigest(at.userData));
   });
 
-  it("the home's other work has its turn between the files of a full copy it need not read again, and hears of its progress once an order", async () => {
+  it("the home's other work has its turn between the files of a full copy it need not read again, and hears of its progress only so often", async () => {
     const at = home();
     const one = computer("one");
     unwatched();
@@ -460,6 +460,36 @@ describe("many files named at once, and named again", () => {
     expect(lookedAt).toHaveLength(files.length);
     expect(new Set(lookedAt).size).toBe(files.length);
     expect(told()).toBeLessThan(files.length / 4);
+    expect(recordDigest(copyOf(one))).toEqual(recordDigest(at.userData));
+  });
+
+  it("a copy no longer in sync is told at once, and how much waits together while a burst is noted in many turns, up to its last file", async () => {
+    const at = home();
+    const one = computer("one");
+    unwatched();
+    const { s, state, told } = stream(at, [one], { walkSliceMs: 0 });
+    s.start();
+    s.name("one", true);
+    await until(() => state("one")?.state === "in-sync", "in sync");
+    const release = holdBack(one);
+    const [first = "", ...files] = evidence(at, 401);
+    named(at, first);
+    s.flush();
+    expect(state("one")).toMatchObject({ state: "catching-up", behind: 1 });
+
+    const before = told();
+    const measuredAt = new Set<number>();
+    disk.measured = (path) => {
+      if (path.startsWith(join(at.userData, KEPT))) measuredAt.add(turns.now());
+    };
+    const turns = countTurns();
+    named(at, ...files);
+    await until(() => state("one")?.behind === 1 + files.length, "the last file told");
+    turns.stop();
+    expect(measuredAt.size).toBeGreaterThanOrEqual(files.length);
+    expect(told() - before).toBeLessThan(files.length / 4);
+    release();
+    await until(() => state("one")?.state === "in-sync", "in sync again");
     expect(recordDigest(copyOf(one))).toEqual(recordDigest(at.userData));
   });
 

@@ -63,6 +63,7 @@ import { type PagesChange, type PagesDatabase, StandbyLogs } from "./logs";
 import { LookThread, recordPlaces, type SeenFile } from "./lookThread";
 import { STANDBYS_FILE, type Standbys, standbysSchema } from "./named";
 import { copyPinned, pinRead } from "./pinnedCopy";
+import { Telling } from "./telling";
 import { type WaitingChange, WaitingChanges } from "./waiting";
 import { type WatchHeard, type WatchPlace, WatchThread, watchHere } from "./watchThread";
 
@@ -247,6 +248,7 @@ export class StandbyStream {
   /** The ends of the file contents read or grown most recently, which every copy shares. */
   private readonly endings = new Endings();
   private flushing = false;
+  private readonly telling: Telling;
   private rescanTimer: ReturnType<typeof setTimeout> | null = null;
   /** The look over now running, and the one asked for since, which starts once it ends. */
   private lookingOver: Promise<void> = Promise.resolve();
@@ -271,6 +273,7 @@ export class StandbyStream {
 
   constructor(private readonly host: StandbyStreamHost) {
     this.foldersLeaving = new FoldersLeaving(host.stagingDir, host.log);
+    this.telling = new Telling(() => this.views(), host.emit);
     this.logs = new StandbyLogs({
       abs: (path) => this.abs(path),
       readSoon: () => this.schedule(),
@@ -656,7 +659,7 @@ export class StandbyStream {
 
   private emit(): void {
     this.checkSettled();
-    if (!this.disposed) this.host.emit(this.views());
+    if (!this.disposed) this.telling.tell();
   }
 
   /** Begins watching the record and reading the logs, once any computer is named. */
@@ -1649,12 +1652,9 @@ export class StandbyStream {
       follower.total = files.reduce((sum, file) => sum + file.size, 0);
       follower.done = 0;
       this.emit();
-      // Told once for an order's files: each telling reads the secrets sealed for every copy from the disk.
-      const counted = (these: CopyFile[]) => {
-        for (const file of these) {
-          if (file.known) sent.set(file.path, file.known);
-          follower.done = (follower.done ?? 0) + file.size;
-        }
+      const counted = (file: CopyFile) => {
+        if (file.known) sent.set(file.path, file.known);
+        follower.done = (follower.done ?? 0) + file.size;
         this.emit();
       };
       const sender = new CopySender({
@@ -1676,8 +1676,9 @@ export class StandbyStream {
             ]),
           );
           const lacked = new Set(lacks);
-          lacking.push(...part.filter((_, index) => lacked.has(index)));
-          counted(part.filter((_, index) => !lacked.has(index)));
+          for (const [index, file] of part.entries())
+            if (lacked.has(index)) lacking.push(file);
+            else counted(file);
         }
         for (const file of lacking) await sender.send(file);
         await sender.finish();
@@ -1746,6 +1747,7 @@ export class StandbyStream {
       follower.wake?.();
     }
     this.followers.clear();
+    this.telling.stop();
     this.deactivate();
     this.checkSettled();
     this.stopReach?.();

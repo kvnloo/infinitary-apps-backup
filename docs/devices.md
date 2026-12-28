@@ -1667,6 +1667,7 @@ Each named computer first takes one full copy, then every change right after the
 The home starts a new stream each time it starts, and a copy on another stream takes a full copy.
 A change of a database the home writes in WAL mode, the record's database and knowledge, is the pages its commit wrote, read from the database's log as plain bytes (`readWal`, `src/core/standby/wal.ts`).
 The home reads the log in pieces of 256 KB and stops at the first frame that is not the log's own, so a read costs the frames written since the last one, however long the file is.
+Every read fills the same piece: a burst of files has the logs looked at thousands of times, and a new piece for each look would keep the engine cleaning up memory on the main thread.
 The file can be far longer than its log: SQLite starts a log over in its old file, and versions before `limitLogFile` never cut that file back.
 A read that only looks for the log's end holds none of its pages in memory.
 While any computer is named the home decides when the log is folded back (`StandbyLogs`, `src/core/standby/logs.ts`): only as far as it was read, once as many pages gathered as SQLite's own threshold; SQLite would otherwise fold it and begin it again at any write, and pages not yet read would be lost.
@@ -1698,11 +1699,11 @@ so a large removal on the main thread held it for minutes and every device's lin
 A watch thread that fails or ends is opened again at the next look, which finds what it missed; so does a look after a change the system's watch queue dropped, since Node reports no such loss.
 A full copy's list of files walks the record in turns on the main thread, giving the rest of the home its turn after every 8 ms of work (`WALK_SLICE_MS`), so a computer that runs work never misses the home's answer to its ping while a large record is listed.
 Hashing the listed files gives the turn back the same way (`fullCopy`), since a file already hashed for an earlier copy is not read again.
-Its progress is told once for each order, never once a file: each telling reads the sealed secrets from the disk.
 A full copy and every look wait until that first list is whole: it then reads each file before a full copy does, so a change the watch missed after the full copy read a file still differs from the list at the next look.
 A task that makes or deletes whole project trees changes hundreds of thousands of files at once, so no part of a burst takes the main thread for longer the more files it holds.
 Each thread hands over at most `CHANGED_PER_MESSAGE` paths and sends the next only once the main thread read the last, since every message already there is read in the same turn.
 The main thread notes the named files for `WALK_SLICE_MS` a turn (`flush`, `src/core/standby/stream.ts`), and the wait before an act counts every file named before it.
+How each copy stands is told at once when its state changes, and how much waits or crossed at most every 250 ms, its last word included (`Telling`, `src/core/standby/telling.ts`): each telling is a message to every window and reads the sealed secrets from the disk, and a burst is noted in thousands of turns.
 Reading the files of one order gives the turn back after the same time (`sendBatch`, `turnTaker`): up to 2,000 removed files are read without once waiting for the disk.
 The changes waiting are found by their place in the list (`WaitingChanges`,
 `src/core/standby/waiting.ts`),
@@ -3007,6 +3008,8 @@ A link that expires with nothing paired stops the listener.
   reaches both;
   the home's other work has its turn between files,
   while the wait before an act and a full copy begun meanwhile still end with every file on the copy;
+  how much waits is told together while a burst is noted,
+  up to its last file;
   the home keeps no file of a change every copy has;
   a folder made again while its files' changes wait keeps them on every copy,
   with one copy or two,

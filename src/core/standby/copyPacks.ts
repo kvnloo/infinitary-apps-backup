@@ -50,8 +50,8 @@ export class CopySender {
       packs: boolean;
       /** The full copy's own folder, removed with it, where a larger file's clone waits while it crosses. */
       dir: string;
-      /** The files of one answered order, which the copy now holds as blobs. */
-      crossed: (files: CopyFile[]) => void;
+      /** A file the copy now holds as a blob. */
+      crossed: (file: CopyFile) => void;
       /** The copy was stopped, such as by Can run your first mate turned off there. */
       stopped: () => boolean;
     },
@@ -106,7 +106,7 @@ export class CopySender {
       await this.orders.run(async () => {
         this.going();
         await this.pieces(file, async (offset, length) => bytes.subarray(offset, offset + length));
-        this.way.crossed([file]);
+        this.way.crossed(file);
       });
       return;
     }
@@ -136,7 +136,7 @@ export class CopySender {
           },
         ]),
       );
-      this.way.crossed(pack.map(({ file }) => file));
+      for (const { file } of pack) this.way.crossed(file);
     });
   }
 
@@ -151,7 +151,7 @@ export class CopySender {
       if (copy.abs === null) {
         crossedAs(file, knownOf(Buffer.alloc(0)));
         await this.pieces(file, async () => Buffer.alloc(0));
-        this.way.crossed([file]);
+        this.way.crossed(file);
         return;
       }
       try {
@@ -169,7 +169,7 @@ export class CopySender {
       } finally {
         copy.done?.();
       }
-      this.way.crossed([file]);
+      this.way.crossed(file);
     });
   }
 
