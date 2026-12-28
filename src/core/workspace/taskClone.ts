@@ -135,14 +135,24 @@ export function syncTaskClone(
     const inside = copy ?? (await insideCopyOf(now.taskId));
     const apart = await bringHome(cwd, now, inside);
     const left = whole && inside ? leftInside(inside.id) : [];
-    if (left.length) throw new Error(unread(left));
+    if (left.length) throw new CopyHoldsUnreadFiles(left);
     return apart;
   });
 }
 
 const NAMED_UNREAD = 10;
-const unread = (names: readonly string[]) =>
-  `Git inside this task's container cannot read ${names.slice(0, NAMED_UNREAD).join(", ")}${names.length > NAMED_UNREAD ? ` and ${names.length - NAMED_UNREAD} more` : ""}, so the container stays with what is in it`;
+
+/** The copy inside holds files git there cannot read, so neither it nor its clone may go. */
+export class CopyHoldsUnreadFiles extends SaidError {
+  constructor(left: readonly string[]) {
+    const names = left.slice(0, NAMED_UNREAD).join(", ");
+    super(
+      saidPart("crewmateContainerUnread", {
+        names: left.length > NAMED_UNREAD ? `${names}, …` : names,
+      }),
+    );
+  }
+}
 
 /**
  * `syncTaskClone` for a caller that goes on to read the task's work from its

@@ -26,6 +26,7 @@ import { cloneSettingsDir } from "../workspace/cloneSettings";
 import { git } from "../workspace/git";
 import { configureInsideCopies, forgetInside, type InsideCopy } from "../workspace/insideCopy";
 import { bringTaskBranch, makeTaskClone, syncTaskClone } from "../workspace/taskClone";
+import { keptRefFor } from "../workspace/workspaceRefs";
 import { WorkspaceService } from "../workspace/workspaceService";
 import { inProcess } from "./containerDriver";
 import { DriverHost } from "./driverHost";
@@ -353,7 +354,11 @@ describe.skipIf(process.platform === "win32")("a working copy inside its contain
       const { repo, task, cwd } = await project();
       const here = environments();
       const { enter } = await here.open(task);
-      await run(enter, "echo b >closed.txt; chmod 000 closed.txt", cwd);
+      await run(
+        enter,
+        "git commit -q --allow-empty -m last; echo b >closed.txt; echo edit >open.txt; chmod 000 closed.txt",
+        cwd,
+      );
       const id = idNow();
       const named = "cannot read closed.txt, so";
       const workspace = new WorkspaceService(appPathsFor(join(root, "app")), { pool: false });
@@ -366,6 +371,11 @@ describe.skipIf(process.platform === "win32")("a working copy inside its contain
         outcome: "kept",
         reason: expect.stringContaining(named),
       });
+      // What git can read is saved all the same, as each close saves it.
+      const ref = keptRefFor(TASK);
+      expect(await git(repo, ["show", `${ref}:open.txt`])).toBe("edit");
+      expect(await git(repo, ["log", "-1", "--format=%s", `${ref}^`])).toBe("last");
+      expect(await workspace.taskWorkStatus(copy)).toMatchObject({ dirty: true });
       const folder = join(root, "tasks", TASK);
       await removeTaskLeftovers(
         folder,

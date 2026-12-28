@@ -1,6 +1,7 @@
 import type { ChangeFileStat } from "@shared/changeFileStat";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { checkFile } from "../knowledge/sources";
+import { CopyHoldsUnreadFiles } from "../workspace/taskClone";
 import { holdsUnmergedWork, type UnmergedWork } from "../workspace/unmergedWork";
 import type { KeptWork } from "../workspace/workspaceService";
 
@@ -109,7 +110,8 @@ export type ComputerCopiesSide = {
   take: (taskId: string, kept: KeptWork, repoDir: string) => Promise<void>;
   /**
    * Removes the copy, which holds no work beyond `kept` (the commit the
-   * home holds, or null for none): refuses with `CopyHoldsUnkeptWork`, or
+   * home holds, or null for none): refuses with `CopyHoldsUnkeptWork` or
+   * `CopyHoldsUnreadFiles`, or
    * over the link with that computer's words, when it does.
    */
   retire: (taskId: string, kept: string | null) => Promise<void>;
@@ -204,7 +206,8 @@ export async function retireCopy(
   try {
     await side.retire(taskId, kept?.sha ?? null);
   } catch (caught) {
-    if (caught instanceof CopyHoldsUnkeptWork) return { outcome: "kept", reason: caught.message };
+    if (caught instanceof CopyHoldsUnkeptWork || caught instanceof CopyHoldsUnreadFiles)
+      return { outcome: "kept", reason: caught.message };
     throw caught;
   }
   return { outcome: "removed", kept };
