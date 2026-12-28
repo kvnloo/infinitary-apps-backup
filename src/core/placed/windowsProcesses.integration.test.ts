@@ -412,6 +412,132 @@ describe.skipIf(!windows)("the Windows reading of programs", () => {
     }
   });
 
+  it("ends a detached Claude crewmate's client when the app is killed while keeping its command in the client's group", async () => {
+    // Issue 2715: a Windows Claude client starts detached so it can join the
+    // crew job, then joins an app-owned kill-on-close job with silent breakaway
+    // (`endWithApp`) via `leadShellGroup`. Killing the app must end the client
+    // while leaving a program the client started alive in the client's job.
+    const dir = scratchDir("infinitary-windows-end-with-app-");
+    const root = resolve(__dirname, "../../..");
+    const entry = join(dir, "standInLeadApp.ts");
+    const clientScript = join(dir, "client.js");
+    const childScript = join(dir, "child.js");
+    const readyFile = join(dir, "ready.json");
+    const childFile = join(dir, "child.pid");
+    writeFileSync(
+      childScript,
+      `require("node:fs").writeFileSync(${JSON.stringify(childFile)}, String(process.pid));setInterval(() => {}, 1000);`,
+    );
+    writeFileSync(
+      clientScript,
+      `process.stdin.once("data", () => { require("node:child_process").spawn(process.execPath, [${JSON.stringify(childScript)}], { detached: true, stdio: "ignore", windowsHide: true }); setInterval(() => {}, 1000); });`,
+    );
+    writeFileSync(
+      entry,
+      `import { spawn } from "node:child_process";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { leadShellGroup, ShellGroups } from ${JSON.stringify(resolve(__dirname, "./shellGroups.ts"))};
+import { windowsJobs } from ${JSON.stringify(resolve(__dirname, "./windowsProcesses.ts"))};
+const readyFile = process.argv[2] ?? "";
+const childFile = process.argv[3] ?? "";
+const clientScript = process.argv[4] ?? "";
+const shells = new ShellGroups();
+const client = spawn(process.execPath, [clientScript], {
+  detached: true,
+  stdio: ["pipe", "ignore", "ignore"],
+  windowsHide: true,
+});
+const pid = client.pid ?? 0;
+leadShellGroup(shells, "task", pid);
+const birth = shells.of(pid)?.started ?? "";
+client.stdin?.write("go\\n");
+const poll = setInterval(() => {
+  if (!existsSync(childFile)) return;
+  clearInterval(poll);
+  const childPid = Number(readFileSync(childFile, "utf8").trim());
+  windowsJobs.adopt(pid, birth);
+  writeFileSync(readyFile, JSON.stringify({ clientPid: pid, childPid, birth }));
+}, 50);
+setInterval(() => {}, 1000);
+`,
+    );
+    const outDir = join(dir, "app");
+    await build({
+      configFile: false,
+      logLevel: "silent",
+      root,
+      resolve: {
+        alias: { "@core": resolve(root, "src/core"), "@shared": resolve(root, "src/shared") },
+      },
+      ssr: { noExternal: true, target: "node" },
+      build: {
+        ssr: entry,
+        outDir,
+        emptyOutDir: false,
+        minify: false,
+        target: "node24",
+        rollupOptions: {
+          external: ["koffi"],
+          output: {
+            format: "es",
+            entryFileNames: "standInLeadApp.mjs",
+            paths: { koffi: pathToFileURL(createRequire(import.meta.url).resolve("koffi")).href },
+          },
+        },
+      },
+    });
+    const app = spawn(
+      process.execPath,
+      [join(outDir, "standInLeadApp.mjs"), readyFile, childFile, clientScript],
+      {
+        cwd: dir,
+        env: hostEnv(),
+        stdio: "ignore",
+        windowsHide: true,
+      },
+    );
+    children.push(app);
+    const alive = (pid: number) => {
+      try {
+        process.kill(pid, 0);
+        return true;
+      } catch {
+        return false;
+      }
+    };
+    let clientPid = 0;
+    let childPid = 0;
+    try {
+      await expect.poll(() => existsSync(readyFile), { timeout: 15_000 }).toBe(true);
+      const ready = JSON.parse(readFileSync(readyFile, "utf8")) as {
+        clientPid: number;
+        childPid: number;
+        birth: string;
+      };
+      clientPid = ready.clientPid;
+      childPid = ready.childPid;
+      expect(clientPid).toBeGreaterThan(0);
+      expect(childPid).toBeGreaterThan(0);
+      expect(alive(clientPid)).toBe(true);
+      expect(alive(childPid)).toBe(true);
+
+      const appExited = once(app, "exit");
+      app.kill();
+      await appExited;
+
+      // The app-owned kill-on-close job must end the detached client promptly.
+      await expect.poll(() => alive(clientPid), { timeout: 5_000 }).toBe(false);
+      // Silent breakaway kept the client's child out of the kill job and in the task job.
+      expect(alive(childPid)).toBe(true);
+      const reopened = new WindowsJobs();
+      expect(reopened.adopt(clientPid, ready.birth)).toBe(true);
+      expect(reopened.members()?.get(clientPid)).toContain(childPid);
+    } finally {
+      if (childPid && alive(childPid)) process.kill(childPid);
+      if (clientPid && alive(clientPid)) process.kill(clientPid);
+    }
+  });
+
   it("keeps a Pi shell's programs hidden, and stopping its command ends every program it started", async () => {
     const dir = scratchDir("infinitary-windows-stop-");
     writeProbe(dir);
