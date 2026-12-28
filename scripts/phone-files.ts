@@ -22,6 +22,8 @@ import { cloneOrCopy } from "./clone-or-copy.ts";
 import { errorLine } from "./github-errors.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const IS_COMMAND = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+const INSTALLING = IS_COMMAND && process.argv.includes("--install");
 
 /** The phone's generated files, as .gitignore lists them; the Tailscale notice stays committed. */
 export const PHONE_FILES = [
@@ -96,7 +98,10 @@ export function writtenPhoneFiles(root: string): string[] {
  */
 export function requirePhoneFileRuntime(script: "phone-files" | "generate-phone-scene"): void {
   if (!process.versions.electron) return;
-  const problem = `scripts/${script}.ts: unsupported runtime: Electron ${process.versions.electron}'s Node ${process.versions.node} rounds math differently and can produce different scene files than a phone build. Run node scripts/${script}.ts with plain Node.`;
+  const reason = `scripts/${script}.ts: unsupported runtime: Electron ${process.versions.electron}'s Node ${process.versions.node} rounds math differently and can produce different scene files than a phone build.`;
+  // The install handler owns the warning and recovery command; an error annotation would flag a successful step.
+  if (INSTALLING) throw new Error(reason);
+  const problem = `${reason} Run node scripts/${script}.ts with plain Node.`;
   console.error(errorLine(problem, { title: "Unsupported runtime" }));
   throw new Error(problem);
 }
@@ -260,17 +265,17 @@ export function phoneChange(root: string, from: string): { before: string; after
   return { before, after, paths };
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (IS_COMMAND) {
   if (process.argv.includes("--list")) process.stdout.write(writtenPhoneFiles(ROOT).map((path) => `${path}\0`).join(""));
   else if (process.env.INFINITARY_PHONE_FILES === "skip")
     console.log("INFINITARY_PHONE_FILES=skip: the phone's generated files are left as they are.");
-  else if (process.argv.includes("--install")) {
+  else if (INSTALLING) {
     try {
       writePhoneFiles();
     } catch (error) {
       // A failed generator has said why above; a failed git command says it only here.
-      console.warn(error instanceof Error ? error.message : String(error));
-      console.warn("The phone's generated files were not written. Run node scripts/phone-files.ts to write them before building a phone app.");
+      const reason = error instanceof Error ? error.message : String(error);
+      console.warn(`${reason}\nThe phone's generated files were not written. Run node scripts/phone-files.ts with plain Node before building a phone app.`);
     }
   } else if (!process.argv.includes("--if-none") || !writtenPhoneFiles(ROOT).length) writePhoneFiles();
 }

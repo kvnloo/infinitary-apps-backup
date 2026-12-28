@@ -138,10 +138,20 @@ describe("the phone's generated files", () => {
         const run = spawnSync(electronBinary(), ["scripts/phone-files.ts", ...args], {
           cwd: root,
           encoding: "utf8",
-          env: { ...process.env, ELECTRON_RUN_AS_NODE: "1", INFINITARY_PHONE_FILES: "" },
+          env: {
+            ...process.env,
+            ELECTRON_RUN_AS_NODE: "1",
+            INFINITARY_PHONE_FILES: "",
+            GITHUB_ACTIONS: "true",
+          },
         });
         expect(run.status).toBe(status);
-        expect(run.stderr).toContain("unsupported runtime: Electron");
+        if (status === 0) {
+          expect(run.stderr).not.toContain("::error");
+          expect(run.stderr.match(/unsupported runtime: Electron/g)).toHaveLength(1);
+        } else {
+          expect(run.stderr).toMatch(/^::error .*::.*unsupported runtime: Electron/m);
+        }
         expect(run.stderr).toContain("node scripts/phone-files.ts with plain Node");
         expect(writtenPhoneFiles(root).sort()).toEqual(paths);
         for (const [path, contents] of existing)
