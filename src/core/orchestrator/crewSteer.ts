@@ -9,8 +9,6 @@ import { said, saidLine } from "@shared/i18n/said";
 import { isTurnReferencedFile, ridingAndMore, type TurnFile } from "@shared/pictureSets";
 import { CREWMATE_TAB_VIA, type TASK_CARD_VIA } from "@shared/provenance";
 import type { CrewStop } from "@shared/tasks";
-import { THROUGH_THE_COMMAND } from "@shared/through";
-import { askedFromTheCommand } from "../askedFromTheCommand";
 import { keepFiles, keepImages } from "../attachments";
 import { seatTool } from "../axi/appToolWords";
 import { OrderTooLongError } from "../connection/orderFrame";
@@ -53,7 +51,7 @@ import { markNoticesRead } from "./priorityNotice";
 import { foldersBlock } from "./promptContext";
 import { noteSend } from "./repairConversations";
 import { reviewHandoffOf } from "./reportWakes";
-import { readTabLineSkills, tabLineThrough, withTabLineSkills } from "./servedSkills";
+import { readTabLineSkills, tabLineNow, tabLineThrough, withTabLineSkills } from "./servedSkills";
 import { describeStatus } from "./settleService";
 import { toldInCrewmateTabLine } from "./threadWords";
 import { moveWaitingCommands } from "./waitingCommands";
@@ -1711,21 +1709,15 @@ export class CrewSteer {
       const given = kept.length
         ? await crewmateFiles(this.core, taskId, textBlock, kept)
         : undefined;
-      const through = askedFromTheCommand() ? THROUGH_THE_COMMAND : undefined;
-      const reading = readTabLineSkills(this.core.tasks.get(taskId), {
-        words: text,
-        captainText: words,
-        through,
-      });
+      const line = tabLineNow(text, words);
+      const reading = readTabLineSkills(this.core.tasks.get(taskId), line);
       if (reading) await reading;
       await this.steerCrewmate(
         taskId,
         {
           facts: {
             kind: "crewmate-tab-line",
-            words: text,
-            captainText: words,
-            ...(through ? { through } : {}),
+            ...line,
             ...(notes ? { notes } : {}),
             ...(given ? { files: given } : {}),
           },

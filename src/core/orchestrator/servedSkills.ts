@@ -1,3 +1,5 @@
+import { THROUGH_THE_COMMAND } from "@shared/through";
+import { askedFromTheCommand } from "../askedFromTheCommand";
 import {
   type NamedSkill,
   namedSkillsText,
@@ -61,6 +63,13 @@ export function tabLineThrough(body: WakeBody): { through?: string } {
     : {};
 }
 
+type TabLineWords = Pick<TabLine, "words" | "captainText" | "through">;
+
+/** A Crewmate tab line the captain sends now, marked when their own command sent it. */
+export function tabLineNow(words: string, captainText: string): TabLineWords {
+  return { words, captainText, ...(askedFromTheCommand() ? { through: THROUGH_THE_COMMAND } : {}) };
+}
+
 /**
  * Reads the skills a Crewmate tab line names into its task's open session
  * before the line is queued, so the turn that serves it finds their text
@@ -71,10 +80,9 @@ export function tabLineThrough(body: WakeBody): { through?: string } {
  */
 export function readTabLineSkills(
   task: { skillPlace?: ServedSkillPlace; namedSkills?: NamedSkillReads } | undefined,
-  line: { words: string; captainText: string; through: string | undefined },
+  line: TabLineWords,
 ): Promise<void> | undefined {
-  const { through, ...words } = line;
-  const named = tabLineSkills({ ...words, ...(through ? { through } : {}) });
+  const named = tabLineSkills(line);
   const place = task?.skillPlace;
   if (!task || !place || named.length === 0) return undefined;
   return readNamedSkills(undefined, named, place).then((read) => {
