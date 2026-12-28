@@ -435,4 +435,203 @@ describe("many files named at once, and named again", () => {
     expect(one.asks.filter((ask) => ask === STANDBY_FULL_ORDER)).toHaveLength(1);
     expect(recordDigest(copyOf(one))).toEqual(recordDigest(at.userData));
   });
+
+  /** Files of one folder as a copy knows them, and what each says once the folder was removed and made again: some new, some as before, one not there again, one more. */
+  function world(at: Home) {
+    const files = evidence(at, 40);
+    return {
+      files,
+      /** The folder goes and is made again, and the watch names both, before any copy is sent either. */
+      removeAndMakeAgain: (s: ReturnType<typeof stream>["s"]) => {
+        const folder = `${KEPT}/world`;
+        rmSync(join(at.userData, ...folder.split("/")), { recursive: true });
+        named(at, ...files, folder);
+        s.flush();
+        const again = files.slice(1).map((path, index) => {
+          const before = `export const n = ${index + 1};\n`;
+          return write(at, path, index % 2 ? before : `${before}// again\n`);
+        });
+        again.push(write(at, `${folder}/more.ts`, "export const more = true;\n"));
+        named(at, folder, ...again);
+        s.flush();
+      },
+    };
+  }
+  const fullCopies = (there: Computer) => ordersOf(there, STANDBY_FULL_ORDER).length;
+
+  it("a folder removed and made again while its files' changes wait for the only copy, away, is whole there once it is back", async () => {
+    const at = home();
+    const { removeAndMakeAgain } = world(at);
+    const one = computer("one");
+    unwatched();
+    const { s, state, reach } = stream(at, [one]);
+    s.start();
+    s.name("one", true);
+    await until(() => state("one")?.state === "in-sync", "in sync");
+    reach(one, false);
+    await until(() => state("one")?.state === "away", "away");
+    removeAndMakeAgain(s);
+    reach(one, true);
+    await until(() => state("one")?.state === "in-sync", "in sync after it came back");
+    expect(recordDigest(copyOf(one))).toEqual(recordDigest(at.userData));
+    expect(fullCopies(one)).toBe(1);
+  });
+
+  it("a folder removed and made again while its files' changes wait is whole on the copy in reach and on the one away", async () => {
+    const at = home();
+    const { removeAndMakeAgain } = world(at);
+    const one = computer("one");
+    const two = computer("two");
+    unwatched();
+    const { s, state, reach } = stream(at, [one, two]);
+    s.start();
+    s.name("one", true);
+    s.name("two", true);
+    const both = () => state("one")?.state === "in-sync" && state("two")?.state === "in-sync";
+    await until(both, "both in sync");
+    reach(one, false);
+    await until(() => state("one")?.state === "away", "one away");
+    for (const round of ["first", "second"]) {
+      removeAndMakeAgain(s);
+      await until(() => state("two")?.state === "in-sync", `two in sync, ${round} time`);
+      expect(recordDigest(copyOf(two))).toEqual(recordDigest(at.userData));
+    }
+    reach(one, true);
+    await until(both, "both in sync after one came back");
+    expect(recordDigest(copyOf(one))).toEqual(recordDigest(at.userData));
+    expect([fullCopies(one), fullCopies(two)]).toEqual([1, 1]);
+  });
+
+  it("a folder removed and made again while a full copy that read it is on its way is whole on the copy", async () => {
+    const at = home();
+    const { removeAndMakeAgain } = world(at);
+    const one = computer("one");
+    unwatched();
+    const { s, state } = stream(at, [one]);
+    s.start();
+    let release = () => {};
+    one.onOrder = (channel) => {
+      if (channel === STANDBY_FULL_ORDER) release = holdBack(one);
+    };
+    s.name("one", true);
+    await until(() => fullCopies(one) === 1, "the full copy read");
+    one.onOrder = undefined;
+    removeAndMakeAgain(s);
+    release();
+    await until(() => state("one")?.state === "in-sync", "in sync");
+    expect(recordDigest(copyOf(one))).toEqual(recordDigest(at.userData));
+    expect(fullCopies(one)).toBe(1);
+  });
+
+  it.each([
+    { holds: "files", failed: false, copies: 1 },
+    { holds: "nothing", failed: false, copies: 1 },
+    { holds: "nothing", failed: true, copies: 1 },
+    // After a failed order the home no longer knows what the copy holds, so the file stays there, the folder's files do not fit, and a full copy brings them.
+    { holds: "files", failed: true, copies: 2 },
+  ])(
+    "a folder with $holds in it that took a file's name while the copy was away reaches it, an order failed before: $failed",
+    async ({ holds, failed, copies }) => {
+      const at = home();
+      const path = write(at, `${KEPT}/notes`, "a file first\n");
+      const other = write(at, `${KEPT}/other.txt`, "0");
+      const one = computer("one");
+      unwatched();
+      const { s, state, reach } = stream(at, [one]);
+      s.start();
+      s.name("one", true);
+      await until(() => state("one")?.state === "in-sync", "in sync");
+      if (failed) {
+        one.failing = true;
+        write(at, other, "1");
+        named(at, other);
+        s.flush();
+        await until(() => one.asks.length > 0 && state("one")?.state !== "in-sync", "the failure");
+      }
+      reach(one, false);
+      await until(() => state("one")?.state === "away", "away");
+      one.failing = false;
+      const abs = join(at.userData, ...path.split("/"));
+      rmSync(abs);
+      named(at, path);
+      s.flush();
+      mkdirSync(abs);
+      named(at, path);
+      if (holds === "files") named(at, write(at, `${path}/page.md`, "a page\n"));
+      s.flush();
+      reach(one, true);
+      await until(() => state("one")?.state === "in-sync", "in sync after it came back");
+      expect(recordDigest(copyOf(one))).toEqual(recordDigest(at.userData));
+      expect(fullCopies(one)).toBe(copies);
+    },
+  );
+  /** A copy away while the home saves `saves` times, each kept in a file of its own until the copy is back. */
+  async function longAway(saves: number) {
+    const at = home();
+    const one = computer("one");
+    unwatched();
+    const running = stream(at, [one]);
+    const { s, stagingDir, state, reach } = running;
+    s.start();
+    s.name("one", true);
+    await until(() => state("one")?.state === "in-sync", "in sync");
+    reach(one, false);
+    await until(() => state("one")?.state === "away", "away");
+    const save = (text: string) => {
+      at.knowledge.prepare("INSERT INTO notes (text) VALUES (?)").run(text);
+      s.flush();
+    };
+    const log = join(stagingDir, "log");
+    for (let note = 0; note < saves; note++) save(`note ${note}`);
+    expect(readdirSync(log)).toHaveLength(saves);
+    /** The files of saves the home no longer waits to send, still on its disk. */
+    const leaving = () =>
+      readdirSync(stagingDir)
+        .filter((name) => name.startsWith("going-"))
+        .flatMap((name) => readdirSync(join(stagingDir, name)));
+    return { at, one, ...running, save, log, leaving };
+  }
+
+  it("taking a copy long away off the list removes none of its saves' kept files in that turn, and all of them in the end", async () => {
+    const { s, stagingDir, log, leaving } = await longAway(300);
+    s.name("one", false);
+    expect(existsSync(log)).toBe(false);
+    expect(leaving()).toHaveLength(300);
+    await until(() => readdirSync(stagingDir).length === 0, "every kept file gone");
+  });
+
+  it("a stream that begins again removes none of the last one's kept files in that turn, and keeps its own under the same numbers", async () => {
+    const { at, one, s, stagingDir, state, reach, save, log, leaving } = await longAway(300);
+    // The next save finds no room for its file, so every copy takes a full copy of a new stream.
+    const newest = Math.max(...readdirSync(log).map(Number));
+    mkdirSync(join(log, `${newest + 1}`));
+    save("one that could not be kept");
+    expect(readdirSync(log)).toEqual([]);
+    expect(leaving()).toHaveLength(301);
+    save("the first of the new stream");
+    expect(readdirSync(log)).toEqual(["1"]);
+    await until(
+      () => !readdirSync(stagingDir).some((name) => name.startsWith("going-")),
+      "the last ones gone",
+    );
+    expect(readdirSync(log)).toEqual(["1"]);
+    reach(one, true);
+    await until(() => state("one")?.state === "in-sync", "in sync");
+    expect(fullCopies(one)).toBe(2);
+    expect(recordDigest(copyOf(one))).toEqual(recordDigest(at.userData));
+    s.name("one", false);
+    await until(() => readdirSync(stagingDir).length === 0, "nothing kept");
+  });
+
+  it("a home that starts with no copy named removes the kept files the last one was stopped over", async () => {
+    const at = home();
+    unwatched();
+    const { s, stagingDir } = stream(at, []);
+    for (const folder of ["going-1", "log"]) {
+      mkdirSync(join(stagingDir, folder), { recursive: true });
+      for (let seq = 1; seq <= 3; seq++) writeFileSync(join(stagingDir, folder, `${seq}`), "x");
+    }
+    s.start();
+    await until(() => readdirSync(stagingDir).length === 0, "what the last one left gone");
+  });
 });

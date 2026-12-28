@@ -54,6 +54,8 @@ import { hostPlatform } from "../platform";
 import { privateCopyApart } from "../storage/privateCopyApart";
 import type { LogFolding } from "../storage/sqliteThread";
 import { type CopyFile, CopySender, CopyStopped } from "./copyPacks";
+import { type FileFacts, factsOf, isEmptyFolder, looksLikeDatabase } from "./fileFacts";
+import { FoldersLeaving } from "./foldersLeaving";
 import { packPages } from "./keeper";
 import { Endings, type Known, knownFile } from "./known";
 import { type PagesChange, type PagesDatabase, StandbyLogs } from "./logs";
@@ -197,12 +199,16 @@ export function keepCopyOnLeaving(userData: string, deviceId: string): void {
   writePrivate(file, `${JSON.stringify(standbys, null, 2)}\n`);
 }
 
+/** Every folder this side keeps in `stagingDir`: the changes' kept files, and what it copies a file into before it sends it. */
+const STAGED = ["log", "now", "db", "full"];
+
 export class StandbyStream {
   private stream = randomUUID();
   private seq = 0;
   private readonly waiting = new WaitingChanges();
   /** The rest of what a letting go left goes next turn. */
   private trimming = false;
+  private readonly foldersLeaving: FoldersLeaving;
   /** A full copy's size as last measured: the most the home keeps of the stream. */
   private recordBytes = 0;
   private readonly logs: StandbyLogs;
@@ -263,6 +269,7 @@ export class StandbyStream {
   private readonly leaving = new Map<string, Follower>();
 
   constructor(private readonly host: StandbyStreamHost) {
+    this.foldersLeaving = new FoldersLeaving(host.stagingDir, host.log);
     this.logs = new StandbyLogs({
       abs: (path) => this.abs(path),
       readSoon: () => this.schedule(),
@@ -344,6 +351,8 @@ export class StandbyStream {
       );
     }
     for (const deviceId of standbys.dropping) void this.dropThere(deviceId);
+    // With none named, no stream begins here to sweep what the last one left on its way out.
+    if (!this.active) this.clearStaging();
     this.emit();
   }
 
@@ -653,8 +662,8 @@ export class StandbyStream {
   private activate(): void {
     if (this.active || this.disposed) return;
     this.active = true;
-    rmSync(this.host.stagingDir, { recursive: true, force: true });
-    mkdirSync(join(this.host.stagingDir, "log"), { recursive: true, mode: 0o700 });
+    this.clearStaging();
+    this.makeLog();
     this.stream = randomUUID();
     this.seq = 0;
     // The stream starts at each log's end: a copy starts from a full copy taken then.
@@ -710,7 +719,27 @@ export class StandbyStream {
     this.logs.giveBack();
     this.waiting.clear();
     this.noted.clear();
-    rmSync(this.host.stagingDir, { recursive: true, force: true });
+    this.clearStaging();
+  }
+
+  /** One of the staging folders goes, its name free at once. */
+  private setAside(name: string): void {
+    try {
+      this.foldersLeaving.take(name);
+    } catch {
+      // Windows moves no folder a program has a file open in. It may not stay: the next stream keeps its own files under the same names.
+      rmSync(join(this.host.stagingDir, name), { recursive: true, force: true });
+    }
+  }
+
+  /** Everything the stream staged goes, and any folder a stop left on its way out. */
+  private clearStaging(): void {
+    this.foldersLeaving.sweep();
+    for (const name of STAGED) this.setAside(name);
+  }
+
+  private makeLog(): void {
+    mkdirSync(join(this.host.stagingDir, "log"), { recursive: true, mode: 0o700 });
   }
 
   private abs(path: string): string {
@@ -738,6 +767,7 @@ export class StandbyStream {
     const seq = this.seq + 1;
     const packed = packPages(pages);
     try {
+      this.makeLog();
       writeFileSync(join(this.host.stagingDir, "log", `${seq}`), packed, { mode: 0o600 });
     } catch (error) {
       // A change that cannot be kept cannot be sent: every copy takes a full copy instead.
@@ -765,16 +795,14 @@ export class StandbyStream {
     this.trim();
   }
 
-  private removeKept(seq: number): void {
-    rmSync(join(this.host.stagingDir, "log", `${seq}`), { force: true });
-  }
-
   /** Lets go of changes every copy has, and of the oldest once more than a full copy is kept. */
   private trim(): void {
     const acks = [...this.followers.values()].map((follower) => follower.ack ?? -1);
     const lowest = acks.length ? Math.min(...acks) : this.seq;
     const most = Math.max(this.recordBytes, PIECE);
-    if (!this.waiting.letGo(lowest, most, (seq) => this.removeKept(seq)) || this.trimming) return;
+    const removeKept = (seq: number) =>
+      rmSync(join(this.host.stagingDir, "log", `${seq}`), { force: true });
+    if (!this.waiting.letGo(lowest, most, removeKept) || this.trimming) return;
     this.trimming = true;
     setImmediate(() => {
       this.trimming = false;
@@ -784,7 +812,13 @@ export class StandbyStream {
 
   /** A log read part way was lost: a new stream, and every copy takes a full copy. */
   private restartStream(): void {
-    this.waiting.clear((seq) => this.removeKept(seq));
+    this.waiting.clear();
+    this.setAside("log");
+    try {
+      this.makeLog();
+    } catch {
+      // No room on the disk: `keepPages` makes it with the first change there is room for.
+    }
     this.noted.clear();
     this.stream = randomUUID();
     this.seq = 0;
@@ -963,7 +997,7 @@ export class StandbyStream {
     this.watchLogs();
     for (const db of this.host.pagesDatabases()) this.readLog(db, true);
     const pages = new Set(this.pagesPaths());
-    // Read after each change is kept, and before it is sent: the copy gets the file as it is then or later.
+    // Each file is read here before it is sent, so the copy gets it as a look is told it is, or later.
     const seen: SeenFile[] = [];
     const since = performance.now();
     for (const path of this.dirty) {
@@ -1331,6 +1365,13 @@ export class StandbyStream {
       sentNow.set(entry.path, null);
       return { kind: "gone", ...base };
     };
+    // A folder removed and made again before its removal is sent: its files'
+    // own changes bring what it holds, some numbered before this one, and a
+    // removal now would take them from the copy. A plain file the copy still
+    // holds here goes; one this home cannot know of keeps the folder's files
+    // from fitting, and such a copy asks for a full one.
+    if (facts?.kind === "folder" && !follower.sent.has(entry.path) && !isEmptyFolder(abs))
+      return null;
     if (facts?.kind !== "file") return gone();
     const size = facts.size;
     if (looksLikeDatabase(abs)) {
@@ -1741,16 +1782,6 @@ export function fullParts<T extends { size: number }>(files: readonly T[]): T[][
   return parts;
 }
 
-/**
- * Whether a file is a database by its name or the files SQLite keeps beside
- * it, without opening it: a plain read of a database file in a process that
- * holds it would drop SQLite's locks there.
- */
-function looksLikeDatabase(abs: string): boolean {
-  if (/\.(db|sqlite|sqlite3)$/.test(abs)) return true;
-  return DATABASE_SIDECARS.some((suffix) => existsSync(`${abs}${suffix}`));
-}
-
 function unpackToWire(packed: Buffer, pageSize: number): { pgno: number; data: string }[] {
   const pages: { pgno: number; data: string }[] = [];
   for (let at = 0; at + 4 + pageSize <= packed.length; at += 4 + pageSize)
@@ -1759,24 +1790,4 @@ function unpackToWire(packed: Buffer, pageSize: number): { pgno: number; data: s
       data: packed.subarray(at + 4, at + 4 + pageSize).toString("base64"),
     });
   return pages;
-}
-
-type FileFacts = {
-  kind: "file" | "folder" | "other";
-  size: number;
-  mtimeMs: number;
-  ctimeMs: number;
-};
-
-/** What stands at a path itself, a link never followed; null for nothing. */
-function factsOf(abs: string): FileFacts | null {
-  try {
-    // A name gone is no error here: a deleted tree names hundreds of thousands, and each error costs a stack.
-    const facts = lstatSync(abs, { throwIfNoEntry: false });
-    if (!facts) return null;
-    const kind = facts.isFile() ? "file" : facts.isDirectory() ? "folder" : "other";
-    return { kind, size: facts.size, mtimeMs: facts.mtimeMs, ctimeMs: facts.ctimeMs };
-  } catch {
-    return null;
-  }
 }

@@ -522,7 +522,6 @@ function crewFolders(at: Home, tasks: number): number {
   return files;
 }
 
-/** Each order of `channel` the computer heard, as it was asked. */
 /**
  * INF-7300: starting to keep a copy, at every start of a home that names
  * one, and a full copy's size before one was measured, listed the whole

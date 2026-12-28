@@ -116,9 +116,8 @@ export class WaitingChanges {
     return more;
   }
 
-  /** Lets go of everything, for a stream that begins again at its first number: every kept file goes, as the new stream keeps its own under the same numbers. */
-  clear(file?: (seq: number) => void): void {
-    if (file) for (const change of this.after(-1)) if (change.kind === "pages") file(change.seq);
+  /** Lets go of everything, for a stream that begins again at its first number; the stream takes the kept files away itself. */
+  clear(): void {
     this.list = [];
     this.first = 0;
     this.kept = 0;

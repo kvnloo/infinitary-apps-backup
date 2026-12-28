@@ -127,15 +127,13 @@ describe("the changes waiting for a copy", () => {
     expect([waiting.length, waiting.bytes, waiting.oldest]).toEqual([0, 0, undefined]);
   });
 
-  it("begins again at the first number with nothing carried, and names every kept file it had", () => {
+  it("begins again at the first number with nothing waiting and nothing carried", () => {
     const waiting = new WaitingChanges();
     waiting.push(pages(1, 10));
     waiting.push(touch(2, "a"));
     waiting.push(pages(3, 10));
     waiting.give(1);
-    const removed: number[] = [];
-    waiting.clear((seq) => removed.push(seq));
-    expect(removed).toEqual([1, 3]);
+    waiting.clear();
     expect([waiting.length, waiting.bytes, waiting.carries("a")]).toEqual([0, 0, false]);
     waiting.push(touch(1, "a"));
     expect(waiting.carries("a")).toBe(true);

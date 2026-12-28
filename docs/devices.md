@@ -1711,7 +1711,16 @@ modification time and change time,
 once it had stood so for two seconds (`SAME_TICK_MS`),
 since a write within one tick of the disk's clock keeps all three.
 A named log of another database is always a change, since the database's own file stands still while its log grows.
+A folder removed and made again before its removal is sent has its files' changes waiting too, some of them ahead of its own.
+Those bring what it holds,
+so a removal is sent for a folder's path only while no folder stands there or an empty one,
+or while the copy still holds a plain file of that name (`fileChange`).
 The home keeps the changes on its own disk, in `standby-stream/` beside the record and never part of it, until every copy has them, but never more than a full copy's size.
+A copy long away leaves one file there for each save it missed,
+so when the stream begins again or ends,
+the folder that holds them is moved aside at once and removed a few files at a time (`FoldersLeaving`,
+`src/core/standby/foldersLeaving.ts`),
+and the home's next start removes what a stop left of it.
 
 ### A full copy
 
@@ -2980,7 +2989,7 @@ A link that expires with nothing paired stops the listener.
   and a bounded check that a look finds exactly the files that differ from what was last known,
   for every case of two files each gone or in one of three readings at the listing and at the look,
   the first with or without a reading the home sent between.
-- `src/core/standby/standby.test.ts`,
+- `src/core/standby/manyFiles.test.ts`,
   "many files named at once,
   and named again":
   a file named again and again while a copy waits is one change,
@@ -2995,7 +3004,14 @@ A link that expires with nothing paired stops the listener.
   reaches both;
   the home's other work has its turn between files,
   while the wait before an act and a full copy begun meanwhile still end with every file on the copy;
-  and the home keeps no file of a change every copy has.
+  the home keeps no file of a change every copy has;
+  a folder made again while its files' changes wait keeps them on every copy,
+  with one copy or two,
+  and with a full copy under way,
+  as does one that took a file's name;
+  and the saves kept for a copy long away are not removed in the turn that takes it off the list or begins the stream again,
+  while all of them go in the end,
+  after a stop halfway too.
 - `src/core/standby/waiting.test.ts`:
   the changes waiting read as a plain list would after every step of adding,
   giving and letting go,

@@ -1,4 +1,4 @@
-import { createHash, randomUUID } from "node:crypto";
+import { createHash } from "node:crypto";
 import {
   closeSync,
   existsSync,
@@ -6,7 +6,6 @@ import {
   ftruncateSync,
   mkdirSync,
   openSync,
-  readdirSync,
   readFileSync,
   renameSync,
   rmSync,
@@ -43,7 +42,7 @@ import { lstat, mkdir, readdir, rm, rmdir } from "../plainFs";
 import { privateCopy } from "../storage/privateCopy";
 import { privateCopyApart } from "../storage/privateCopyApart";
 import { CopyAccess } from "./copyAccess";
-import { removeTree } from "./removeTree";
+import { FoldersLeaving } from "./foldersLeaving";
 
 /** The folder in the work folder where a computer keeps its copy of the first mate's record. */
 export const STANDBY_DIR = "standby";
@@ -59,8 +58,6 @@ const FULL_FILE = "full.json";
 const BLOBS = "blobs";
 const INCOMING = "incoming";
 const OLD_COPY = "copy-old";
-/** What each folder on its way out is named, before a name of its own: a restart removes any left. */
-const GOING = "going-";
 
 const stateSchema = z.object({
   version: z.literal(1),
@@ -166,8 +163,7 @@ export class StandbyKeeper {
   private attempt = 0;
   /** Every blob the home named or sent since its last hello: a full copy needs no other. */
   private readonly named = new Set<string>();
-  /** Folders being removed, one after another, while orders go on. */
-  private going: Promise<void> = Promise.resolve();
+  private readonly foldersLeaving: FoldersLeaving;
   /**
    * Set by a drop until the home's next hello. A home from before keeps
    * sending a stopped copy's pieces, packs and full parts after its drop,
@@ -179,9 +175,10 @@ export class StandbyKeeper {
 
   constructor(private readonly options: StandbyKeeperOptions) {
     this.dir = join(options.workDir, STANDBY_DIR);
+    this.foldersLeaving = new FoldersLeaving(this.dir, options.log);
     this.access = options.access ?? new CopyAccess();
     this.recover();
-    this.sweepLeft();
+    this.foldersLeaving.sweep();
     // Ahead of every order and other reader: a sign-in is no part of a copy (`signInStays`).
     void this.inTurn(async () => {
       for (const folder of [STANDBY_COPY, INCOMING])
@@ -242,9 +239,10 @@ export class StandbyKeeper {
           // What says a copy is here goes first: a drop cut short leaves none that reads as whole.
           for (const file of [STATE_FILE, HOME_FILE, REDO_FILE, FULL_FILE])
             rmSync(this.at(file), { force: true });
-          for (const folder of [STANDBY_COPY, OLD_COPY, INCOMING, BLOBS]) this.setAside(folder);
+          for (const folder of [STANDBY_COPY, OLD_COPY, INCOMING, BLOBS])
+            this.foldersLeaving.take(folder);
           this.forget();
-          await this.going;
+          await this.foldersLeaving.gone();
           await rm(this.dir, { recursive: true, force: true });
           this.tell("dropped");
           return { dropped: had };
@@ -288,36 +286,6 @@ export class StandbyKeeper {
     this.trusted.clear();
     this.placed.clear();
     this.named.clear();
-  }
-
-  /**
-   * Takes one of the copy's folders out of the way at once and removes it
-   * while orders go on: a large record's folder takes a minute to remove, and
-   * the home drops a computer that misses its ping meanwhile.
-   */
-  private setAside(folder: string): void {
-    if (!existsSync(this.at(folder))) return;
-    const aside = this.at(`${GOING}${randomUUID()}`);
-    renameSync(this.at(folder), aside);
-    this.removeAside(aside);
-  }
-
-  private removeAside(dir: string): void {
-    this.going = this.going
-      .then(() => removeTree(dir))
-      .catch((error: unknown) => {
-        // i18n-exempt: a developer log line.
-        this.options.log(
-          `could not remove ${dir}, tried again at the next start: ${String(error)}`,
-        );
-      });
-  }
-
-  /** Removes the folders a stop left on their way out. */
-  private sweepLeft(): void {
-    if (!existsSync(this.dir)) return;
-    for (const name of readdirSync(this.dir))
-      if (name.startsWith(GOING)) this.removeAside(this.at(name));
   }
 
   private copyPath(path: string): string {
@@ -527,7 +495,7 @@ export class StandbyKeeper {
       // A list that filled its last order said nothing of its end (`lacks`).
       await this.pruneBlobs();
       // Files another run of the app put there: nothing vouches for their bytes.
-      if (this.placed.size === 0) this.setAside(INCOMING);
+      if (this.placed.size === 0) this.foldersLeaving.take(INCOMING);
       await mkdir(this.at(INCOMING), { recursive: true, mode: 0o700 });
       this.attempt += 1;
       this.incoming = { stream: order.stream, part: 0 };
@@ -617,15 +585,15 @@ export class StandbyKeeper {
     const copy = this.at(STANDBY_COPY);
     if (existsSync(incoming)) {
       if (existsSync(copy)) {
-        this.setAside(OLD_COPY);
+        this.foldersLeaving.take(OLD_COPY);
         renameSync(copy, this.at(OLD_COPY));
       }
       renameSync(incoming, copy);
     }
     rmSync(this.at(REDO_FILE), { force: true });
     this.writeState(marked);
-    this.setAside(OLD_COPY);
-    this.setAside(BLOBS);
+    this.foldersLeaving.take(OLD_COPY);
+    this.foldersLeaving.take(BLOBS);
     rmSync(this.at(FULL_FILE), { force: true });
     this.forget();
   }
