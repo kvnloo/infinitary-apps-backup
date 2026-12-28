@@ -91,5 +91,6 @@ describe("the Mistral key prompt", () => {
   it("says them in German for a person who reads German", () => {
     setCurrentLanguage("de");
     expect(draw()).toContain("Füge deinen Mistral-API-Schlüssel ein.");
+    expect(draw()).not.toContain("Enter Mistral API key");
   });
 });

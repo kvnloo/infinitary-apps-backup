@@ -631,17 +631,18 @@ export function AuthPromptPanel({
   // Pi words its key prompt in English; Mistral's has the app's own words,
   // in the person's language (issue #692).
   const pastedKey = prompt.kind === "secret" && entry?.id === MISTRAL_PROVIDER_ID;
+  const words = ways
+    ? m.accountsConnectHow({ provider: entry.name })
+    : pastedKey && entry
+      ? m.accountsConnectPasteKey({ provider: entry.name })
+      : prompt.message;
   return (
     <div
       className="fm-connect-aside"
       style={{ display: "flex", flexDirection: "column", gap: 10, paddingTop: 4 }}
     >
       <div style={{ fontSize: "var(--text-sm)", color: "var(--fg-1)" }}>
-        {ways
-          ? m.accountsConnectHow({ provider: entry.name })
-          : pastedKey && entry
-            ? m.accountsConnectPasteKey({ provider: entry.name })
-            : prompt.message}
+        {words}
       </div>
       {keyWhere && entry && (
         <div data-connect-key-where="" style={{ fontSize: "var(--text-sm)", color: "var(--fg-2)" }}>
@@ -678,7 +679,7 @@ export function AuthPromptPanel({
               type={prompt.kind === "secret" ? "password" : "text"}
               value={promptValue}
               placeholder={prompt.placeholder ?? ""}
-              aria-label={prompt.message}
+              aria-label={words}
               onChange={(event) => onPromptValue(event.target.value)}
               autoFocus
             />
