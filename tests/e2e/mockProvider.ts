@@ -55,14 +55,7 @@ import {
   type ServedTurn,
   scriptedResponseInput,
 } from "./providerRequest";
-import {
-  asScripted,
-  commandStillRuns,
-  newestAnsweredCall,
-  scriptedCallId,
-  slowCommandLine,
-  WAIT_LINE,
-} from "./scriptedView";
+import { asScripted, newestAnsweredCall, scriptedCallId, slowCommandStep } from "./scriptedView";
 import { asServed, commandCall, servedToolName } from "./servedCalls";
 import { starterFor } from "./starters";
 
@@ -552,6 +545,8 @@ export type MockProviderServer = {
     input: ServedSegment,
     calls: ScriptedCall[],
   ) => { outcome: () => ScriptedTurnOutcome };
+  /** Whether the app tells a running turn within seconds that a job of its ended (`SHORT_TICK`); its launch says so. */
+  tellsJobsInTurn: (soon: boolean) => void;
   close: () => Promise<void>;
 };
 
@@ -579,6 +574,7 @@ export async function startMockProvider(
   let requestCount = 0;
   const standIn = randomUUID().slice(0, 8);
   let failFirstmate = false;
+  let jobsToldInTurn = false;
   let cardFetchProbeHits = 0;
   const received: { body: string; headers: IncomingHttpHeaders; replyCheck: boolean }[] = [];
   const recorders = new Set<(body: string) => void>();
@@ -1133,11 +1129,14 @@ export async function startMockProvider(
           return;
         }
 
-        const slow =
-          slowCommandLine(rawBody) ?? (commandStillRuns(rawBody) ? WAIT_LINE : undefined);
+        const slow = slowCommandStep(rawBody, jobsToldInTurn);
         const followUp = slow && commandCall(rawBody, slow);
         if (followUp) {
           streamToolCalls([followUp], true);
+          return;
+        }
+        if (slow === "") {
+          streamText("");
           return;
         }
         const rest = unsent.get(newestAnsweredCall(rawBody) ?? "");
@@ -1545,6 +1544,9 @@ export async function startMockProvider(
     },
     failFirstmate: (fail) => {
       failFirstmate = fail;
+    },
+    tellsJobsInTurn: (soon) => {
+      jobsToldInTurn = soon;
     },
     requestBodies: () => received.filter((entry) => !entry.replyCheck).map(({ body }) => body),
     allRequestBodies: () => received.map(({ body }) => body),

@@ -87,12 +87,23 @@ export function commandStillRuns(body: string): boolean {
   return request !== undefined && slowCommands(request).running;
 }
 
-/**
- * The line that keeps a turn open while such a command runs, shorter than the
- * shell's own limit. The app brings the command's end into a running turn on
- * its tick.
- */
+/** The line that keeps a turn open while such a command runs, shorter than the shell's own limit. */
 export const WAIT_LINE = "sleep 2 # until the command above has ended";
+
+/**
+ * What the stand-in does before it asks a script about a request with a slow
+ * command: run this line, or, for "", end the turn without a word.
+ *
+ * The app tells a running turn of a job's end on its tick, and a crewmate
+ * between turns at once, in a turn of its own. So a turn waits for a moved
+ * command only where the tick is short (`jobsToldInTurn`): on the usual one it
+ * would hold the crewmate's report and cards for up to a minute.
+ */
+export function slowCommandStep(body: string, jobsToldInTurn: boolean): string | undefined {
+  const line = slowCommandLine(body);
+  if (line !== undefined || !commandStillRuns(body)) return line;
+  return jobsToldInTurn ? WAIT_LINE : "";
+}
 
 /** The newest call a script made that has its result: the one a batch sent one by one goes on from. */
 export function newestAnsweredCall(body: string): string | undefined {

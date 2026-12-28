@@ -644,6 +644,7 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
     if (!mockProvider) {
       mockProvider = await startMockProvider({ scenarios: options.scenarios });
     }
+    mockProvider.tellsJobsInTurn(options.env?.INFINITARY_TICK_PERIOD_MS !== undefined);
     seedMockModelCatalog(userDataDir, (options.modelsJson ?? mockModelsJson)(mockProvider.port));
   }
 
