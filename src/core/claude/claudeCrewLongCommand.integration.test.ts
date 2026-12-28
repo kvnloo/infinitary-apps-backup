@@ -84,11 +84,26 @@ describe.skipIf(process.platform !== "win32")("a Claude crewmate's long command 
       `echo "ran \${#filler}"`,
     ].join("\n");
 
+    const heredocCommand = "cat > /dev/null; cat <<'EOF'\nfrom the heredoc\nEOF\necho after it";
+
     api.answer((request, res) => {
-      if (request.n > 1) return answerText(request, res, "Aye.");
-      beginAnthropicStream(res, 42, request.n);
-      writeAnthropicToolUse(res, 0, { id: "toolu_long", name: "Bash", args: { command } });
-      finishAnthropicStream(res, "tool_use", 7);
+      if (request.n === 1) {
+        beginAnthropicStream(res, 42, request.n);
+        writeAnthropicToolUse(res, 0, { id: "toolu_long", name: "Bash", args: { command } });
+        finishAnthropicStream(res, "tool_use", 7);
+        return;
+      }
+      if (request.n === 2) {
+        beginAnthropicStream(res, 42, request.n);
+        writeAnthropicToolUse(res, 0, {
+          id: "toolu_heredoc",
+          name: "Bash",
+          args: { command: heredocCommand, timeout: 10_000 },
+        });
+        finishAnthropicStream(res, "tool_use", 7);
+        return;
+      }
+      return answerText(request, res, "Aye.");
     });
 
     // The crew job a running app holds: the command stays under its memory ceiling.
@@ -166,6 +181,9 @@ describe.skipIf(process.platform !== "win32")("a Claude crewmate's long command 
         await session.prompt("Run it.");
         const results = JSON.stringify(api.requests[1]?.body.messages);
         expect(results).toContain("ran 12000");
+        const heredocResults = JSON.stringify(api.requests[2]?.body.messages);
+        expect(heredocResults).toContain("from the heredoc");
+        expect(heredocResults).toContain("after it");
         const [socket] = await connected;
         const ends = { clientPort: socket.remotePort ?? 0, serverPort: socket.localPort ?? 0 };
         [left] = readWindowsLoopbackOwners(ends) ?? [];

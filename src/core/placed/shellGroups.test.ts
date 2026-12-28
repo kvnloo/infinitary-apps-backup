@@ -228,11 +228,13 @@ describe("a Claude crewmate's shell that names itself", () => {
   });
 });
 
-// Windows has no process groups: a Claude crewmate's command runs through the
-// crew shell program, which Git Bash starts as a Windows program the app's
-// client started, and the app makes it lead a job (INF-4253). Rows are shaped
-// like the Windows live proof's table: the app 9412 started the client 11208,
-// which started the crew shell program 15884; births are Windows' own stamps.
+// Windows has no process groups: a `.cmd` task command launcher runs through
+// `infinitary-crew-shell --exec` in Git Bash as a Windows program the app's
+// client started, and the app makes it lead a job (INF-4253; Claude crewmate
+// clients themselves lead a job directly on spawn via `leadShellGroup`). Rows
+// are shaped like the Windows live proof's table: the app 9412 started the
+// client 11208, which started the crew shell program 15884; births are Windows'
+// own stamps.
 const WIN_APP = 9412;
 const WIN_SHELL = 15884;
 const WIN_SHELL_BIRTH = "win:134077411306182311";

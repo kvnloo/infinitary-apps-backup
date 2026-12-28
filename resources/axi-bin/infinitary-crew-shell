@@ -34,7 +34,8 @@ if [ -z "$exec_mode" ]; then
 fi
 
 # Git Bash numbers its programs itself; the app reads Windows' own number.
-# There the client sets no shell for this program, so it runs Git Bash's bash.
+# On Windows, only `--exec` from the `.cmd` task command launchers reaches this
+# script, so it runs Git Bash's bash.
 pid=$$
 shell=${CLAUDE_CODE_SHELL:-/bin/sh}
 windows=

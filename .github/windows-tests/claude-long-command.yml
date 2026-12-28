@@ -1,0 +1,7 @@
+# A Claude crewmate's long command and heredoc empty-input on Windows
+# (docs/claude-client.md, "A crewmate's shell"): runs a >12,000-character Bash
+# command and a heredoc command reading stdin through the real client against a
+# local stub API, and verifies the leftover process stays in the task's Windows
+# job. Writes only throwaway folders under the runner account's temp folder.
+name: Run a Claude crewmate's long command and heredoc input on Windows
+test: src/core/claude/claudeCrewLongCommand.integration.test.ts

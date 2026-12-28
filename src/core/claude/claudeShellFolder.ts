@@ -103,3 +103,56 @@ export function shellFolderRestore(folder: string): HookCallback {
     };
   };
 }
+
+/**
+ * Windows: Claude crewmate shell commands run without `infinitary-crew-shell`
+ * (issue 2715), so this PreToolUse hook restores the empty input that script
+ * gives commands on macOS and Linux. When a command holds a heredoc, the
+ * client leaves the shell's input open and never writes to it, so a program
+ * reading stdin (such as a bare `cat`) would hang; prepending `exec </dev/null`
+ * closes stdin without starting a subshell or breaking heredocs, hooks, or
+ * stdio tool servers.
+ */
+export function emptyShellInput(): HookCallback {
+  return async (input) => {
+    const call = input as { tool_name?: unknown; tool_input?: Record<string, unknown> };
+    const command = call.tool_input?.command;
+    if (call.tool_name !== "Bash" || typeof command !== "string") return {};
+    return {
+      hookSpecificOutput: {
+        hookEventName: "PreToolUse",
+        updatedInput: { ...call.tool_input, command: `exec </dev/null\n${command}` },
+      },
+    };
+  };
+}
+
+/**
+ * Chains PreToolUse hooks that rewrite `tool_input` so each hook sees the
+ * previous hook's `updatedInput` rather than overwriting it.
+ */
+export function composeBashInputHooks(
+  ...hooks: readonly (HookCallback | undefined)[]
+): HookCallback | undefined {
+  const active = hooks.filter((hook): hook is HookCallback => hook !== undefined);
+  if (active.length === 0) return undefined;
+  if (active.length === 1) return active[0];
+  return async (input, toolUseID, options) => {
+    let current = input;
+    let updated: Record<string, unknown> | undefined;
+    for (const hook of active) {
+      const result = await hook(current, toolUseID, options);
+      const next =
+        "hookSpecificOutput" in result && result.hookSpecificOutput?.hookEventName === "PreToolUse"
+          ? result.hookSpecificOutput.updatedInput
+          : undefined;
+      if (next) {
+        updated = next;
+        current = { ...current, tool_input: next };
+      }
+    }
+    return updated
+      ? { hookSpecificOutput: { hookEventName: "PreToolUse", updatedInput: updated } }
+      : {};
+  };
+}

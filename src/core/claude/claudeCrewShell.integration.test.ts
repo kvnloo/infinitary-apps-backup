@@ -9,6 +9,7 @@ import { hostEnv, withTaskShell } from "../hostEnv";
 import { windowsBash } from "../pi/windowsBash";
 import { carriedAccess } from "./claudeAccess";
 import { withCrewShell } from "./claudeCrewShell";
+import { emptyShellInput } from "./claudeShellFolder";
 
 /**
  * INF-16408: after the app ended unexpectedly, and again after it restarted
@@ -191,6 +192,19 @@ afterEach(() => {
 /** What the client adds to a hook's or a tool server's environment and to no shell command's. */
 const HOOK_OR_SERVER = { CLAUDE_PROJECT_DIR: "/the/project" };
 
+async function rewriteWindowsBash(command: string): Promise<string> {
+  const hook = emptyShellInput();
+  const result = await hook({ tool_name: "Bash", tool_input: { command } } as never, undefined, {
+    signal: new AbortController().signal,
+  });
+  const updated =
+    "hookSpecificOutput" in result && result.hookSpecificOutput?.hookEventName === "PreToolUse"
+      ? (result.hookSpecificOutput.updatedInput as { command?: unknown } | undefined)?.command
+      : undefined;
+  if (typeof updated !== "string") throw new Error("emptyShellInput did not rewrite Bash command");
+  return updated;
+}
+
 function withOpenInput(
   arguments_: (prefix: string) => string[],
   extra: Record<string, string> = {},
@@ -199,9 +213,9 @@ function withOpenInput(
   // No task channel: the program would tell the app that runs these tests.
   const outside = { INFINITARY_AXI_ADDRESS: "", INFINITARY_AXI_KEY: "" };
   const env = withCrewShell(hostEnv({ HOME: dir, ...outside, ...extra }), { path: [BIN_DIR] });
-  // On Windows `withCrewShell` sets no prefix (Claude crewmates lead a job
-  // instead), so reach `infinitary-crew-shell` directly to test its input
-  // handling (including `--exec`, which the Windows `.cmd` launchers use).
+  // On Windows `withCrewShell` sets no prefix (Claude crewmates use `emptyShellInput`
+  // for shell commands and run hooks/servers directly in Git Bash; only `.cmd`
+  // task command launchers call `infinitary-crew-shell --exec`).
   const prefix =
     process.platform === "win32" ? join(BIN_DIR, CREW_SHELL_PROGRAM) : env.CLAUDE_CODE_SHELL_PREFIX;
   const shell = process.platform === "win32" ? windowsBash() : env.CLAUDE_CODE_SHELL;
@@ -228,19 +242,29 @@ const asOneArgument = (line: string) => (prefix: string) => [
 describe("the input of what a Claude crewmate's client starts through the crew shell", () => {
   it("is empty for a shell command, whose heredoc still feeds its own program", async () => {
     const command = "cat > /dev/null; cat <<'EOF'\nfrom the heredoc\nEOF\necho after it";
-    const { ended } = withOpenInput(asOneArgument(`eval ${quoted(command)}`));
+    const rewritten = process.platform === "win32" ? await rewriteWindowsBash(command) : undefined;
+    const { ended } =
+      rewritten !== undefined
+        ? withOpenInput(() => ["-c", `eval ${quoted(rewritten)}`])
+        : withOpenInput(asOneArgument(`eval ${quoted(command)}`));
     expect(await ended).toEqual({ code: 0, stdout: "from the heredoc\nafter it\n" });
   });
 
   it("reaches a command hook", async () => {
-    const { child, ended } = withOpenInput(asOneArgument("cat"), HOOK_OR_SERVER);
+    const { child, ended } =
+      process.platform === "win32"
+        ? withOpenInput(() => ["-c", "cat"], HOOK_OR_SERVER)
+        : withOpenInput(asOneArgument("cat"), HOOK_OR_SERVER);
     child.stdin.end('{"hook_event_name":"PreToolUse"}');
     expect(await ended).toEqual({ code: 0, stdout: '{"hook_event_name":"PreToolUse"}' });
   });
 
   it("reaches a stdio tool server, which answers while it stays open", async () => {
     const server = 'while read -r line; do echo "answered $line"; done';
-    const { child, ended } = withOpenInput(asOneArgument(server), HOOK_OR_SERVER);
+    const { child, ended } =
+      process.platform === "win32"
+        ? withOpenInput(() => ["-c", server], HOOK_OR_SERVER)
+        : withOpenInput(asOneArgument(server), HOOK_OR_SERVER);
     child.stdin.write("initialize\n");
     const [answer] = await once(child.stdout, "data");
     expect(String(answer)).toBe("answered initialize\n");
