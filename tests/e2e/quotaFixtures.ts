@@ -1,5 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import type { Locator } from "@playwright/test";
 import {
   type ModelsCatalogView,
   modelsCatalogViewSchema,
@@ -38,23 +39,28 @@ export function seedQuotaFixture(
   return dir;
 }
 
+/** The account `seedGrokAllowance` seeds: whose it is, and what its weekly window has left. */
+export const HOME_GROK = {
+  accountId: "acct_home_grok",
+  email: "captain@example.com",
+  left: 58,
+  resets: "resets Fri",
+};
+
 /**
  * A home whose one subscription, a Grok account named Crew, has a weekly
  * reading that also holds what a provider reports of the person: their email
  * and their credits. Gives the app's environment.
  */
-export function seedGrokAllowance(
-  userDataDir: string,
-  grok: { accountId: string; email: string; left: number; resets: string },
-): Record<string, string> {
+export function seedGrokAllowance(userDataDir: string): Record<string, string> {
   seedAccountRoot(userDataDir);
-  seedAccountStore(userDataDir, "xai", grok.accountId);
-  seedAccountAuth(userDataDir, "xai", grok.accountId, {
+  seedAccountStore(userDataDir, "xai", HOME_GROK.accountId);
+  seedAccountAuth(userDataDir, "xai", HOME_GROK.accountId, {
     xai: { type: "api_key", key: "disposable-key" },
   });
   seedAccountRegistry(userDataDir, [
     {
-      id: grok.accountId,
+      id: HOME_GROK.accountId,
       providerId: "xai",
       kind: "api_key",
       label: "Crew",
@@ -68,18 +74,18 @@ export function seedGrokAllowance(
       {
         provider: "grok",
         label: "Grok",
-        accountId: grok.accountId,
+        accountId: HOME_GROK.accountId,
         accountLabel: "Crew",
-        account: grok.email,
+        account: HOME_GROK.email,
         status: "ok",
         stale: false,
         windows: [
           {
             id: "weekly",
             label: "weekly",
-            percentRemaining: grok.left,
+            percentRemaining: HOME_GROK.left,
             pace: "behind",
-            resetText: grok.resets,
+            resetText: HOME_GROK.resets,
           },
         ],
         credits: { state: "available", usedPercent: 10 },
@@ -87,4 +93,9 @@ export function seedGrokAllowance(
     ],
   });
   return { INFINITARY_QUOTA_FIXTURE_DIR: dir };
+}
+
+/** The spoken name of a row's meter: its window, what is left and when it resets. */
+export function meterName(row: Locator, window: RegExp): Promise<string | null> {
+  return row.getByRole("img", { name: window }).getAttribute("aria-label");
 }

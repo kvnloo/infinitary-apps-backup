@@ -74,7 +74,7 @@ import { seedComputerQuotasPanel } from "./personalFixtures";
 import { heroShot, regionShot } from "./pictures";
 import { promptInput } from "./prompt";
 import { latestServedTurn, served } from "./providerRequest";
-import { seedGrokAllowance } from "./quotaFixtures";
+import { HOME_GROK, meterName, seedGrokAllowance } from "./quotaFixtures";
 import { feedLineOf } from "./rails";
 import { savedText } from "./savedText";
 import { expectNoCard, showCard, shownCard, shownCardFrame } from "./stack";
@@ -187,10 +187,6 @@ const CLAUDE_USED = 27;
 let claudeSpent = false;
 /** The share of Claude's extra usage spent while `claudeSpent` holds. */
 const CLAUDE_CREDITS_USED = 10;
-
-/** What is left of the home's own weekly window, and when it resets, in the limits panel's journey. */
-const HOME_LEFT = 58;
-const HOME_RESETS = "resets Fri";
 
 /** The allowance's stand-in readings, `CODEX_USED` and `CLAUDE_USED`, or Claude spent. */
 const allowance: QuotaHttp = async (url, init) => {
@@ -620,25 +616,18 @@ test("a computer's Claude row says why its allowance is not read there when macO
 test("a panel draws every computer's limits as Settings shows them, follows a new reading by itself, and gives a reason for a computer out of reach", async () => {
   const claude = scriptedClaude(false, ORGANIZATION);
   const saved = savedPasswords(true, claude.holds);
-  const homeAccount = "acct_home_grok";
-  const homeEmail = "captain@example.com";
   const { page, deviceId } = await homeAndComputer({
     claude: claude.options,
     keychain: saved.keychain,
     seedHome: (userDataDir) => {
       seedComputerQuotasPanel(userDataDir);
-      return seedGrokAllowance(userDataDir, {
-        accountId: homeAccount,
-        email: homeEmail,
-        left: HOME_LEFT,
-        resets: HOME_RESETS,
-      });
+      return seedGrokAllowance(userDataDir);
     },
   });
   const panel = panelBody(page, "limits");
   const home = panel.locator('[data-computer="home"]');
   const there = panel.locator(`[data-computer="${deviceId}"]`);
-  await expect(home).toContainText(`${HOME_LEFT}%`, { timeout: 30_000 });
+  await expect(home).toContainText(`${HOME_GROK.left}%`, { timeout: 30_000 });
   await expect(there).toContainText(PLACE.who);
   await expect(there.locator("[data-reason]")).toHaveText("missing");
   await expect(there).not.toContainText("%");
@@ -648,22 +637,17 @@ test("a panel draws every computer's limits as Settings shows them, follows a ne
       await openIntelligence(page, deviceId);
       const row = await signInClaudeThere(page, deviceId);
       await expect(row).toContainText(`${100 - CLAUDE_USED}%`);
-      // A meter's name says its window, what is left and when it resets.
-      const meterThere = await row
-        .getByRole("img", { name: /^session / })
-        .getAttribute("aria-label");
+      const meterThere = await meterName(row, /^session /);
       await regionShot(row, test.info().outputPath("evidence", "settings-paired-computer.png"));
       await showHomeAccounts(page);
-      const homeRow = page.locator(`[data-account-row="${homeAccount}"]`);
-      const meterHome = await homeRow
-        .getByRole("img", { name: /^weekly / })
-        .getAttribute("aria-label");
+      const homeRow = page.locator(`[data-account-row="${HOME_GROK.accountId}"]`);
+      const meterHome = await meterName(homeRow, /^weekly /);
       await regionShot(homeRow, test.info().outputPath("evidence", "settings-home.png"));
       await leaveSettings(page);
       return { meterThere, meterHome };
     });
   expect(settings.meterThere).toMatch(new RegExp(`^session ${100 - CLAUDE_USED}% left · resets `));
-  expect(settings.meterHome).toBe(`weekly ${HOME_LEFT}% left · ${HOME_RESETS}`);
+  expect(settings.meterHome).toBe(`weekly ${HOME_GROK.left}% left · ${HOME_GROK.resets}`);
   await expect(there.getByText("Claude · Account 1", { exact: true })).toBeVisible();
   await expect(
     there.getByRole("img", { name: settings.meterThere ?? "", exact: true }),
@@ -690,8 +674,8 @@ test("a panel draws every computer's limits as Settings shows them, follows a ne
       "builder@example.com",
       ORGANIZATION,
       account.id,
-      homeEmail,
-      homeAccount,
+      HOME_GROK.email,
+      HOME_GROK.accountId,
       "credits",
     ])
       expect(value).not.toContain(kept);
@@ -707,14 +691,14 @@ test("a panel draws every computer's limits as Settings shows them, follows a ne
         row.accountLabel,
         row.windows.map((window) => window.percentRemaining),
       ]),
-    ).toEqual([["grok", "Crew", [HOME_LEFT]]]);
+    ).toEqual([["grok", "Crew", [HOME_GROK.left]]]);
   });
 
   await test.step("a computer out of reach gives its reason in place of its numbers", async () => {
     await Promise.all(runs.splice(0).map((run) => run.stop()));
     await expect(there.locator("[data-reason]")).toHaveText("out-of-reach");
     await expect(there).not.toContainText("%");
-    await expect(home).toContainText(`${HOME_LEFT}%`);
+    await expect(home).toContainText(`${HOME_GROK.left}%`);
     await regionShot(region, test.info().outputPath("evidence", "panel-out-of-reach.png"));
   });
 });
