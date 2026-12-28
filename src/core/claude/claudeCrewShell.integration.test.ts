@@ -211,7 +211,13 @@ function withOpenInput(
 ) {
   const dir = scratchDir("infinitary-crew-shell-input-");
   // No task channel: the program would tell the app that runs these tests.
-  const outside = { INFINITARY_AXI_ADDRESS: "", INFINITARY_AXI_KEY: "" };
+  // Clear any ambient CLAUDE_CODE_SHELL_PREFIX so the Windows check reads only
+  // what withCrewShell sets.
+  const outside: NodeJS.ProcessEnv = {
+    INFINITARY_AXI_ADDRESS: "",
+    INFINITARY_AXI_KEY: "",
+    CLAUDE_CODE_SHELL_PREFIX: undefined,
+  };
   const env = withCrewShell(hostEnv({ HOME: dir, ...outside, ...extra }), { path: [BIN_DIR] });
   // On Windows `withCrewShell` sets no prefix (Claude crewmates use `emptyShellInput`
   // for shell commands and run hooks/servers directly in Git Bash; only `.cmd`
