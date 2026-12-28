@@ -84,9 +84,9 @@ export type PushAbout = { seq: number; channel: string; spelling: Spelling };
 /**
  * What a frame is, as its sender knows it, for the order frames wait in: a
  * numbered push, an answer to a request, a live frame, or a frame of a call
- * (`callFrames.ts`), which a delay would be heard in. A frame sent without
- * one (a welcome, an order) keeps its place, and nothing sent after it goes
- * ahead of it.
+ * (`callFrames.ts`), which a delay would be heard in. Nothing sent after a
+ * frame sent without one (a welcome, an order) goes ahead of it; an order
+ * itself goes ahead of long answers not yet begun, as `place` says.
  */
 export type FrameAbout = PushAbout | "result" | "live" | "call";
 
