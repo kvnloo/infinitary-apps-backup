@@ -2615,6 +2615,9 @@ A journey names its scenarios where its stand-in starts: `launchApp({ withMockPr
 The kept-merge and guided-merge scripts read git output through `scenarios/mergeShell.ts`: a background job receipt ends the turn, a supervision ask leaves the merge assignment intact, and the exit continues it with the completed output.
 Their Pi commands request background execution even on a quiet host, so `settle-effects.spec.ts` exercises that boundary without a sleep or a load-dependent command.
 `scenarios/mergeShell.test.ts` replays inline and background completion with disposable git commits and the bash tool's own receipt and exit words.
+A scripted app call, such as a report or a card, reads its command's own answer however slow the computer was: when the shell moves the command to the background, the stand-in asks no script about the receipt, and the call carries what the command printed once its end arrives (`slowCommandStep` and `asScripted` in `tests/e2e/scriptedView.ts`).
+On the app's usual tick a running turn would hear of that end up to a minute late, so the stand-in ends the turn without a word and the script goes on in the turn the end starts; under `SHORT_TICK` it keeps the turn open instead.
+A quiet report made in a turn that already ended wakes nobody, so a journey that reads the wake such a report starts launches with `SHORT_TICK`, as `unheard-reports.spec.ts` does.
 A relaunch with `reuseMockProvider` keeps the scenarios that stand-in started with, and `launchApp` refuses `scenarios` when it does not start the stand-in itself.
 The stand-in asks the named scenarios in the order named, after the first mate's answer-missing retry and a spec's scripted turns (`scriptFirstmateTurn`) and before every shared answer; the first answer wins.
 The reply check is the exception: the app asks it about every captain message, beside the conversation and in no fixed order, and it quotes the captain's words, markers included.
