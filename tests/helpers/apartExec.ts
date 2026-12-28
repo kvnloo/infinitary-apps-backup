@@ -12,6 +12,10 @@ import { basename, dirname, join } from "node:path";
  *
  * Both names are equally long, so a file that names one of its own paths
  * keeps its size on the way.
+ *
+ * A stop ends everything the command started, as the driver's own does
+ * (exec.sh): one signal to the group misses a child being forked just then,
+ * so it is sent until nobody is left.
  */
 export function apartExec(script: string, outside: string) {
   const program = `${script}.pl`;
@@ -39,8 +43,24 @@ for (keys %ENV) { delete $ENV{$_} if /^GIT_/ && !$crossed{$_} }
 $ENV{HOME} = $inside;
 s/\\Q$outside\\E/$inside/g for @ARGV;
 pipe(my $out, my $in) or die;
-my $child = fork;
+my ($child, $stopped);
+sub stop {
+  $stopped = 1;
+  return if !$child;
+  setpgrp $child, $child;
+  for my $turn (1 .. 100) {
+    kill 'TERM', -$child;
+    waitpid $child, 1;
+    exit 143 if !kill 0, -$child;
+    select undef, undef, undef, 0.01;
+  }
+  kill 'KILL', -$child;
+  exit 143;
+}
+$SIG{TERM} = $SIG{INT} = \\&stop;
+$child = fork;
 if (!$child) {
+  $SIG{TERM} = $SIG{INT} = 'DEFAULT';
   setpgrp;
   close $out;
   open STDOUT, '>&', $in or die;
@@ -49,7 +69,7 @@ if (!$child) {
 }
 close $in;
 close STDIN;
-$SIG{TERM} = $SIG{INT} = sub { kill 'TERM', -$child };
+stop() if $stopped;
 binmode STDOUT;
 $| = 1;
 while (1) {

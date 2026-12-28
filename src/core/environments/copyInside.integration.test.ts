@@ -56,6 +56,7 @@ let root: string;
 let computer: MemoryComputer;
 let insideOf: (id: string, path: string) => string;
 let opened: TaskEnvironments[];
+let ends: Promise<unknown>[];
 /** Makes the runtime refuse everything, as one that was quit does. */
 let quit: boolean;
 
@@ -63,6 +64,7 @@ beforeEach(async () => {
   root = join(realpathSync(scratchDir("copy-inside-")), "a folder");
   computer = new MemoryComputer();
   opened = [];
+  ends = [];
   quit = false;
   mkdirSync(join(root, "scripts/drivers/container"), { recursive: true });
   // The driver keeps its record here, by which a sweep knows the runtime was used.
@@ -85,9 +87,11 @@ beforeEach(async () => {
   });
 });
 
-afterEach(() => {
+afterEach(async () => {
   vi.restoreAllMocks();
   for (const one of opened) one.dispose();
+  // An exec removes its own folder once it ends, which this process has to live to see.
+  await Promise.all(ends);
   configureInsideCopies(undefined);
   configureGitRoute(undefined);
 });
@@ -107,11 +111,18 @@ function environments({ copyInside = true } = {}): TaskEnvironments {
       };
       const driver = new ContainerDriver(computer.runtime("app", step), computer.ledger());
       const exec = join(root, "scripts/drivers/container/exec.sh");
-      return new DriverHost({
+      const host = new DriverHost({
         driver: { command: "/bin/sh", args: [exec, "docker", join(stateDir, "docker")] },
         owner: "this-app",
         connect: () => inProcess(driver),
       });
+      const start = host.exec.bind(host);
+      host.exec = async (...asked) => {
+        const started = await start(...asked);
+        ends.push(started.ended);
+        return started;
+      };
+      return host;
     },
   });
   opened.push(made);
