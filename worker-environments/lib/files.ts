@@ -70,6 +70,7 @@ export const scriptInside = (
 
 /** Why a path gave no bytes: nothing is there, or it cannot be read as a file. */
 export type NoFile = "missing" | "folder" | "unreadable";
+const NO_FILE: ReadonlySet<string> = new Set<NoFile>(["missing", "folder", "unreadable"]);
 
 /** Each file's kind and size on a line of its own, then exactly that many bytes. */
 const READ = `
@@ -104,11 +105,14 @@ export async function readFilesInside(
     await runScript(start, READ, some, async (output) => {
       const bytes = byteReader(output);
       for (const path of some) {
-        const [kind, size] = (await bytes.line()).split(" ");
-        if (kind !== "file") {
-          await take(path, kind as NoFile);
+        const said = await bytes.line();
+        if (NO_FILE.has(said)) {
+          await take(path, said as NoFile);
           continue;
         }
+        // What is inside can answer anything, and a size that is no count would never be reached.
+        const [, size] = /^file (\d{1,15})$/.exec(said) ?? [];
+        if (size === undefined) throw new Error("the answer inside does not read as a file");
         const file = bytes.exactly(Number(size));
         await take(path, file);
         // What a taker left unread still stands before the next file's line.
@@ -143,12 +147,16 @@ cat >"$copy" || exit 1
 [ "$(($(wc -c <"$copy")))" -eq "$2" ] || { echo "only part of $1 arrived, so it was not written" >&2; exit ${CUT_SHORT}; }
 mkdir -p -- "$(dirname -- "$1")" || exit 1
 # Into the file that is there, so that it keeps its mode and a link still leads to it.
+# That empties it first, so a stream that drops from here on must not end the copy.
+trap '' TERM HUP INT PIPE
 cat "$copy" >"$1" && cksum <"$1"
 `;
 
 /**
  * Writes one file inside, and the folders above it, and gives the mark
  * `listFilesInside` has for it. Bytes that arrive only in part change nothing.
+ * Only a kill, a stopped environment or a full disk during the last copy,
+ * once every byte is inside, can leave the file cut short.
  */
 export async function writeFileInside(
   start: Start,
@@ -172,7 +180,11 @@ for at do
 done
 `;
 
-/** The files at and below `places` inside, each with a mark that changes when its bytes do. */
+/**
+ * The files at and below `places` inside, each with a mark that changes when
+ * its bytes do. What is inside can answer with any path, so a caller checks
+ * each before it touches one of its own.
+ */
 export async function listFilesInside(
   start: Start,
   places: readonly string[],
@@ -194,8 +206,11 @@ export async function markFilesInside(
   const found = new Map<string, string>();
   for (let at = 0; at < paths.length; at += PATHS_AT_ONCE) {
     const some = paths.slice(at, at + PATHS_AT_ONCE);
-    for (const [path, mark] of marksIn(await scriptInside(start, MARKS, some)))
-      found.set(path, mark);
+    const marks = marksIn(await scriptInside(start, MARKS, some));
+    for (const path of some) {
+      const mark = marks.get(path);
+      if (mark) found.set(path, mark);
+    }
   }
   return found;
 }

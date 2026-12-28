@@ -283,7 +283,8 @@ An orchestrator needs nothing beyond the exec face to work with a workspace whos
 - Git moves commits both ways with the driver as its transport, as [`lib/git.ts`](lib/git.ts) writes the address.
   The orchestrator runs both the push in and the fetch out, so the inside starts neither.
 - [`lib/files.ts`](lib/files.ts) reads, writes and lists files with a POSIX shell inside.
-  Bytes must read back as they were written, and a write whose stream dropped must leave the old file as it was.
+  Bytes must read back as they were written, and a write whose bytes arrived only in part must leave the old file as it was.
+  Once every byte is inside, a dropped stream no longer stops the write; a kill or a full disk in its last copy can still cut the file short.
 
 `file/read` and `file/write` are for a provider whose own interface does this faster.
 

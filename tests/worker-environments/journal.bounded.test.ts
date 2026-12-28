@@ -77,6 +77,22 @@ describe("a journal followed across dropped streams", () => {
     expect(cases).toBeGreaterThan(10_000);
   });
 
+  it("ends a stream that was still opening when it was closed", async () => {
+    let opened = (_: Exec) => {};
+    const opening = new Promise<Exec>((done) => {
+      opened = done;
+    });
+    const session = followJournal(() => opening, { helper: HELPER, folder: "" }, 0, noPause);
+    const next = session.frames[Symbol.asyncIterator]().next();
+    await session.close();
+    const stream = dropped(Buffer.from('{"seq":1,"message":{}}\n'), "ended");
+    const signals: unknown[] = [];
+    stream.child.kill = (signal) => signals.push(signal) > 0;
+    opened(stream);
+    expect(await next).toEqual({ done: true, value: undefined });
+    expect(signals).toEqual(["SIGTERM"]);
+  });
+
   it("refuses a gap, which no later stream could fill", async () => {
     const start: Start = async () => dropped(Buffer.from('{"seq":3,"message":{}}\n'), "ended");
     await expect(follow(start, 1)).rejects.toThrow("message 3 came after 1");

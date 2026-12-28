@@ -24,7 +24,9 @@ import { localStart } from "./localStart";
 // and contents that look like the exchange's own lines; five files read at once, delivered with every
 // two cuts of the stream; a ten-byte write cut at every byte. The scripts run in this computer's own
 // shell.
-// Not reached: other shells than this computer's, which the kit runs against each driver's own image,
+// Each signal a dropped stream can send ends no write once all its bytes are inside.
+// Not reached: a kill, a stopped environment or a full disk during a write's last copy, which can leave
+// the file cut short; other shells than this computer's, which the kit runs against each driver's own image,
 // and a file changed by someone else while it is written.
 
 // Integration budget: some sixty short shells.
@@ -123,6 +125,41 @@ describe.skipIf(process.platform === "win32")("a file inside an environment", ()
         await expect(wrote, `${arrived} bytes`).rejects.toThrow("only part");
         expect(existsSync(at) ? readFileSync(at, "utf8") : undefined).toBe(before);
       }
+  });
+
+  it("is written whole when its stream drops once every byte is inside", async () => {
+    const folder = scratchDir("files-inside-");
+    const path = join(folder, "kept");
+    for (const signal of ["TERM", "HUP", "INT", "PIPE"]) {
+      // The last copy is the only cat that names a file, and has emptied the old one when it starts.
+      writeFileSync(
+        join(folder, "cat"),
+        `#!/bin/sh\n[ $# -eq 0 ] || kill -s ${signal} 0\nexec /bin/cat "$@"\n`,
+        { mode: 0o700 },
+      );
+      writeFileSync(path, "as it was");
+      const start: Start = (command) =>
+        localStart(["/usr/bin/env", `PATH=${folder}:${process.env.PATH}`, ...command]);
+      await writeFileInside(start, path, `after ${signal}`).catch(() => {});
+      expect(readFileSync(path, "utf8")).toBe(`after ${signal}`);
+    }
+  });
+
+  it("is refused when the answer inside is no file's, and only a file asked for has a mark", async () => {
+    for (const line of [
+      "file -1",
+      "file 1.5",
+      "file NaN",
+      "file",
+      "file 1e3",
+      "file  3",
+      "other",
+    ]) {
+      const read = readFileInside(async () => replay([Buffer.from(`${line}\nabc`)]), "/a/b");
+      await expect(read, line).rejects.toThrow("does not read as a file");
+    }
+    const start: Start = async () => replay([Buffer.from("1 2 /a/../c\n1 2 /a/b\n")]);
+    expect([...(await markFilesInside(start, ["/a/b"])).keys()]).toEqual(["/a/b"]);
   });
 });
 

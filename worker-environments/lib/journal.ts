@@ -131,6 +131,11 @@ export function followJournal(
         await pause();
         continue;
       }
+      // A close that came while this stream was opening found none to end.
+      if (closed) {
+        await stream.detach();
+        return;
+      }
       open = stream;
       for (const message of unsent.splice(0)) stream.send(message);
       try {
