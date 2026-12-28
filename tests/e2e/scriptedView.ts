@@ -1,5 +1,5 @@
 import { decode, encode } from "@toon-format/toon";
-import { backgroundJobReceipt } from "../../src/core/pi/bashWords";
+import { jobEnd, receiptJob } from "./browserScript";
 import { asAppCalls, messageText, type ProviderToolCall } from "./providerRequest";
 
 /**
@@ -13,14 +13,16 @@ import { asAppCalls, messageText, type ProviderToolCall } from "./providerReques
  * a script writes itself, flags and all, keeps the answer its command printed,
  * a slow one's included.
  * The lines the stand-in ran for a slow command (`slowCommandLine`) are left
- * out, and the call they were for carries the answer they brought. Calls the
- * script made at once and the stand-in sent one by one read as made at once.
+ * out, and the call they were for carries the answer they brought. So is the
+ * message that says a command the shell moved to the background has ended: its
+ * call carries what it printed. Calls the script made at once and the stand-in
+ * sent one by one read as made at once.
  */
 export function asScripted(body: string): string {
   const request = requestOf(body);
   if (!request) return body;
   const slow = slowCommands(request);
-  const items = inBatches(withoutCalls(itemsOf(request), slow.followUps));
+  const items = inBatches(withoutCalls(withoutEnds(itemsOf(request), slow.ended), slow.followUps));
   const made = new Map<string, string>();
   const read = (id: string | undefined, name: string, args: Record<string, unknown>) => {
     const call = scriptedCall({ name, args });
@@ -55,7 +57,7 @@ export function asScripted(body: string): string {
         part.content = answered(part.tool_use_id, part.content) ?? part.content;
     }
   }
-  if (made.size === 0 && slow.followUps.size === 0) return body;
+  if (made.size === 0 && slow.followUps.size === 0 && slow.ended.length === 0) return body;
   return JSON.stringify({ ...request, [request.messages ? "messages" : "input"]: items });
 }
 
@@ -73,6 +75,24 @@ export function slowCommandLine(body: string): string | undefined {
   const request = requestOf(body);
   return request && slowCommands(request).next;
 }
+
+/**
+ * Whether an app command the shell moved to the background has still to end,
+ * as far as this conversation was told. Its receipt is no answer, so the
+ * stand-in asks no script until then; only a line a script asked to run in the
+ * background goes on from its receipt.
+ */
+export function commandStillRuns(body: string): boolean {
+  const request = requestOf(body);
+  return request !== undefined && slowCommands(request).running;
+}
+
+/**
+ * The line that keeps a turn open while such a command runs, shorter than the
+ * shell's own limit. The app brings the command's end into a running turn on
+ * its tick.
+ */
+export const WAIT_LINE = "sleep 2 # until the command above has ended";
 
 /** The newest call a script made that has its result: the one a batch sent one by one goes on from. */
 export function newestAnsweredCall(body: string): string | undefined {
@@ -111,11 +131,15 @@ const itemsOf = (request: WireRequest): WireItem[] =>
 const partsOf = (item: WireItem): WirePart[] =>
   Array.isArray(item.content) ? (item.content as WirePart[]) : [];
 
-/** Each call a request holds with its command line, and each result, in the request's order. */
-type WireEvent = { id: string } & ({ line: string } | { result: string });
+/** Each call a request holds with its command line, each result, and what its user was served, in the request's order. */
+type WireEvent = { id: string; line: string } | { id: string; result: string } | { said: string };
 
 function eventsOf(item: WireItem): WireEvent[] {
-  const line = (args: unknown) => String((args as { command?: unknown } | null)?.command ?? "");
+  // A line a script asked to run in the background is one it goes on from by its receipt.
+  const line = (args: unknown) => {
+    const run = args as { command?: unknown; background?: unknown } | null;
+    return run?.background === true ? "" : String(run?.command ?? "");
+  };
   if (item.type === "function_call")
     return [{ id: item.call_id ?? "", line: line(JSON.parse(item.arguments || "{}")) }];
   if (item.type === "function_call_output")
@@ -133,10 +157,11 @@ function eventsOf(item: WireItem): WireEvent[] {
         return [{ id: part.tool_use_id ?? "", result: messageText(part.content) }];
       return [];
     }),
+    ...(item.role === "user" ? [{ said: messageText(item.content) }] : []),
   ];
 }
 
-/** One app command and its arguments; undefined for any other line, the browser's and a share's included. */
+/** The app command a line runs; undefined for any other line, the browser's and a share's included. */
 const appCommandOf = (line: string) =>
   /^(infinitary-(?!browser-|share-)[a-z]+-axi)(?=\s|$)/.exec(line)?.[1];
 
@@ -146,43 +171,43 @@ const EARLIER = /^(?:bin: .*\ndescription: .*\n)?earlier: .*\n/m;
 const EARLIER_REFUSED =
   /^(error: "?)Your earlier [^:]* finished, so this [^:]* was not run[^:]*: /m;
 
-/** What Pi's shell answers for a command it moved to the background: a receipt, never that command's answer. */
-const [BACKGROUNDED = ""] = backgroundJobReceipt("\0").split("\0");
+type AppCall = {
+  command: string;
+  line: string;
+  /** The call it was run for, itself unless the stand-in ran it; none for a look. */
+  for: string | undefined;
+  /** The call whose kept answer a look was run to read. */
+  reads?: string | undefined;
+};
 
 function slowCommands(request: WireRequest): {
   /** Each slow call's own answer, by its id. */
   answers: Map<string, string>;
   /** The calls the stand-in made for a slow one. */
   followUps: Set<string>;
+  /** The jobs of moved commands whose end was served, with what they printed. */
+  ended: string[];
+  /** Whether a moved command's job has still to end. */
+  running: boolean;
   next: string | undefined;
 } {
   const answers = new Map<string, string>();
   const followUps = new Set<string>();
-  /** Each app command's call: its line, and the call it was run for, itself unless the stand-in ran it. */
-  const calls = new Map<string, { command: string; line: string; for: string | undefined }>();
+  const calls = new Map<string, AppCall>();
+  /** The call each command the shell moved to the background was, by its job, until its end is served. */
+  const moved = new Map<string, string>();
+  const ended: string[] = [];
   /**
    * The call whose answer the app keeps, by command; no call where the app
-   * said so only by refusing a later one, the shell having moved the kept one
-   * to the background before the app could answer it.
+   * said so only by refusing a later one, and no moved call of that command is
+   * known.
    */
   const kept = new Map<string, string | undefined>();
   /** The calls that did not run, oldest first. */
   let unrun: { call: string; line: string }[] = [];
-  for (const event of itemsOf(request).flatMap(eventsOf)) {
-    if ("line" in event) {
-      const { id, line } = event;
-      const command = appCommandOf(line);
-      if (!command) continue;
-      const look = line === command && kept.has(command);
-      const again = unrun.find((left) => left.line === line)?.call;
-      if (look || again) followUps.add(id);
-      calls.set(id, { command, line, for: look ? undefined : (again ?? id) });
-      continue;
-    }
-    const made = calls.get(event.id);
-    if (!made) continue;
-    const { command, line, for: call } = made;
-    const printed = event.result.replace(/^(?:exit|Exit code) \d+\n/, "");
+  const answer = (id: string, result: string, late = false) => {
+    const { command, line, for: call, reads } = calls.get(id) as AppCall;
+    const printed = result.replace(/^(?:exit|Exit code) \d+\n/, "");
     const earlier = EARLIER.test(printed)
       ? printed.replace(EARLIER, "")
       : EARLIER_REFUSED.test(printed)
@@ -190,27 +215,78 @@ function slowCommands(request: WireRequest): {
         : undefined;
     const notRun = earlier !== undefined || /^code: BUSY$/m.test(printed);
     if (earlier !== undefined) {
-      const waiting = kept.get(command);
+      const waiting = kept.get(command) ?? reads;
       if (waiting !== undefined) answers.set(waiting, earlier);
       kept.delete(command);
     }
     if (notRun) {
-      if (earlier === undefined && !kept.has(command)) kept.set(command, undefined);
+      if (earlier === undefined && !kept.has(command))
+        kept.set(
+          command,
+          [...moved.values()].map((one) => calls.get(one)).find((one) => one?.command === command)
+            ?.for,
+        );
       if (call && !unrun.some((left) => left.call === call)) unrun.push({ call, line });
-      continue;
+      return;
     }
     const running = /^running: /m.test(printed);
     if (call === undefined) {
-      if (printed.startsWith(BACKGROUNDED)) continue;
       // A restart ends the work, so nothing is kept to read any more.
       if (!running) kept.delete(command);
-      continue;
+      return;
     }
     unrun = unrun.filter((left) => left.call !== call);
     if (running) kept.set(command, call);
-    else if (call !== event.id) answers.set(call, printed);
+    else if (late || call !== id) answers.set(call, printed);
+  };
+  for (const event of itemsOf(request).flatMap(eventsOf)) {
+    if ("said" in event) {
+      for (const [job, id] of moved) {
+        const end = jobEnd(event.said, job);
+        if (!end) continue;
+        moved.delete(job);
+        // Cut off by a quit or crash, it has no answer: the script reads why.
+        if (end.printed === undefined) continue;
+        ended.push(job);
+        const made = calls.get(id);
+        const read = made?.for ?? made?.reads;
+        if (made?.command && !(read && answers.has(read))) answer(id, end.printed, true);
+      }
+      continue;
+    }
+    if ("line" in event) {
+      const { id, line } = event;
+      const command = appCommandOf(line);
+      if (!command) {
+        if (line !== WAIT_LINE) continue;
+        followUps.add(id);
+        calls.set(id, { command: "", line, for: undefined });
+        continue;
+      }
+      const look = line === command && kept.has(command);
+      const again = unrun.find((left) => left.line === line)?.call;
+      if (look || again) followUps.add(id);
+      calls.set(id, {
+        command,
+        line,
+        for: look ? undefined : (again ?? id),
+        reads: look ? kept.get(command) : undefined,
+      });
+      continue;
+    }
+    const made = calls.get(event.id);
+    if (!made) continue;
+    const job = receiptJob(event.result);
+    if (job) moved.set(job, event.id);
+    else if (made.command) answer(event.id, event.result);
   }
-  return { answers, followUps, next: kept.keys().next().value ?? unrun[0]?.line };
+  return {
+    answers,
+    followUps,
+    ended,
+    running: moved.size > 0,
+    next: kept.keys().next().value ?? unrun[0]?.line,
+  };
 }
 
 /**
@@ -254,6 +330,34 @@ function inBatches(items: WireItem[]): WireItem[] {
   return out;
 }
 
+/** The items without the paragraphs that say these jobs ended; a message that said nothing else is left out. */
+function withoutEnds(items: WireItem[], jobs: readonly string[]): WireItem[] {
+  if (jobs.length === 0) return items;
+  const left = (said: string) =>
+    jobs.reduce((text, job) => {
+      const end = jobEnd(text, job);
+      if (end?.printed === undefined) return text;
+      const around = [text.slice(0, end.from), text.slice(end.to)];
+      return around
+        .map((part) => part.trim())
+        .filter(Boolean)
+        .join("\n\n");
+    }, said);
+  return items.flatMap((item) => {
+    if (item.role !== "user") return item;
+    if (typeof item.content === "string") {
+      const content = left(item.content);
+      return content ? { ...item, content } : [];
+    }
+    const content = partsOf(item).flatMap((part) => {
+      if (typeof part.text !== "string") return part;
+      const text = left(part.text);
+      return text ? { ...part, text } : [];
+    });
+    return content.length > 0 ? { ...item, content } : [];
+  });
+}
+
 /** The items without these calls and their results; what else a dropped result's message held stays. */
 function withoutCalls(items: WireItem[], ids: ReadonlySet<string>): WireItem[] {
   if (ids.size === 0) return items;
@@ -279,6 +383,7 @@ type WirePart = {
   name?: string;
   input?: Record<string, unknown>;
   tool_use_id?: string;
+  text?: string;
   content?: unknown;
 };
 type WireItem = {

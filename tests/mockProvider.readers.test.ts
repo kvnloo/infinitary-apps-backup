@@ -54,7 +54,13 @@ import {
   spawnedTaskOf,
   toolCallCount,
 } from "./e2e/providerRequest";
-import { asScripted, scriptedCallId, slowCommandLine } from "./e2e/scriptedView";
+import {
+  asScripted,
+  commandStillRuns,
+  scriptedCallId,
+  slowCommandLine,
+  WAIT_LINE,
+} from "./e2e/scriptedView";
 import { firstmateTools } from "./helpers/firstmateTools";
 
 /** A chat-completions tool loop's two legs, as Pi sends them. */
@@ -1130,7 +1136,95 @@ describe("a slow app command's answer reaches the script that made the call", ()
       expect(read(slow)).toEqual({
         next: undefined,
         calls: ["check_change", "prepare_change"],
-        answers: [receipt, PREPARED],
+        answers: ["No checks yet.", PREPARED],
+      });
+    });
+
+    // Intent: INF-21321. A restart journey's report took eight seconds on a hosted Mac; its script
+    // took the receipt for the report, ended its turn, and the report landed after it.
+    describe("when the shell moved the call itself to the background", () => {
+      const receipt = backgroundJobReceipt("208591c7", undefined, true);
+      const ended = (printed: string, interrupted?: "quit") =>
+        renderWake({
+          facts: {
+            kind: "job-exit",
+            to: "crewmate",
+            jobId: "208591c7",
+            command: CHECK,
+            exitCode: 0,
+            durationMs: 8_000,
+            ...(interrupted ? { interrupted } : { tail: printed.replace(/^exit 0\n/, "") }),
+          },
+        });
+      const CHECKED = answer("check", "No checks yet.");
+      /** The call, `waits` lines the stand-in ran meanwhile, then each message the app served. */
+      const conversation = (
+        waits: string[],
+        served: string[],
+        call: Record<string, unknown> = { command: CHECK },
+      ) => {
+        const body = request([
+          [{ command: CHECK, printed: receipt }],
+          ...waits.map((printed) => [{ command: WAIT_LINE, printed }]),
+        ]) as { messages?: unknown[]; input?: unknown[] };
+        (body.messages ?? body.input)?.push(
+          ...served.map((content) => ({ role: "user", content })),
+        );
+        const quoted = (given: unknown) => JSON.stringify(given);
+        const text = quoted(body);
+        // Chat and Responses carry a call's arguments as text, Anthropic's messages as they are.
+        return text
+          .replace(quoted(quoted({ command: CHECK })), quoted(quoted(call)))
+          .replace(`"input":${quoted({ command: CHECK })}`, `"input":${quoted(call)}`);
+      };
+      const heard = (body: string) =>
+        providerMessages(asScripted(body)).filter((message) => message.role !== "assistant");
+
+      it("waits for its end, then gives the call what it printed, in the turn that made it", () => {
+        expect(commandStillRuns(conversation(["exit 0\n"], []))).toBe(true);
+        const told = conversation(["exit 0\n", "exit 0\n"], [ended(CHECKED)]);
+        expect(commandStillRuns(told)).toBe(false);
+        expect(heard(told)).toEqual([{ role: "tool", text: "No checks yet." }]);
+        expect(providerToolCalls(asScripted(told)).map((call) => call.name)).toEqual([
+          "check_change",
+        ]);
+      });
+
+      it("leaves the other words of the message that says it ended", () => {
+        expect(heard(conversation([], [`${ended(CHECKED)}\n\nAlso name the base.`]))).toEqual([
+          { role: "tool", text: "No checks yet." },
+          { role: "user", text: "Also name the base." },
+        ]);
+      });
+
+      it("reads the kept answer of one that ended still answering", () => {
+        const body = conversation([], [ended(RUNNING)]);
+        expect(commandStillRuns(body)).toBe(false);
+        expect(slowCommandLine(body)).toBe(CHANGE);
+      });
+
+      it("waits for a wait the shell moved to the background too", () => {
+        const late = conversation(
+          [backgroundJobReceipt("91c72085", undefined, true)],
+          [ended(CHECKED)],
+        );
+        expect(commandStillRuns(late)).toBe(true);
+      });
+
+      it("tells the script when a quit cut the command off, and waits no more", () => {
+        const cut = ended("", "quit");
+        const body = conversation([], [cut]);
+        expect(commandStillRuns(body)).toBe(false);
+        expect(heard(body)).toEqual([
+          { role: "tool", text: receipt },
+          { role: "user", text: cut },
+        ]);
+      });
+
+      it("goes on from the receipt of a line its script ran in the background", () => {
+        const body = conversation([], [], { command: CHECK, background: true });
+        expect(commandStillRuns(body)).toBe(false);
+        expect(heard(body)).toEqual([{ role: "tool", text: receipt }]);
       });
     });
 
