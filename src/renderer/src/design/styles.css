@@ -419,7 +419,7 @@ html[data-card-maximized] [data-prompt-notices] {
 [data-rail][data-rail-headers-only] {
   justify-content: flex-end;
 }
-[data-rail][data-rail-headers-only] > [data-side-panel] {
+[data-rail][data-rail-headers-only] > :is([data-side-panel], [data-rail-more]) {
   margin-top: 0;
 }
 /* The create-your-own-panel slot is no header: it stays at the top. */

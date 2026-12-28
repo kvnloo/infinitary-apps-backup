@@ -6,12 +6,12 @@ import { fakeBridge } from "./bridge";
 import { freshHome, subscribed } from "./freshHome";
 import { messageBox, messageBoxLocator } from "./prompt";
 import {
-  chevron,
+  chevronReachable,
   collapse,
   collapsedHeaders,
   footPanel,
   layoutBreaches,
-  requireElement,
+  pickFromMore,
   steadyFrames,
   transcribingLines,
 } from "./transcribingLine";
@@ -53,19 +53,9 @@ test("the transcribing line gathers the headers it would cover into More, each s
     document.querySelector(`[data-side-panel="${panel.id}"]`)?.hasAttribute("hidden"),
   );
   if (!gathered) throw new Error("More holds none of the five panels");
-  await userEvent.click(page.elementLocator(requireElement("[data-rail-more] button")));
-  await userEvent.click(page.getByRole("menuitem", { name: gathered.title, exact: true }));
-  await expect.poll(() => chevron(gathered.id) !== null).toBe(true);
+  await pickFromMore(gathered);
   await expect.poll(() => layoutBreaches(crowded)).toEqual([]);
-  await expect
-    .poll(() => {
-      const control = chevron(gathered.id);
-      if (!control) return false;
-      const box = control.getBoundingClientRect();
-      const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
-      return hit !== null && control.contains(hit);
-    })
-    .toBe(true);
+  await expect.poll(() => chevronReachable(gathered.id)).toBe(true);
   expect(await steadyFrames()).toEqual([]);
   expect([...new Set(bridge.unanswered)]).toEqual([]);
 });

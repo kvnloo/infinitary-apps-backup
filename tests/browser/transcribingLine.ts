@@ -110,6 +110,23 @@ export async function collapse(panels: readonly PersonalExtensionView[]): Promis
   }
 }
 
+/** Whether `id`'s expand control takes a click at its centre. */
+export function chevronReachable(id: string): boolean {
+  const control = chevron(id);
+  if (!control) return false;
+  const box = control.getBoundingClientRect();
+  const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+  return hit !== null && control.contains(hit);
+}
+
+/** Brings `panel` back from More, as a person would, if the rail gathered it there. */
+export async function pickFromMore(panel: PersonalExtensionView): Promise<void> {
+  if (!document.querySelector(`[data-side-panel="${panel.id}"]`)?.hasAttribute("hidden")) return;
+  await userEvent.click(page.elementLocator(requireElement("[data-rail-more] button")));
+  await userEvent.click(page.getByRole("menuitem", { name: panel.title, exact: true }));
+  await expect.poll(() => chevron(panel.id) !== null).toBe(true);
+}
+
 /** What the rail holds in More and where the draft stands. */
 function arrangement(): string {
   const field = messageBox()?.getBoundingClientRect();

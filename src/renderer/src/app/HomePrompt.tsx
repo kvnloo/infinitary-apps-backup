@@ -275,9 +275,10 @@ export const HomePrompt = memo(function HomePrompt({
   // which a rail ending above the input follows (design/styles.css).
   const shellRef = useRef<HTMLDivElement>(null);
   // The tallest the shell can grow before collapsed headers lift it: its
-  // rows besides the field, such as attached files, and the field at its
-  // cap. While notices show, the rails keep that free (./promptFoot), so
-  // neither the draft's lines nor the headers' lift moves them.
+  // rows besides the field, such as attached files and the foot row a
+  // multi-line draft shows, and the field at its cap. While notices show,
+  // the rails keep that free (./promptFoot). It never reads the field's
+  // height, which the headers' lift caps, so a lift cannot change it.
   const [reserve, setReserve] = useState(0);
   useEffect(() => {
     const shell = shellRef.current;

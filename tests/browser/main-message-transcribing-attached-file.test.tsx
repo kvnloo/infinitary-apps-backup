@@ -6,15 +6,20 @@ import { useShellStore } from "../../src/renderer/src/app/store";
 import { fakeBridge } from "./bridge";
 import { freshHome, subscribed } from "./freshHome";
 import { messageBox, messageBoxLocator } from "./prompt";
-import { collapse, footPanel, layoutBreaches, transcribingLines } from "./transcribingLine";
+import {
+  collapse,
+  footPanel,
+  layoutBreaches,
+  requireElement,
+  transcribingLines,
+} from "./transcribingLine";
 import { openSize, openWindow } from "./window";
 
 /**
  * Issue #2163's transcribing line under a main message holding a file: the
  * room the rail keeps counts the file's row, so its Remove control stays
- * below the top bar, which drags the window, and takes clicks (the captain's
- * choice on the review of #2163; docs/renderer.md, "Collapsed headers under
- * the input").
+ * below the top bar, which drags the window, and takes clicks (docs/renderer.md,
+ * "Collapsed headers under the input").
  */
 
 test("an attached file's Remove stays clear of the top bar while the line shows", async () => {
@@ -40,16 +45,14 @@ test("an attached file's Remove stays clear of the top bar while the line shows"
   useShellStore.setState({ recording: false, transcribing: true, voiceField: null });
   await expect.poll(transcribingLines).toEqual([m.shellPromptTranscribing()]);
   await expect.poll(() => layoutBreaches(size)).toEqual([]);
-  const remove = () => {
-    const control = document.querySelector<HTMLElement>(
-      '[data-prompt-dock] button[aria-label*="report.pdf"]',
-    );
-    if (!control) throw new Error("The message box drew no Remove for its file");
-    return control;
-  };
-  expect(remove().getBoundingClientRect().top).toBeGreaterThanOrEqual(TOP_BAR_HEIGHT);
-  const box = remove().getBoundingClientRect();
+  const removeSelector = '[data-prompt-dock] button[aria-label*="report.pdf"]';
+  const remove = requireElement(removeSelector);
+  expect(remove.getBoundingClientRect().top).toBeGreaterThanOrEqual(TOP_BAR_HEIGHT);
+  const box = remove.getBoundingClientRect();
   const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
-  expect(hit !== null && remove().contains(hit)).toBe(true);
+  expect(hit !== null && remove.contains(hit)).toBe(true);
+  await userEvent.click(page.elementLocator(remove));
+  await expect.poll(() => document.querySelector(removeSelector)).toBeNull();
+  expect(messageBox()?.value).toBe("Read this");
   expect([...new Set(bridge.unanswered)]).toEqual([]);
 });
