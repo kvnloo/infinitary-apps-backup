@@ -51,6 +51,19 @@ function collapsedHeaders(): HTMLElement[] {
   ].filter((header) => header.getBoundingClientRect().width > 0);
 }
 
+/** The headers the line covers, and how the draft leaves the window, at `size`. */
+function layoutBreaches(size: { width: number; height: number }): string[] {
+  const line = notices().querySelector("[data-transcribing-line]");
+  const field = messageBox();
+  if (!line || !field) return ["no transcribing line or message box"];
+  return [
+    ...collapsedHeaders()
+      .filter((header) => intersects(line.getBoundingClientRect(), header.getBoundingClientRect()))
+      .map((header) => `line over ${header.textContent}`),
+    ...within(field.getBoundingClientRect(), windowBox()).map((edge) => `draft past ${edge}`),
+  ].map((breach) => `${size.width}×${size.height}: ${breach}`);
+}
+
 function failed(): void {
   useShellStore.setState({
     transcribing: false,
@@ -83,21 +96,16 @@ test("the main message says it is transcribing under the box when it holds words
   for (const size of SHARED_COLUMNS) {
     await page.viewport(size.width, size.height);
     await expect.poll(() => collapsedHeaders().length).toBeGreaterThan(0);
-    const line = notices().querySelector("[data-transcribing-line]");
-    if (!line) throw new Error("The transcribing line went away");
-    await expect
-      .poll(() =>
-        collapsedHeaders()
-          .filter((header) =>
-            intersects(line.getBoundingClientRect(), header.getBoundingClientRect()),
-          )
-          .map((header) => `${size.width}×${size.height}: ${header.textContent}`),
-      )
-      .toEqual([]);
+    await expect.poll(() => layoutBreaches(size)).toEqual([]);
   }
-  // A page with less room above the Activity header than the box and the
-  // line need, as a tall stack of collapsed headers leaves: the line gives
-  // way over the header rather than pushing the draft out of the window.
+  // Less room above the rail's foot than the box and the line need, as a
+  // tall stack of collapsed headers leaves: the headers that do not fit go
+  // into More, so every panel stays reachable and nothing is covered.
+  const crowded = { width: 960, height: 180 };
+  await page.viewport(crowded.width, crowded.height);
+  await expect.poll(() => document.querySelector("[data-rail-more]") !== null).toBe(true);
+  await expect.poll(() => layoutBreaches(crowded)).toEqual([]);
+  // Too short even for More: the draft still stays in the window.
   await page.viewport(960, 125);
   await expect
     .poll(() => {

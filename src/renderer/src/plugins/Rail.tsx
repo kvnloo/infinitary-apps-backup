@@ -14,7 +14,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { useHeldFocus } from "../app/projectFocus";
-import { FOOT_COUNT, HEADER_COUNT, HEADERS_ONLY } from "../app/promptFoot";
+import { FOOT_COUNT, HEADER_COUNT, HEADERS_ONLY, LIFTED, UNDER_INPUT } from "../app/promptFoot";
 import { useAtRest } from "../app/stage/atRest";
 import { RowMenu } from "../design/core/RowMenu";
 import { focusWithRing } from "../design/focus";
@@ -114,13 +114,21 @@ export function Rail({
       });
       const slot = rail.querySelector<HTMLElement>("[data-create-panel-slot]:not([hidden])");
       const slotRoom = slot ? slot.offsetHeight + gap : 0;
-      const height = rail.clientHeight - px("padding-top") - px("padding-bottom") - slotRoom;
+      // The input and its notices stand at the foot of a rail whose columns
+      // they share; a lifted rail already ends above them.
+      const underInput = Number(rail.getAttribute(UNDER_INPUT)) || 0;
+      const height =
+        rail.clientHeight -
+        px("padding-top") -
+        px("padding-bottom") -
+        slotRoom -
+        (rail.hasAttribute(LIFTED) ? 0 : underInput);
       // A lifted rail's margin is the composer's growth: unlifted, it has none.
       // Read from tokens, not the current padding, which folding the rails zeroes.
       // The row's height, not the rail's: a rail is never shorter than its
       // padding, which under a tall main message passes the row's.
       const row = rail.parentElement?.clientHeight ?? 0;
-      const unlifted = row - ownPadding - slotRoom;
+      const unlifted = row - ownPadding - slotRoom - underInput;
       for (const element of rail.querySelectorAll(
         "[data-side-panel-body], [data-side-panel-body] > *, [data-side-panel-body] iframe",
       ))
@@ -153,7 +161,15 @@ export function Rail({
     // A rail held taller than its row keeps its box as the row resizes.
     if (rail.parentElement) observer.observe(rail.parentElement);
     const mutations = new MutationObserver((changes) => {
-      if (changes.some((change) => change.target !== rail || change.attributeName === HEADERS_ONLY))
+      if (
+        changes.some(
+          (change) =>
+            change.target !== rail ||
+            change.attributeName === HEADERS_ONLY ||
+            change.attributeName === UNDER_INPUT ||
+            change.attributeName === LIFTED,
+        )
+      )
         schedule();
     });
     mutations.observe(rail, {
@@ -161,7 +177,7 @@ export function Rail({
       subtree: true,
       characterData: true,
       attributes: true,
-      attributeFilter: ["data-side-panel-off-rail", HEADERS_ONLY],
+      attributeFilter: ["data-side-panel-off-rail", HEADERS_ONLY, UNDER_INPUT, LIFTED],
     });
     measure();
     return () => {

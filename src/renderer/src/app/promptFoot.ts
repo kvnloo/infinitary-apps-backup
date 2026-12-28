@@ -154,7 +154,16 @@ function railsWithoutRoom(
 }
 
 /** Set on a rail that ends above the input (design/styles.css). */
-const LIFTED = "data-rail-lifted";
+export const LIFTED = "data-rail-lifted";
+
+/**
+ * Set on a rail whose columns the input shares: the height in px the input
+ * and the notices hanging under it take at that rail's foot, which the room
+ * ladder (plugins/Rail.tsx) keeps free of headers, gathering what does not
+ * fit into More, so the draft and its notices never cover a header or leave
+ * the window.
+ */
+export const UNDER_INPUT = "data-rail-under-input";
 
 /**
  * Set instead on a rail that should end above the input and has no room there
@@ -214,6 +223,12 @@ export function usePromptFoot(
       const height = notices.childElementCount > 0 ? notices.getBoundingClientRect().height : 0;
       root.style.setProperty("--prompt-notices", `${height}px`);
       const input = dock.getBoundingClientRect();
+      const under = String(Math.ceil(input.height + height));
+      for (const rail of rails) {
+        const shares = sharesColumns(input, rail.getBoundingClientRect());
+        if (!shares) rail.removeAttribute(UNDER_INPUT);
+        else if (rail.getAttribute(UNDER_INPUT) !== under) rail.setAttribute(UNDER_INPUT, under);
+      }
       const wanted = new Set(
         rails.filter(
           (rail) =>
@@ -290,6 +305,7 @@ export function usePromptFoot(
       for (const rail of rails) {
         rail.removeAttribute(LIFTED);
         rail.removeAttribute(HEADERS_ONLY);
+        rail.removeAttribute(UNDER_INPUT);
       }
     };
   }, [dockRef, noticesRef]);

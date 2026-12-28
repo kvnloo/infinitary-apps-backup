@@ -45,14 +45,18 @@
   );
   /* With no card up, the foot stands on those headers instead of being
      drawn over them, high enough that the notices hanging under it clear
-     them too, unless that would push the one-line input out of the window's
-     top: then the notices hang over the headers rather than the draft being
-     cut off (docs/renderer.md, "Collapsed headers under the input"). */
+     them too. The rail keeps that room free, gathering headers into More
+     (data-rail-under-input); in a window too short even for More, the
+     notices hang over the headers rather than the draft leaving the
+     window's top (docs/renderer.md, "Collapsed headers under the input"). */
   --prompt-floor: max(
     var(--prompt-floor-base),
     min(
       calc(var(--prompt-panels) + var(--prompt-notices)),
-      max(var(--prompt-panels), calc(100vh - var(--prompt-height) - var(--space-2)))
+      max(
+        var(--prompt-panels),
+        calc(100vh - var(--prompt-height) - var(--prompt-growth) - var(--space-2))
+      )
     )
   );
 }

@@ -614,8 +614,16 @@ and that reach plus the notices' height (`--prompt-notices`),
 so the input and the notices hanging under it,
 such as the transcribing line,
 stand on the headers,
-unless that would push the one-line input past the window's top, where the notices hang over the headers instead of the draft being cut off,
 and the card's cap and the stage's centre follow it as they do for a notice.
+So that the input and its notices fit above those headers,
+the hook marks each rail whose columns the input shares with the height they take (`data-rail-under-input`:
+the input's box,
+its growth included,
+and the notices),
+and the rail's room ladder (`plugins/Rail.tsx`) keeps that much of its height free,
+gathering the headers that do not fit into More,
+as a short window does.
+Only in a window too short even for More does the floor stop where the input's box still fits, with the notices hanging over the More header instead of the draft leaving the window.
 While a card is up (`data-card-stack-open`) the floor stays at `--prompt-floor-base`, so the card keeps the room the short-window rule gives it.
 The headers the input would stand on then step aside:
 while `--prompt-panels` plus the notices' height is above that base,
@@ -674,7 +682,11 @@ More included (`data-rail-foot`,
 or `data-rail-headers` once that rail is itself header-only),
 plus the notices hanging under the input,
 as `--prompt-floor` places them.
-None of that reads the draft's growth or the lift's own folds, so the mark cannot undo itself; a long draft may therefore still gather headers of a lifted rail into More.
+None of that reads the lift's own folds,
+and the draft's growth reaches it only through the headers the other rail keeps clear of the input,
+which a taller draft only lowers,
+so the mark cannot undo itself;
+a long draft may therefore still gather headers of a lifted rail into More.
 A window too short for every header on a full-height rail still gathers some into More.
 A held panel (`data-side-panel-held`) is one that would have its body open at the rail's full height but is folded, or gathered into More, only to clear the message box, by the lift or by the header-only fallback.
 The room down to the window's bottom is read from the rail row (`[data-rail-row]`), never the rail: a rail is never shorter than its padding, which over a tall stack of headers passes the row's height.
