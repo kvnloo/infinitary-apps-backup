@@ -5,7 +5,12 @@
  * served them (`keptYeses`); a First mate only one, an unheard one and a
  * retired one let no write go.
  */
+import { openInMemoryDatabase } from "@core/storage/db";
+import { ProjectStore, repoProjectId } from "@core/storage/projectStore";
+import { RepoRegistry } from "@core/workspace/repoRegistry";
+import { seedProject } from "@core/workspace/seedProject";
 import { describe, expect, it } from "vitest";
+import { projectGroup, projectTogether } from "../knowledge/homeKnowledge";
 import { KnowledgeService } from "../knowledge/knowledgeService";
 import { directionYeses } from "./directionYeses";
 
@@ -35,11 +40,45 @@ describe("the directions Settings lists as letting a write go", () => {
     add("meter-retired", METER.id, true);
     knowledge.directions.change({ op: "retire", id: "meter-retired", reason: "Done with it." });
 
-    expect(
-      directionYeses(knowledge.directions, (id) => projects.find((one) => one.id === id)?.name),
-    ).toEqual([
+    expect(directionYeses(knowledge.directions)).toEqual([
       { scope: METER.id, name: "meter", count: 2 },
       { scope: "everywhere", name: "", count: 1 },
+    ]);
+  });
+
+  // Issue #1480: a heard direction saved for a whole project is served to its
+  // crews as a yes, so Settings lists it under the project's name.
+  it("lists a heard direction saved for a whole project under that project's name", () => {
+    const db = openInMemoryDatabase();
+    seedProject(db, { id: "repo-harbor", name: "harbor", key: "HAR", path: "/work/harbor" });
+    seedProject(db, {
+      id: "repo-tide",
+      name: "tide",
+      path: "/work/tide",
+      project: repoProjectId("repo-harbor"),
+    });
+    const store = new ProjectStore(db);
+    const repos = new RepoRegistry(db, "/work");
+    const knowledge = new KnowledgeService({
+      projects: {
+        get: (id) => repos.nameAndPath(id),
+        list: () => repos.namesAndPaths(),
+        together: projectTogether(store),
+        group: projectGroup(store),
+      },
+    });
+    knowledge.directions.change({
+      op: "add",
+      id: "harbor-replies",
+      scope: "HAR",
+      except: ["tide"],
+      text: "Reply on issues once a fix merged.",
+      reason: "The captain said so in their own words.",
+      heard: { from: "turn" },
+    });
+
+    expect(directionYeses(knowledge.directions)).toEqual([
+      { scope: repoProjectId("repo-harbor"), name: "harbor", count: 1 },
     ]);
   });
 });

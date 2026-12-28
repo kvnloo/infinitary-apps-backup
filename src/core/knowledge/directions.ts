@@ -431,7 +431,7 @@ export class StandingDirections {
    * A reserved scope, a repository still registered or a project still
    * holding one; a removed one's directions stay out.
    */
-  private known(scope: string): boolean {
+  known(scope: string): boolean {
     return (
       scope === PRIVATE_SCOPE ||
       scope === EVERYWHERE_SCOPE ||
@@ -448,8 +448,9 @@ export class StandingDirections {
 
   /**
    * The repositories a revision leaves out, by id, in their project's order
-   * (#1480). A revise that names none keeps the current list while the
-   * direction stays in the same project; null or an empty list clears it.
+   * (#1480). A revise that names none keeps the current list, less any
+   * repository no longer in the project, while the direction stays in the
+   * same project; null or an empty list clears it.
    * A list that names a repository outside the project, sits on a reserved
    * scope or leaves every repository out is refused, saving nothing.
    */
@@ -463,10 +464,13 @@ export class StandingDirections {
     if (change.except === undefined) {
       const kept = previous?.except;
       if (!kept?.length || !members || !previous) return undefined;
-      const same = this.members(previous.scope);
-      return same && kept.every((repo) => same.includes(repo) && members.includes(repo))
-        ? kept
-        : undefined;
+      // A left-out repository that has since left the project drops off the
+      // list alone: dropping the whole list would hand the direction to the
+      // crews of the others still left out.
+      const before = this.members(previous.scope);
+      const stays = previous.scope === scope || before?.some((repo) => members.includes(repo));
+      const still = kept.filter((repo) => members.includes(repo));
+      return stays && still.length ? still : undefined;
     }
     if (change.except === null || change.except.length === 0) return undefined;
     // i18n-exempt: refusals served to the first mate, which stays English
