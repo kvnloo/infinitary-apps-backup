@@ -161,6 +161,7 @@ export {
 } from "./quota/SubscriptionCard";
 export { useInPlaceReveal } from "./reveals";
 export {
+  LINE_CAP as VOICE_INPUT_LINE_CAP,
   TranscribingLine,
   VoiceInput,
   type VoiceInputMode,

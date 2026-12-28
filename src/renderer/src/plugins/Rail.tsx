@@ -88,15 +88,15 @@ export function Rail({
         "position:absolute;visibility:hidden;height:var(--rail-body-min-height);width:var(--rail-header-height);" +
         // The rail's own padding when it does not end above the input (design/styles.css).
         "margin-top:var(--space-8);margin-bottom:max(var(--space-4),env(safe-area-inset-bottom));" +
-        // A one-line input and the air it keeps above the headers it stands on.
-        "text-indent:calc(var(--prompt-height) + var(--space-4))";
+        // The air the input keeps above the headers it stands on.
+        "text-indent:var(--space-4)";
       rail.append(probe);
       const minimum = probe.getBoundingClientRect().height;
       const header = probe.getBoundingClientRect().width;
       const probed = getComputedStyle(probe);
       const ownTop = Number.parseFloat(probed.marginTop);
       const ownPadding = ownTop + Number.parseFloat(probed.marginBottom);
-      const oneLine = Number.parseFloat(probed.textIndent);
+      const air = Number.parseFloat(probed.textIndent);
       probe.remove();
       const readings = panels.flatMap((panel) => {
         const node = rail.querySelector<HTMLElement>(`[data-side-panel="${CSS.escape(panel.id)}"]`);
@@ -118,16 +118,16 @@ export function Rail({
       });
       const slot = rail.querySelector<HTMLElement>("[data-create-panel-slot]:not([hidden])");
       const slotRoom = slot ? slot.offsetHeight + gap : 0;
-      // While notices hang under the input, a one-line input and those
-      // notices stand above this rail's foot headers and below the top bar
-      // and the create-panel slot, so the headers keep that band free. A
-      // one-line input, not the draft's box: the box's growth gives way to
-      // the headers' lift, so a More row the band adds would shrink the box
-      // and give the gathered headers back.
+      // While notices hang under the input, the input at its tallest before
+      // a lift and those notices stand above this rail's foot headers and
+      // below the top bar and the create-panel slot, so the headers keep that
+      // band free. Its tallest, not the draft's box now: the box's growth
+      // gives way to the headers' lift, so a More row the band adds would
+      // shrink the box and give the gathered headers back.
       // A lifted rail already ends above them.
-      const notices = Number(rail.getAttribute(UNDER_INPUT)) || 0;
+      const band = Number(rail.getAttribute(UNDER_INPUT)) || 0;
       const underInput = (top: number) =>
-        notices === 0 ? 0 : notices + oneLine + Math.max(0, TOP_BAR_HEIGHT - top - slotRoom);
+        band === 0 ? 0 : band + air + Math.max(0, TOP_BAR_HEIGHT - top - slotRoom);
       const height =
         rail.clientHeight -
         px("padding-top") -

@@ -32,22 +32,24 @@ export function collapsedHeaders(): HTMLElement[] {
 }
 
 /**
- * The headers the line or the draft covers, and how the draft leaves the
- * window or reaches under the top bar, which drags the window, at `size`.
+ * The headers the line or the message box covers, and how the draft leaves
+ * the window or the box reaches under the top bar, which drags the window,
+ * at `size`.
  */
 export function layoutBreaches(size: { width: number; height: number }): string[] {
   const line = notices().querySelector("[data-transcribing-line]");
   const field = messageBox();
   if (!line || !field) return ["no transcribing line or message box"];
+  const dock = requireElement("[data-prompt-dock]");
   const over = (name: string, box: Element) =>
     collapsedHeaders()
       .filter((header) => intersects(box.getBoundingClientRect(), header.getBoundingClientRect()))
       .map((header) => `${name} over ${header.textContent}`);
   return [
     ...over("line", line),
-    ...over("draft", field),
+    ...over("message box", dock),
     ...within(field.getBoundingClientRect(), windowBox()).map((edge) => `draft past ${edge}`),
-    ...(requireElement("[data-prompt-dock]").getBoundingClientRect().top < TOP_BAR_HEIGHT - 0.5
+    ...(dock.getBoundingClientRect().top < TOP_BAR_HEIGHT - 0.5
       ? ["message box under the top bar"]
       : []),
   ].map((breach) => `${size.width}×${size.height}: ${breach}`);

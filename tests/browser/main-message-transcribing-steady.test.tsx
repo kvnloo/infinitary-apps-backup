@@ -5,19 +5,26 @@ import { useShellStore } from "../../src/renderer/src/app/store";
 import { fakeBridge } from "./bridge";
 import { freshHome, subscribed } from "./freshHome";
 import { messageBox, messageBoxLocator } from "./prompt";
-import { collapse, footPanel, steadyFrames, transcribingLines } from "./transcribingLine";
+import {
+  collapse,
+  footPanel,
+  layoutBreaches,
+  steadyFrames,
+  transcribingLines,
+} from "./transcribingLine";
 import { openSize, openWindow } from "./window";
 
 /**
  * Issue #2163's transcribing line beside a tall draft: the room a rail keeps
- * for the line and the main message must not depend on how tall the draft's
- * box is drawn, which the headers' lift itself caps, or gathering headers
- * into More would add a More row that raises the lift and shrinks the box,
- * which gives them back, frame after frame (docs/renderer.md, "Collapsed
- * headers under the input").
+ * for the line and the main message is the box at its tallest before the
+ * headers lift it, never how tall it is drawn, which the lift itself caps,
+ * or gathering headers into More would add a More row that raises the lift
+ * and shrinks the box, which gives them back, frame after frame. Room for
+ * that tallest box keeps it off every top header (the captain's choice on
+ * the review of #2163; docs/renderer.md, "Collapsed headers under the input").
  */
 
-test("a tall draft beside a column of top headers holds still while the line shows", async () => {
+test("a tall draft beside a column of top headers holds still, clear of them, while the line shows", async () => {
   const top = ["one", "two", "three", "four", "five", "six", "seven"].map((id) =>
     footPanel(id, { x: "left", y: "top" }),
   );
@@ -39,5 +46,6 @@ test("a tall draft beside a column of top headers holds still while the line sho
   useShellStore.setState({ recording: false, transcribing: true, voiceField: null });
   await expect.poll(transcribingLines).toEqual([m.shellPromptTranscribing()]);
   expect(await steadyFrames()).toEqual([]);
+  expect(layoutBreaches({ width: 960, height: 640 })).toEqual([]);
   expect([...new Set(bridge.unanswered)]).toEqual([]);
 });

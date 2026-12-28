@@ -7,7 +7,7 @@ import { mainDestination } from "../attachments/destinations";
 import { useFileIntake } from "../attachments/useFileIntake";
 import { useAnyCallOn, useCallTurns } from "../call/callController";
 import { CARD_SIZES } from "../cards/cardGeometry";
-import { TranscribingLine, VoiceInput } from "../design";
+import { TranscribingLine, VOICE_INPUT_LINE_CAP, VoiceInput } from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import { useInstalledKeymap } from "../design/core/installedKeys";
 import { PhonePager } from "../phone/PhonePager";
@@ -274,24 +274,44 @@ export const HomePrompt = memo(function HomePrompt({
   // height cap read the variable. The growth alone is `--prompt-growth`,
   // which a rail ending above the input follows (design/styles.css).
   const shellRef = useRef<HTMLDivElement>(null);
+  // The tallest the shell can grow before collapsed headers lift it: its
+  // rows besides the field, such as attached files, and the field at its
+  // cap. While notices show, the rails keep that free (./promptFoot), so
+  // neither the draft's lines nor the headers' lift moves them.
+  const [reserve, setReserve] = useState(0);
   useEffect(() => {
     const shell = shellRef.current;
     if (!shell) return;
     const root = document.documentElement;
     const publish = () => {
       const oneLine = Number.parseFloat(getComputedStyle(shell).minHeight) || 0;
-      const growth = Math.max(0, shell.getBoundingClientRect().height - oneLine);
+      const height = shell.getBoundingClientRect().height;
+      const growth = Math.max(0, height - oneLine);
       root.style.setProperty("--prompt-growth", `${growth}px`);
       root.style.setProperty("--prompt-rise", `${growth + laneRise}px`);
+      const field = inputRef.current;
+      if (!field) return;
+      const style = getComputedStyle(field);
+      const line = Number.parseFloat(style.lineHeight) || 0;
+      const padY = Number.parseFloat(style.paddingTop) + Number.parseFloat(style.paddingBottom);
+      const rows = height - field.getBoundingClientRect().height + padY;
+      // As ComposerField caps the field against the shell's `maxHeight`, here without the lift.
+      const room = promptShellMax(windowHeight) - laneRise - rows;
+      const tallest = Math.max(
+        oneLine,
+        rows + Math.max(line, Math.min(VOICE_INPUT_LINE_CAP * line, room)),
+      );
+      setReserve((held) => (Math.abs(held - tallest) < 0.5 ? held : tallest));
     };
     const observer = new ResizeObserver(publish);
     observer.observe(shell);
+    publish();
     return () => {
       observer.disconnect();
       root.style.removeProperty("--prompt-growth");
       root.style.removeProperty("--prompt-rise");
     };
-  }, [laneRise]);
+  }, [laneRise, windowHeight]);
 
   // What the input's foot stands on (./promptFoot): it comes down only as
   // far as the notices under it let it, including a long refusal, so none is
@@ -302,7 +322,7 @@ export const HomePrompt = memo(function HomePrompt({
   // clear of the Firstmate's frame.
   const dockRef = useRef<HTMLDivElement>(null);
   const noticesRef = useRef<HTMLDivElement>(null);
-  const footLift = usePromptFoot(dockRef, noticesRef);
+  const footLift = usePromptFoot(dockRef, noticesRef, reserve);
   const outerRef = useRef<HTMLDivElement>(null);
   usePhoneFoot(outerRef, phone, lane);
   const noticeWidth = phone ? "100%" : PROMPT_WIDTH;

@@ -616,14 +616,15 @@ such as the transcribing line,
 stand on the headers,
 and the card's cap and the stage's centre follow it as they do for a notice.
 So that the notices fit too,
-while any show the hook marks each rail whose columns the input shares with the notices' height (`data-rail-under-input`),
-and the rail's room ladder (`plugins/Rail.tsx`) keeps a band free above its foot headers for the notices and a one-line input,
+while any show the hook marks each rail whose columns the input shares with the notices' height and the input's at its tallest before a lift (`data-rail-under-input`),
+and the rail's room ladder (`plugins/Rail.tsx`) keeps that band free above its foot headers,
 with `--space-4` of air above the headers,
 and below the top bar (`TOP_BAR_HEIGHT`) where the rail's top padding and its create-panel slot do not already reach that far,
 gathering the headers that no longer fit into More,
 as a short window does.
-The band counts a one-line input,
-never the draft's box:
+The input's tallest is its rows besides the field, such as attached files, and the field at its cap (8 lines, or `promptShellMax` less the last turn's rise),
+worked out by `HomePrompt` from the window and those rows,
+never the draft's box as drawn:
 the box's growth gives way to the headers' lift (`promptShellMax` less the lift),
 so counting it would gather headers into More,
 whose row raises the lift and shrinks the box,
@@ -631,7 +632,7 @@ which then gives the headers back and takes the More row away.
 A rail with no notice has no mark and is laid out as before, so typing alone never moves a header;
 the rail's width request (`data-side-panel-held`) is still worked out from its unreserved room, so a wrapping draft cannot toggle it.
 While notices show,
-a rail with a top group whose headers that one-line input and its notices would cover is drawn as headers only ("The header-only fallback"),
+a rail with a top group whose headers that tallest input and its notices would cover is drawn as headers only ("The header-only fallback"),
 so those headers join its foot stack,
 and More if they do not fit,
 until the notices go.
@@ -687,7 +688,7 @@ The mark reads columns, which the rail ending higher leaves alone, and which pan
 **The header-only fallback.**
 A rail whose room above a one-line input could not show a header for each of its panels does not end above the input: it is marked `data-rail-headers-only` instead.
 While notices show under the input,
-so is a rail with no expanded panel whose top headers would not end above a one-line input standing on the headers under it with the notices below,
+so is a rail with no expanded panel whose top headers would not end above the input at its tallest, standing on the headers under it with the notices below,
 judged the same way from counts,
 never from where the headers are drawn.
 It keeps the window's height, folds every panel to its header and stacks them all at its foot, its top group included, and the input stands on all of them.
@@ -699,7 +700,7 @@ or `data-rail-headers` once that rail is itself header-only),
 plus the notices hanging under the input,
 as `--prompt-floor` places them.
 None of that reads the lift's own folds, where the headers are drawn or the draft's growth:
-the counts come from the ladder run over the whole height, which keeps free only the notices and a one-line input,
+the counts come from the ladder run over the whole height, which keeps free only the notices and the input at its tallest,
 so the mark cannot undo itself;
 a long draft may therefore still gather headers of a lifted rail into More.
 A window too short for every header on a full-height rail still gathers some into More.

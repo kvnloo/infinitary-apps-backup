@@ -1,4 +1,4 @@
-import { type RefObject, useEffect, useState } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 
 /**
  * What the main message's foot stands on (docs/renderer.md, "Collapsed
@@ -82,16 +82,17 @@ export const HEADER_COUNT = "data-rail-headers";
 
 /**
  * Whether `count` of `rail`'s headers, under its create-panel slot, fit
- * between its top padding and a one-line input that stands on `stacked`
+ * between its top padding and an input `input` tall that stands on `stacked`
  * headers with its notices under it, as `--prompt-floor` puts it, and `lane`
- * of room above that input. It reads counts, never where the headers are
- * drawn now, and leaves the typed draft out: counting either would let a
- * decision made from it undo itself.
+ * of room above that input. It reads counts and a fixed height, never where
+ * the headers are drawn now or the draft's lines: counting either would let
+ * a decision made from it undo itself.
  */
 function headersFitAboveInput(
   rail: HTMLElement,
   count: number,
   stacked: number,
+  input: string,
   lane: string,
 ): boolean {
   const probe = document.createElement("div");
@@ -106,7 +107,7 @@ function headersFitAboveInput(
   const stack = (headers: number) => Math.max(0, headers * (header + gap) - gap);
   const standsOn = stacked === 0 ? 0 : stack(stacked) + px("var(--space-4)");
   const taken = px(
-    `calc(var(--space-8) + max(var(--prompt-floor-base), calc(${standsOn}px + var(--prompt-notices))) + var(--prompt-height) + ${lane} + var(--space-4))`,
+    `calc(var(--space-8) + max(var(--prompt-floor-base), calc(${standsOn}px + var(--prompt-notices))) + ${input} + ${lane} + var(--space-4))`,
   );
   probe.remove();
   const slot = rail.querySelector<HTMLElement>("[data-create-panel-slot]:not([hidden])");
@@ -123,7 +124,7 @@ function liftedRoomShowsHeaders(rail: HTMLElement, stacked: number): boolean {
   const panels = rail.querySelectorAll(
     ":scope > [data-side-panel]:not([data-side-panel-off-rail])",
   ).length;
-  return headersFitAboveInput(rail, panels, stacked, "108px");
+  return headersFitAboveInput(rail, panels, stacked, "var(--prompt-height)", "108px");
 }
 
 /** A rail's panels in its top group, on the rail. */
@@ -131,13 +132,16 @@ const TOP_PANEL =
   ':scope > [data-side-panel][data-side-panel-placement-y="top"]:not([data-side-panel-off-rail])';
 
 /**
- * Whether `rail`'s top headers end above the input, which stands on its own
- * foot headers or the `stacked` headers of the others, whichever reach higher.
+ * Whether `rail`'s top headers end above the input at its tallest before a
+ * lift, `reserve` px, which stands on its own foot headers or the `stacked`
+ * headers of the others, whichever reach higher.
  */
-function topHeadersClear(rail: HTMLElement, stacked: number): boolean {
+function topHeadersClear(rail: HTMLElement, stacked: number, reserve: number): boolean {
   const top = rail.querySelectorAll(TOP_PANEL).length;
   const own = Number(rail.getAttribute(FOOT_COUNT)) || 0;
-  return top === 0 || headersFitAboveInput(rail, top, Math.max(stacked, own), "0px");
+  return (
+    top === 0 || headersFitAboveInput(rail, top, Math.max(stacked, own), `${reserve}px`, "0px")
+  );
 }
 
 /**
@@ -165,6 +169,7 @@ function railsWithoutRoom(
   wanted: ReadonlySet<HTMLElement>,
   crowded: ReadonlySet<HTMLElement>,
   cardUp: boolean,
+  reserve: number,
 ): ReadonlySet<HTMLElement> {
   const without = new Set<HTMLElement>();
   const stacked = (rail: HTMLElement) =>
@@ -182,7 +187,7 @@ function railsWithoutRoom(
       added = true;
     }
     for (const rail of crowded) {
-      if (without.has(rail) || topHeadersClear(rail, stacked(rail))) continue;
+      if (without.has(rail) || topHeadersClear(rail, stacked(rail), reserve)) continue;
       without.add(rail);
       added = true;
     }
@@ -195,11 +200,12 @@ export const LIFTED = "data-rail-lifted";
 
 /**
  * Set on a rail whose columns the input shares while notices hang under it:
- * their height in px. The room ladder (plugins/Rail.tsx) reserves that and a
- * one-line input above the rail's foot headers, gathering headers that no
- * longer fit into More. A taller draft, an attachment row or a window too
- * short even for More can still overlap them (design/styles.css). With no
- * notice the rail has no mark and is laid out as on a window without one.
+ * in px, their height and the input's at its tallest before a lift (its
+ * attached files and the field at its cap). The room ladder
+ * (plugins/Rail.tsx) reserves that above the rail's foot headers, gathering
+ * headers that no longer fit into More. In a window too short even for More
+ * the notices can still overlap them (design/styles.css). With no notice the
+ * rail has no mark and is laid out as on a window without one.
  */
 export const UNDER_INPUT = "data-rail-under-input";
 
@@ -250,8 +256,15 @@ function readPx(styles: CSSStyleDeclaration, name: string): number {
 export function usePromptFoot(
   dockRef: RefObject<HTMLElement | null>,
   noticesRef: RefObject<HTMLElement | null>,
+  reserve: number,
 ): number {
   const [lift, setLift] = useState(0);
+  const reserveRef = useRef(reserve);
+  const publishRef = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    reserveRef.current = reserve;
+    publishRef.current?.();
+  }, [reserve]);
   useEffect(() => {
     const dock = dockRef.current;
     const notices = noticesRef.current;
@@ -262,7 +275,8 @@ export function usePromptFoot(
       const height = notices.childElementCount > 0 ? notices.getBoundingClientRect().height : 0;
       root.style.setProperty("--prompt-notices", `${height}px`);
       const input = dock.getBoundingClientRect();
-      const under = String(Math.ceil(height));
+      const reserve = reserveRef.current;
+      const under = String(Math.ceil(height + reserve));
       for (const rail of rails) {
         const shares = height > 0 && sharesColumns(input, rail.getBoundingClientRect());
         if (!shares) rail.removeAttribute(UNDER_INPUT);
@@ -289,7 +303,7 @@ export function usePromptFoot(
             )
           : [],
       );
-      const without = railsWithoutRoom(input, rails, wanted, crowded, cardUp);
+      const without = railsWithoutRoom(input, rails, wanted, crowded, cardUp, reserve);
       for (const rail of rails) {
         rail.toggleAttribute(LIFTED, wanted.has(rail) && !without.has(rail));
         rail.toggleAttribute(HEADERS_ONLY, without.has(rail));
@@ -339,11 +353,13 @@ export function usePromptFoot(
         });
       }
     };
+    publishRef.current = publish;
     for (const box of [dock, notices, ...rails]) sizes.observe(box);
     changes.observe(root, { attributeFilter: ["data-card-stack-open"] });
     watch();
     window.addEventListener("resize", publish);
     return () => {
+      publishRef.current = null;
       sizes.disconnect();
       changes.disconnect();
       window.removeEventListener("resize", publish);

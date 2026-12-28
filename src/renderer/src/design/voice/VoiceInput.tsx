@@ -286,7 +286,7 @@ export type VoiceInputProps = {
 };
 
 /** The field stops growing here and scrolls inside (design skill, "Shape"). */
-const LINE_CAP = 8;
+export const LINE_CAP = 8;
 /** The send control's size and its gap: the column the text keeps clear. */
 const SEND_SIZE = 32;
 const ROW_GAP = 10;
