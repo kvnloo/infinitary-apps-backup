@@ -126,8 +126,9 @@ export const UNDECIDED_REREAD_MS = [1_000, 2_000, 3_000, 5_000, 8_000, 11_000];
 
 /**
  * A merge attempt with what decides whether it is tried again: `transient`
- * a hiccup, `dispatched` a request that went out, `baseMoved` a
- * `ForgeBaseMoved` refusal, with nothing else read that stops it. None of them leaves the merge.
+ * for a hiccup, `dispatched` for a request that went out, and `baseMoved` for
+ * a typed refusal whose fresh state allows the bounded retry. GitLab requires
+ * a clean read of the approved request at its approved head.
  */
 export type MergeAttempt = PrOutcome & {
   transient?: boolean;
@@ -656,11 +657,21 @@ export class ChangeMerge {
     const message = caught instanceof Error ? caught.message : String(caught);
     const repoId = this.options.tasks.get(taskId)?.repoId;
 
-    const stop = guard ? await this.refusalStop(forge, guard, caught, message, taskId) : undefined;
-    // The main branch moved while the host merged: tried again unless the
-    // pull request's own state already says why it cannot merge.
+    const refusalTarget = {
+      head: guard?.head ?? change.headSha,
+      prNumber: guard?.prNumber ?? change.number,
+    };
+    const stop =
+      guard || (caught instanceof ForgeBaseMoved && !caught.holdsApproval)
+        ? await this.refusalStop(forge, refusalTarget, caught, message, taskId)
+        : undefined;
+    // A bare GitLab 405 starts a retry only after a fresh read confirms this
+    // request is still open, clean and at the approved head.
     const baseMoved =
-      caught instanceof ForgeBaseMoved && (stop === undefined || stop === "computing");
+      caught instanceof ForgeBaseMoved &&
+      (caught.holdsApproval
+        ? stop === undefined || stop === "computing"
+        : stop === undefined);
     return {
       ok: false,
       text: `Cannot merge: ${message}`,
@@ -1548,15 +1559,15 @@ export class ChangeMerge {
   }
 
   /**
-   * Why GitHub refused a guarded merge request, read from its typed answer
-   * and the pull request's own state - never from the words, but for the
-   * merge endpoint's conflict refusal the feed already recognizes. A refusal
-   * because the main branch moved, with nothing in the pull request's state
-   * that stops it, waits on the host: the app reads it again on its own.
+   * Resolve a refused merge from the pull request's own state, never its
+   * words. GitLab's bare 405 is retryable only when this fresh read proves the
+   * same open request is clean at the approved head; an unreadable or
+   * computing read leaves the 405 as a refusal. GitHub's typed moved-base
+   * answer can keep a held approval on computing.
    */
   async refusalStop(
     forge: Forge,
-    guard: MergeGuard,
+    guard: Pick<MergeGuard, "head" | "prNumber">,
     caught: unknown,
     message: string,
     /** The task whose pull request it is, which keeps the review the read carries. */
@@ -1572,7 +1583,7 @@ export class ChangeMerge {
     ) {
       return "moved";
     }
-    let readComputing = false;
+    let readReady = false;
     try {
       if (guard.prNumber !== undefined) {
         const pull = await this.context.pullOf(forge, guard.prNumber);
@@ -1581,13 +1592,15 @@ export class ChangeMerge {
           taskId === undefined ? undefined : this.options.tasks.get(taskId)?.delivery?.pullReview;
         const held = readinessStop(forge, pull, guard, kept);
         if (held?.stop && held.stop !== "computing") return held.stop;
-        readComputing = held?.stop === "computing";
+        readReady = held === undefined;
       }
     } catch {
-      // The read is evidence only; the refusal itself still speaks.
+      // A failed read cannot establish the state that would authorize a retry.
     }
-    if (caught instanceof ForgeBaseMoved && (caught.holdsApproval || readComputing))
-      return "computing";
+    if (caught instanceof ForgeBaseMoved) {
+      if (caught.holdsApproval) return "computing";
+      if (!readReady) return "refused";
+    }
     return isMergeConflict(message) ? "conflict" : undefined;
   }
 

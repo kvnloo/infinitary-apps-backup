@@ -1052,22 +1052,58 @@ describe("a merge under the captain's kept approval (FI3-304)", () => {
       expect(forge.calls.filter((call) => call.startsWith("putIn"))).toHaveLength(3);
     });
 
+    const gitlab405 = () =>
+      new ForgeBaseMoved(
+        "GitLab answered 405 to PUT /projects/x/merge_requests/23/merge: 405 Method Not Allowed",
+        false,
+      );
+
     // GitLab's bare 405 also answers a block its readiness never shows (an
     // unresolved discussion), so a merge request still reading clean after
     // the last try is reported as a refusal, not held on computing.
     it("reports a refusal that holds no approval when the request still reads clean after every try", async () => {
       const { service, forge, guard } = await pinned();
-      const bare = () =>
-        new ForgeBaseMoved(
-          "GitLab answered 405 to PUT /projects/x/merge_requests/23/merge: 405 Method Not Allowed",
-          false,
-        );
-      forge.refusals = [bare(), bare(), bare()];
+      forge.refusals = [gitlab405(), gitlab405(), gitlab405()];
       const outcome = await service.merges.merge("ab12cd34", guard());
       expect(outcome.ok).toBe(false);
       expect(outcome.stop).toBeUndefined();
       expect(outcome.problem).toContain("405 Method Not Allowed");
       expect(forge.calls.filter((call) => call.startsWith("putIn"))).toHaveLength(3);
+    });
+
+    // Intent: issue #3047's maintainer request requires a clean fresh read at
+    // the approved head before a GitLab 405 retry.
+    it("keeps a GitLab 405 as a refusal when the fresh readiness read is computing", async () => {
+      const { service, forge, guard } = await pinned();
+      forge.refusals = [gitlab405()];
+      forge.afterRefusal = { readiness: "computing", reads: 1 };
+
+      const outcome = await service.merges.merge("ab12cd34", guard());
+
+      expect(outcome).toMatchObject({ ok: false, stop: "refused" });
+      expect(outcome.problem).toContain("405 Method Not Allowed");
+      expect(forge.calls.filter((call) => call.startsWith("putIn"))).toHaveLength(1);
+    });
+
+    it("keeps a GitLab 405 as a refusal when its fresh pull read fails", async () => {
+      const { service, forge, guard } = await pinned();
+      forge.refusals = [gitlab405()];
+      const pull = forge.pull.bind(forge);
+      let failed = false;
+      forge.pull = async (number) => {
+        if (!failed && forge.calls.some((call) => call.startsWith("putIn"))) {
+          failed = true;
+          throw new ForgeError("transient", "GitLab pull request read failed.");
+        }
+        return pull(number);
+      };
+
+      const outcome = await service.merges.merge("ab12cd34", guard());
+
+      expect(failed).toBe(true);
+      expect(outcome).toMatchObject({ ok: false, stop: "refused" });
+      expect(outcome.problem).toContain("405 Method Not Allowed");
+      expect(forge.calls.filter((call) => call.startsWith("putIn"))).toHaveLength(1);
     });
   });
 

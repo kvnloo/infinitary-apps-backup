@@ -4148,8 +4148,9 @@ A forge throws `ForgeError` with a `failure`: `transient` (any 5xx or the host u
 GitHub's 405 "Base branch was modified" to a merge request is a `ForgeBaseMoved`, still `refused`: the default branch moved while GitHub merged, which says nothing about the change.
 A merge that meets a `ForgeBaseMoved` is sent again with the same short backoff, each try reading the request until the host decides (`UNDECIDED_REREAD_MS`) and sending only when it reads clean at the approved head, the captain's own click included; a conflict or another stop it reads then stops the merge as it would any other time.
 This holds for the task's own merge and for a separately reviewed request alike.
-A direct merge on GitLab that answers a bare 405 is a `ForgeBaseMoved` with `holdsApproval` false: its words give no cause, since GitLab also answers 405 for a block its readiness never shows, such as an unresolved discussion.
-Still refused after the last try, GitHub's refusal and a GitLab request that actually reads `computing` leave a kept approval waiting on `computing`, which the host reads again on its own and which wakes no one; a GitLab request that reads clean is reported as any other refusal.
+A GitLab merge request whose merge endpoint answers a bare 405 is a `ForgeBaseMoved` with `holdsApproval` false: its words give no cause, since GitLab also answers 405 for a block its readiness never shows, such as an unresolved discussion.
+In either merge path, that 405 starts a bounded retry only after a fresh read of the same open request says it is clean at the approved head. A computing or unreadable read leaves the 405 as a refusal; another state the read names stops the merge for that cause.
+If GitLab answers 405 after each permitted retry despite clean same-head reads, the bounded sequence ends as a refusal. GitHub's typed moved-base answer still holds a kept approval on `computing`, which the host reads again on its own and which wakes no one.
 The raw words stay on the error for the record and `plainProblem`; the kind is what code decides on.
 
 ## Who reads it

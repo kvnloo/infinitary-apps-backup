@@ -446,9 +446,9 @@ export class MergeReviews {
       };
     }
     if (review.skips) return this.mergeSkippingRules(taskId, review, guard);
-    // A merge refused with a `ForgeBaseMoved` is tried again
-    // as the task's own merge is (`ChangeMerge.merge`): each try reads the
-    // pull request until GitHub decides, and sends only where it may merge.
+    // GitLab's bare 405 reaches the retry loop only after a fresh read of
+    // this exact request says it is open, clean and still at the reviewed head.
+    // A computing or failed read leaves that 405 as a refusal.
     let attempt = await this.mergeNamed(taskId, review, guard);
     for (const delay of MERGE_RETRY_DELAYS_MS) {
       if (!attempt.baseMoved) break;
@@ -1078,11 +1078,16 @@ export class MergeReviews {
         ? withdrawnOutcome(caught.held)
         : { ok: false, stop: caught.stop, text: caught.message, refusal: caught.refusal };
     const message = caught instanceof Error ? caught.message : String(caught);
-    const refusal = guard
-      ? await this.merges.refusalStop(forge, guard, caught, message, taskId)
-      : /Head branch was modified/i.test(message)
-        ? "moved"
-        : undefined;
+    const refusalTarget = {
+      head: guard?.head ?? review.headSha,
+      prNumber: review.number,
+    };
+    const refusal =
+      guard || (caught instanceof ForgeBaseMoved && !caught.holdsApproval)
+        ? await this.merges.refusalStop(forge, refusalTarget, caught, message, taskId)
+        : /Head branch was modified/i.test(message)
+          ? "moved"
+          : undefined;
     const stop = guard
       ? (refusal ??
         // `ForgeBaseMoved` is a typed refusal after dispatch, not an unknown outcome.
@@ -1099,7 +1104,8 @@ export class MergeReviews {
       text: `Cannot merge: ${message}`,
       problem: message,
       stop,
-      ...(caught instanceof ForgeBaseMoved && (stop === undefined || stop === "computing")
+      ...(caught instanceof ForgeBaseMoved &&
+      (caught.holdsApproval ? stop === undefined || stop === "computing" : stop === undefined)
         ? { baseMoved: true }
         : {}),
     };

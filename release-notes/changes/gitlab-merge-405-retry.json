@@ -4,8 +4,8 @@
       "id": "gitlab-merge-405-retry",
       "kind": "fix",
       "area": "projects",
-      "title": "A GitLab merge that answers 405 is read again and retried",
-      "body": "When GitLab refuses a direct merge with a bare 405, the app now reads the merge request again and retries the merge shortly after if it reads clean, as it already does on GitHub. If GitLab keeps refusing, the refusal is reported as before.",
+      "title": "A GitLab merge 405 retries only after a clean approved-head read",
+      "body": "When GitLab answers a bare 405 to a merge request, the app reads that same request again. It retries only when the fresh read is open, clean, and still at the approved head. A computing or unreadable read leaves the 405 as a refusal. A repeated 405 after clean same-head reads still ends as a refusal after the bounded retry, for both direct and reviewed merges.",
       "noPicture": "This changes how a refused GitLab merge is retried, not how any view looks.",
       "provenance": { "origin": "change" }
     }
