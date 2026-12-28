@@ -130,25 +130,25 @@ setInterval(()=>{},1000);
 
 /**
  * A stand-in for the app, built the way the app builds its code (one file,
- * its imports inlined, the native koffi left to Node): it runs the command
- * its first argument names in the folder its second names through the real
- * JobManager, writes the outcome to the file its third names and exits. The
- * outcome goes to a file because the app's own modules log to its output,
- * such as the `[host-env]` line the search path's reading leaves.
+ * its imports inlined, the native koffi left to Node). Without `source`, it
+ * runs the command its first argument names in the folder its second names
+ * through the real JobManager, writes the outcome to the file its third names
+ * and exits (the outcome goes to a file because the app's own modules log to
+ * its output, such as the `[host-env]` line the search path's reading leaves).
  */
-async function bundleStandInApp(dir: string): Promise<string> {
-  const root = resolve(__dirname, "../../..");
-  const entry = join(dir, "standInApp.ts");
-  writeFileSync(
-    entry,
-    `import { writeFileSync } from "node:fs";
+async function bundleStandInApp(
+  dir: string,
+  source = `import { writeFileSync } from "node:fs";
 import { JobManager } from ${JSON.stringify(resolve(__dirname, "../jobs/jobManager.ts"))};
 const jobs = new JobManager({ onExit: () => {} });
 const outcome = await jobs.run({ ownerId: "task", command: process.argv[2] ?? "", cwd: process.argv[3] ?? "." });
 writeFileSync(process.argv[4] ?? "", JSON.stringify(outcome));
 process.exit(0);
 `,
-  );
+): Promise<string> {
+  const root = resolve(__dirname, "../../..");
+  const entry = join(dir, "standInApp.ts");
+  writeFileSync(entry, source);
   const outDir = join(dir, "app");
   await build({
     configFile: false,
@@ -418,8 +418,6 @@ describe.skipIf(!windows)("the Windows reading of programs", () => {
     // (`endWithApp`) via `leadShellGroup`. Killing the app must end the client
     // while leaving a program the client started alive in the client's job.
     const dir = scratchDir("infinitary-windows-end-with-app-");
-    const root = resolve(__dirname, "../../..");
-    const entry = join(dir, "standInLeadApp.ts");
     const clientScript = join(dir, "client.js");
     const childScript = join(dir, "child.js");
     const readyFile = join(dir, "ready.json");
@@ -428,12 +426,15 @@ describe.skipIf(!windows)("the Windows reading of programs", () => {
       childScript,
       `require("node:fs").writeFileSync(${JSON.stringify(childFile)}, String(process.pid));setInterval(() => {}, 1000);`,
     );
+    // Start the stand-in client's child detached: Node on Windows ends an
+    // ordinary child with its parent, whereas a real Claude client's Bash
+    // command survives when the client is killed.
     writeFileSync(
       clientScript,
       `process.stdin.once("data", () => { require("node:child_process").spawn(process.execPath, [${JSON.stringify(childScript)}], { detached: true, stdio: "ignore", windowsHide: true }); setInterval(() => {}, 1000); });`,
     );
-    writeFileSync(
-      entry,
+    const appPath = await bundleStandInApp(
+      dir,
       `import { spawn } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { leadShellGroup, ShellGroups } from ${JSON.stringify(resolve(__dirname, "./shellGroups.ts"))};
@@ -461,50 +462,13 @@ const poll = setInterval(() => {
 setInterval(() => {}, 1000);
 `,
     );
-    const outDir = join(dir, "app");
-    await build({
-      configFile: false,
-      logLevel: "silent",
-      root,
-      resolve: {
-        alias: { "@core": resolve(root, "src/core"), "@shared": resolve(root, "src/shared") },
-      },
-      ssr: { noExternal: true, target: "node" },
-      build: {
-        ssr: entry,
-        outDir,
-        emptyOutDir: false,
-        minify: false,
-        target: "node24",
-        rollupOptions: {
-          external: ["koffi"],
-          output: {
-            format: "es",
-            entryFileNames: "standInLeadApp.mjs",
-            paths: { koffi: pathToFileURL(createRequire(import.meta.url).resolve("koffi")).href },
-          },
-        },
-      },
+    const app = spawn(process.execPath, [appPath, readyFile, childFile, clientScript], {
+      cwd: dir,
+      env: hostEnv(),
+      stdio: "ignore",
+      windowsHide: true,
     });
-    const app = spawn(
-      process.execPath,
-      [join(outDir, "standInLeadApp.mjs"), readyFile, childFile, clientScript],
-      {
-        cwd: dir,
-        env: hostEnv(),
-        stdio: "ignore",
-        windowsHide: true,
-      },
-    );
     children.push(app);
-    const alive = (pid: number) => {
-      try {
-        process.kill(pid, 0);
-        return true;
-      } catch {
-        return false;
-      }
-    };
     let clientPid = 0;
     let childPid = 0;
     try {
