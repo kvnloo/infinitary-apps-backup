@@ -1,5 +1,5 @@
 import type { HostPageEvents } from "@core/host";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { CdpPipe } from "./cdpPipe";
 import { type ChromePage, type ChromePageInput, driveChromePage } from "./chromePage";
 
@@ -81,5 +81,82 @@ describe("a Chrome page's load", () => {
     const started = Date.now();
     expect(await page.page.load("https://a.test/#moved")).toEqual({ ok: true });
     expect(Date.now() - started).toBeLessThan(1_000);
+  });
+});
+
+/**
+ * Issue 2623: on a 2x screen Chrome sends a click aimed at a frame nested in
+ * another site's frame to the outer frame, so a pointer event goes on the
+ * session of the frame under the point, at the same place in that frame. The
+ * stand-in Chrome answers only the hit test and box of one frame whose
+ * content starts at (100, 100) on the page.
+ */
+describe("a Chrome page's click over a frame from another site", () => {
+  it("goes on the frame's own session at the point inside the frame", async () => {
+    const heard: { session: string | undefined; type: string; x: number; y: number }[] = [];
+    const pipe = {
+      send: async (method: string, params: Record<string, unknown> = {}, session?: string) => {
+        switch (method) {
+          case "Input.dispatchMouseEvent":
+            heard.push({
+              session,
+              type: String(params.type),
+              x: Number(params.x),
+              y: Number(params.y),
+            });
+            return {};
+          case "Page.getLayoutMetrics":
+            return { cssLayoutViewport: { pageX: 0, pageY: 0 } };
+          case "DOM.getNodeForLocation":
+            return { backendNodeId: session === SESSION ? 5 : 2 };
+          case "DOM.describeNode":
+            return { node: params.backendNodeId === 5 ? { frameId: "frame-target" } : {} };
+          case "DOM.getFrameOwner":
+            return { backendNodeId: 5 };
+          case "DOM.getBoxModel":
+            return {
+              model: {
+                border: [100, 100, 500, 100, 500, 300, 100, 300],
+                content: [100, 100, 500, 100, 500, 300, 100, 300],
+                width: 400,
+                height: 200,
+              },
+            };
+          default:
+            return {};
+        }
+      },
+    } as unknown as CdpPipe;
+    const events = new Proxy(
+      {},
+      { get: (own, name) => Reflect.get(own, name) ?? (() => undefined) },
+    ) as unknown as HostPageEvents;
+    const chrome = await driveChromePage({
+      pipe,
+      sessionId: SESSION,
+      targetId: TARGET,
+      events,
+      open: { allow: () => true, onRefused: () => undefined },
+      viewport: { width: 1280, height: 800 },
+      pictureFromStream: false,
+      claims: () => false,
+      showWindow: async () => undefined,
+      close: () => undefined,
+    } as unknown as ChromePageInput);
+    chrome.message(
+      "Target.attachedToTarget",
+      { sessionId: "frame", targetInfo: { type: "iframe", targetId: "frame-target" } },
+      SESSION,
+    );
+    // The frame is known once it is prepared, a few commands after it attaches.
+    await vi.waitFor(async () => {
+      heard.length = 0;
+      await chrome.page.click({ x: 150, y: 120 });
+      expect(heard.map((event) => event.session)).toContain("frame");
+    });
+    expect(heard.filter((event) => event.type !== "mouseMoved")).toEqual([
+      { session: "frame", type: "mousePressed", x: 50, y: 20 },
+      { session: "frame", type: "mouseReleased", x: 50, y: 20 },
+    ]);
   });
 });
