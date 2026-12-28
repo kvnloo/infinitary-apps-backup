@@ -1703,7 +1703,12 @@ A full copy and every look wait until that first list is whole: it then reads ea
 A task that makes or deletes whole project trees changes hundreds of thousands of files at once, so no part of a burst takes the main thread for longer the more files it holds.
 Each thread hands over at most `CHANGED_PER_MESSAGE` paths and sends the next only once the main thread read the last, since every message already there is read in the same turn.
 The main thread notes the named files for `WALK_SLICE_MS` a turn (`flush`, `src/core/standby/stream.ts`), and the wait before an act counts every file named before it.
-How each copy stands is told at once when its state changes, and how much waits or crossed at most every 250 ms, its last word included (`Telling`, `src/core/standby/telling.ts`): each telling is a message to every window and reads the sealed secrets from the disk, and a burst is noted in thousands of turns.
+How each copy stands is told at once when its state changes,
+and how much waits or crossed at most every 250 ms,
+its last word included (`Telling`,
+`src/core/standby/telling.ts`):
+each telling is a message to every window and reads the sealed secrets from the disk,
+and a burst is noted in thousands of turns.
 Reading the files of one order gives the turn back after the same time (`sendBatch`, `turnTaker`): up to 2,000 removed files are read without once waiting for the disk.
 The changes waiting are found by their place in the list (`WaitingChanges`,
 `src/core/standby/waiting.ts`),
