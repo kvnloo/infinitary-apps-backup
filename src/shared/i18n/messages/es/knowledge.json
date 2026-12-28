@@ -104,6 +104,7 @@
   "knowledgePanelDirectionNote": "Conocimiento aporta esta directriz. Solo tus palabras son instrucciones; ningún registro concede permiso.",
   "knowledgePanelDirectionRetiredRevision": "Esta versión retiró el registro sin palabras nuevas.",
   "knowledgePanelDirectionRevisionHead": "Versión {revision} · {op} · {when}",
+  "knowledgePanelDirectionScopeExcept": "{scope}, excepto {repositories}",
   "knowledgePanelDirectionScopedLabel": "{text} · {scope} · Abrir Conocimiento",
   "knowledgePanelDirectionsEverywhere": "Solo el primer oficial",
   "knowledgePanelDirectionsLabel": "Directrices",

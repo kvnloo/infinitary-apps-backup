@@ -46,6 +46,7 @@ Your first mate has a crewmate write it into the project's own documents, so it 
 
 - Your first mate reads every active direction, every time it works.
 - A crewmate reads the **Everywhere** directions and the directions for its task's project.
+- A direction for a project can leave some of its repositories out, such as every repository but the website: no crewmate on those repositories' tasks reads it, and Knowledge names them after the project.
 - A **First mate only** direction stays with your first mate, and no crewmate reads it.
 
 A direction in your own words is marked **Instruction**, and your crew follows it as your instruction.

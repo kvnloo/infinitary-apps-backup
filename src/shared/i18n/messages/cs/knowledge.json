@@ -111,6 +111,7 @@
   "knowledgePanelDirectionNote": "Tuto zásadu dodávají Znalosti. Pokyny jsou jen vaše slova; žádný záznam neuděluje oprávnění.",
   "knowledgePanelDirectionRetiredRevision": "Tato revize záznam vyřadila bez nového znění.",
   "knowledgePanelDirectionRevisionHead": "Revize {revision} · {op} · {when}",
+  "knowledgePanelDirectionScopeExcept": "{scope}, kromě {repositories}",
   "knowledgePanelDirectionScopedLabel": "{text} · {scope} · Otevřít Znalosti",
   "knowledgePanelDirectionsEverywhere": "Jen první důstojník",
   "knowledgePanelDirectionsLabel": "Zásady",

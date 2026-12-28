@@ -194,6 +194,7 @@ export const APPLICATION_SUITES = [
   "idle-ladder.spec.ts",
   "knowledge-browser.spec.ts",
   "knowledge-directions.spec.ts",
+  "knowledge-project-directions.spec.ts",
   "knowledge-panel-refresh.spec.ts",
   "knowledge-references.spec.ts",
   "local-orchestrator.spec.ts",

@@ -1,0 +1,11 @@
+reviewed ar/knowledge.md #who-follows-a-direction read=b1de68fceb19bffa lines=03242345
+reviewed de/knowledge.md #who-follows-a-direction read=b1de68fceb19bffa lines=03242345
+reviewed es/knowledge.md #who-follows-a-direction read=b1de68fceb19bffa lines=03242345
+reviewed fr/knowledge.md #who-follows-a-direction read=b1de68fceb19bffa lines=03242345
+reviewed ja/knowledge.md #who-follows-a-direction read=b1de68fceb19bffa lines=03242345
+reviewed ko/knowledge.md #who-follows-a-direction read=b1de68fceb19bffa lines=03242345
+reviewed pt-br/knowledge.md #who-follows-a-direction read=b1de68fceb19bffa lines=03242345
+reviewed ru/knowledge.md #who-follows-a-direction read=b1de68fceb19bffa lines=03242345
+reviewed vi/knowledge.md #who-follows-a-direction read=b1de68fceb19bffa lines=03242345
+reviewed zh-hans/knowledge.md #who-follows-a-direction read=b1de68fceb19bffa lines=03242345
+reviewed zh-hant/knowledge.md #who-follows-a-direction read=b1de68fceb19bffa lines=03242345

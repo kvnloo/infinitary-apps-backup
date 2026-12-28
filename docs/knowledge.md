@@ -68,6 +68,24 @@ Every reference stays inside its collection, and an unreadable entry is indistin
 Project directions follow exact identifiers, never a matching project name.
 Only that project's directions and the Everywhere ones reach a crewmate, including fresh, resumed and placed turns; a crewmate on a task with no project reads the Everywhere ones alone, and a heard one is its yes too; First mate only directions stay with the first mate.
 A direction is saved for one repository, and reaches a crewmate in every repository of the same project (`KnowledgeDeps.projects.together`).
+A direction may also be saved for the project itself,
+named by its id or task key and kept by its id,
+which reaches a crewmate in every repository the project holds now or later (`KnowledgeDeps.projects.group`,
+#1480);
+a project combined into another takes its directions with it,
+and a removed one's stay out.
+A project's or a repository's direction may leave some of that project's repositories out (`except`,
+kept per revision in `direction_except`):
+their crewmates are never served it,
+the app's own direction-following for them (`StandingDirections.applying`) skips it,
+and the first mate reads it with the left-out repositories named.
+A list naming a repository outside the project,
+one on Everywhere or First mate only,
+and one leaving every repository out are refused,
+saving nothing;
+a revise without `except` keeps the list while the direction stays in the same project,
+and `except: null` clears it.
+The browser lists a project's direction under each of its repositories it reaches.
 A development practice the captain states for a project, such as how its tests, style, structure or commits work, is never a direction: it is how that project works, so the first mate has a crewmate write it into the project's own `AGENTS.md`, or the `CLAUDE.md` it keeps instead.
 How the first mate runs a project's work, such as who merges, when work starts and which models it uses, stays a direction.
 

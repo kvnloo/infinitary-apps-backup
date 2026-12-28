@@ -97,6 +97,7 @@
   "knowledgePanelDirectionNote": "Knowledge supplies this direction. Only your words are instructions; no record grants permission.",
   "knowledgePanelDirectionRetiredRevision": "This revision retired the record without new words.",
   "knowledgePanelDirectionRevisionHead": "Revision {revision} · {op} · {when}",
+  "knowledgePanelDirectionScopeExcept": "{scope}, except {repositories}",
   "knowledgePanelDirectionScopedLabel": "{text} · {scope} · Open Knowledge",
   "knowledgePanelDirectionsEverywhere": "First mate only",
   "knowledgePanelDirectionsLabel": "Directions",

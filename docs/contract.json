@@ -101146,6 +101146,24 @@
                         "taskId",
                         "key"
                       ]
+                    },
+                    "except": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ]
+                      }
                     }
                   },
                   "required": [
@@ -101326,6 +101344,24 @@
                       "key"
                     ]
                   },
+                  "except": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ]
+                    }
+                  },
                   "retired": {
                     "type": "boolean"
                   },
@@ -101415,6 +101451,12 @@
                             "taskId",
                             "key"
                           ]
+                        },
+                        "except": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
                         }
                       },
                       "required": [
@@ -101522,6 +101564,22 @@
                     "minLength": 1,
                     "maxLength": 64
                   },
+                  "except": {
+                    "anyOf": [
+                      {
+                        "maxItems": 64,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "until": {
                     "anyOf": [
                       {
@@ -101613,6 +101671,22 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 64
+                  },
+                  "except": {
+                    "anyOf": [
+                      {
+                        "maxItems": 64,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "until": {
                     "anyOf": [
@@ -101858,6 +101932,24 @@
                   "taskId",
                   "key"
                 ]
+              },
+              "except": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name"
+                  ]
+                }
               }
             },
             "required": [

@@ -46,6 +46,7 @@ Votre second demande à un équipier de l’écrire dans les documents du projet
 
 - Votre second lit chaque consigne active, chaque fois qu’il travaille.
 - Un équipier lit les consignes **Partout** et les consignes du projet de sa tâche.
+- Une consigne de projet peut laisser de côté certains de ses dépôts, par exemple tous sauf celui du site web : aucun équipier ne la lit sur les tâches de ces dépôts, et Connaissances les nomme après le projet.
 - Une consigne **Second uniquement** reste avec votre second, et aucun équipier ne la lit.
 
 Une consigne dans vos propres mots porte la mention **Instruction**, et votre équipage la suit comme votre instruction.
