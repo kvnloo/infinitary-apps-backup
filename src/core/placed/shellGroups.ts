@@ -86,12 +86,13 @@ export function leadShellGroup(
   groups: Pick<ShellGroups, "add">,
   owner: string,
   pid: number,
-  jobs: Pick<WindowsJobs, "lead"> = windowsJobs,
-): void {
+  jobs: Pick<WindowsJobs, "lead" | "endWithApp"> = windowsJobs,
+): (() => void) | undefined {
   // Inside the crew job, under the crew's memory ceiling (./windowsCrew.ts).
   const started = jobs.lead(pid, undefined, { owner });
   if (started) groups.add(pid, owner, started);
   else console.warn(`[task-commands] kept no shell group for ${owner}'s client ${pid}`);
+  return jobs.endWithApp(pid);
 }
 
 /**

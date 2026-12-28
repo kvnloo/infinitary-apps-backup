@@ -255,9 +255,10 @@ export type TaskShell = {
   /**
    * Windows only: a coding client the session spawns passes its process
    * number here, so everything it starts is in the task's shell group
-   * (docs/axi-commands.md, "Never the crew's").
+   * (docs/axi-commands.md, "Never the crew's"). Returns an optional cleanup
+   * callback invoked when the client exits.
    */
-  lead?: (pid: number) => void;
+  lead?: (pid: number) => (() => void) | void;
 };
 
 export type InsideFiles = {

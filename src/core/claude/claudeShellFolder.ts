@@ -104,6 +104,7 @@ export function shellFolderRestore(folder: string): HookCallback {
   };
 }
 
+// i18n-exempt: shell command prefix, never shown to a person
 const EMPTY_SHELL_INPUT_PREFIX = "exec </dev/null\n";
 
 /**

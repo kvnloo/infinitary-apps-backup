@@ -58,7 +58,7 @@ so the image's own search path stands (`docs/worker-environments.md`,
 On Windows the app sets no prefix: while one is set the client runs none of a command too long to hand to Git Bash in one piece (issue 2715).
 In place of it the app makes the client itself lead a Windows job of its task's as soon as it has started it (`TaskShell.lead`, `leadShellGroup` in `src/core/placed/shellGroups.ts`), so every command it runs, and everything a command leaves running, is in that job (`docs/heavy-runs.md`, "On Windows").
 The job is inside the crew job, so the client's own memory counts under its ceiling (`docs/windows.md`, "Task programs under one memory ceiling").
-The client starts detached, since Windows refuses the crew job to a program Node started any other way once that job holds a task shell.
+The client starts detached, since Windows refuses the crew job to a program Node started any other way once that job holds a task shell, and then joins an app-owned kill-on-close job with silent breakaway (`WindowsJobs.endWithApp`) so it still ends when the app closes or crashes while its commands stay in the task job.
 `claudeCrewLongCommand.integration.test.ts` holds a long command, what it leaves running, and a heredoc command reading stdin on the real Windows client.
 A prefix the person set for their own client stays theirs, so on macOS and Linux a command left running from that crewmate's shell is not refused; a command folder whose path the client would split at ` -` gets no prefix.
 `claudeSession.test.ts` (and its record,

@@ -88,6 +88,9 @@ const JOB_EXTENDED_INFO_BYTES = 144;
 const JOB_FLAGS_AT = 16;
 const JOB_MEMORY_AT = 120;
 const JOB_MEMORY_FLAG = 0x200;
+/** `JOB_OBJECT_LIMIT_SILENT_BREAKAWAY_OK` and `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`. */
+const JOB_SILENT_BREAKAWAY_FLAG = 0x1000;
+const JOB_KILL_ON_CLOSE_FLAG = 0x2000;
 /** The job messages the crew reads: a program joined, ended, or was refused memory past the crew's limit. */
 const JOB_OBJECT_MSG_NEW_PROCESS = 6;
 const JOB_OBJECT_MSG_EXIT_PROCESS = 7;
@@ -1086,6 +1089,37 @@ export class WindowsJobs {
           return birth;
         },
       );
+    } catch {
+      return undefined;
+    }
+  }
+
+  /**
+   * Keeps a detached program (such as a coding Claude client that already
+   * joined the crew and task jobs) ending when this app exits or crashes,
+   * while letting programs it starts silently break away from this kill job
+   * so they remain in the outer task and crew jobs. Returns a release callback
+   * that closes the job handle once the program exits normally.
+   */
+  endWithApp(pid: number): (() => void) | undefined {
+    try {
+      const { createJob, setJob, assign, closeHandle } = system();
+      return withProcess(pid, PROCESS_SET_QUOTA | PROCESS_TERMINATE, (process) => {
+        const job = createJob(null, null);
+        if (!job) return undefined;
+        const info = Buffer.alloc(JOB_EXTENDED_INFO_BYTES);
+        info.writeUInt32LE(JOB_KILL_ON_CLOSE_FLAG | JOB_SILENT_BREAKAWAY_FLAG, JOB_FLAGS_AT);
+        if (!setJob(job, JOB_EXTENDED_INFO, info, info.length) || !assign(job, process)) {
+          closeHandle(job);
+          return undefined;
+        }
+        let closed = false;
+        return () => {
+          if (closed) return;
+          closed = true;
+          closeHandle(job);
+        };
+      });
     } catch {
       return undefined;
     }
