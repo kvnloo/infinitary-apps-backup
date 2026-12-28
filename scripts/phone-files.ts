@@ -19,6 +19,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { cloneOrCopy } from "./clone-or-copy.ts";
+import { errorLine } from "./github-errors.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -88,11 +89,25 @@ export function writtenPhoneFiles(root: string): string[] {
 }
 
 /**
+ * Electron's math library can round a last bit differently from plain Node.
+ * CrewOrbit.openPlaneSlot compares gaps equal but for that bit, so even the
+ * seats in the scene can differ. Check before clearing a usable set of files,
+ * not just when the scene generator runs partway through the build.
+ */
+export function requirePhoneFileRuntime(script: "phone-files" | "generate-phone-scene"): void {
+  if (!process.versions.electron) return;
+  const problem = `scripts/${script}.ts: unsupported runtime: Electron ${process.versions.electron}'s Node ${process.versions.node} rounds math differently and can produce different scene files than a phone build. Run node scripts/${script}.ts with plain Node.`;
+  console.error(errorLine(problem, { title: "Unsupported runtime" }));
+  throw new Error(problem);
+}
+
+/**
  * Writes every phone file in `root`, first removing the ones already there:
  * git would not show a file whose source has gone, and a build would still
  * read it. A generator that fails leaves none, so no build reads half a set.
  */
 export function writePhoneFiles(root: string = ROOT, stdio: "inherit" | "pipe" = "inherit"): void {
+  requirePhoneFileRuntime("phone-files");
   const clear = () => {
     for (const path of writtenPhoneFiles(root)) rmSync(join(root, path));
   };

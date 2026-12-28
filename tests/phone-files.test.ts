@@ -11,6 +11,7 @@ import {
   phoneVersion,
   writtenPhoneFiles,
 } from "../scripts/phone-files";
+import { electronBinary } from "./helpers/electronBundle";
 import { loadYamlFile } from "./helpers/releaseWorkflows";
 import { scratchDir } from "./helpers/scratchDirs";
 
@@ -39,7 +40,11 @@ function write(root: string, path: string, text: string): void {
 function project(): string {
   const root = scratchDir("phone-files-");
   git(root, "init", "--quiet", "--initial-branch=main");
-  for (const script of ["scripts/phone-files.ts", "scripts/clone-or-copy.ts"]) {
+  for (const script of [
+    "scripts/phone-files.ts",
+    "scripts/clone-or-copy.ts",
+    "scripts/github-errors.ts",
+  ]) {
     mkdirSync(join(root, "scripts"), { recursive: true });
     copyFileSync(join(REPO, script), join(root, script));
   }
@@ -115,6 +120,35 @@ describe("the phone's generated files", () => {
       git(REPO, "ls-files", "-z", "--", "ios", "android").split("\0").filter(isPhoneFile),
     ).toEqual([]);
   });
+
+  // Unlike a failure after generation starts, an unsupported runtime must leave even a partial set alone
+  // (docs/testing/phone-files.md). Use a scratch project so a missing guard cannot rewrite the checkout.
+  const ios = [STRINGS, '"send" = "Send it";\n'] as const;
+  const android = [KOTLIN, "val send = 2\n"] as const;
+  for (const existing of [[], [ios], [android], [ios, android]]) {
+    const paths = existing.map(([path]) => path).sort();
+    it.each([
+      { mode: "build", args: [], status: 1 },
+      { mode: "install", args: ["--install"], status: 0 },
+    ])(
+      `refuse Electron's Node during $mode without changing ${paths.join(" and ") || "an empty set"}`,
+      ({ args, status }) => {
+        const root = project();
+        for (const [path, contents] of existing) write(root, path, contents);
+        const run = spawnSync(electronBinary(), ["scripts/phone-files.ts", ...args], {
+          cwd: root,
+          encoding: "utf8",
+          env: { ...process.env, ELECTRON_RUN_AS_NODE: "1", INFINITARY_PHONE_FILES: "" },
+        });
+        expect(run.status).toBe(status);
+        expect(run.stderr).toContain("unsupported runtime: Electron");
+        expect(run.stderr).toContain("node scripts/phone-files.ts with plain Node");
+        expect(writtenPhoneFiles(root).sort()).toEqual(paths);
+        for (const [path, contents] of existing)
+          expect(readFileSync(join(root, path), "utf8")).toBe(contents);
+      },
+    );
+  }
 
   // The desktop needs none of these files, so a generator that fails must not stop an install.
   it("are all left unwritten by a generator that fails, which fails the command and only warns an install", {

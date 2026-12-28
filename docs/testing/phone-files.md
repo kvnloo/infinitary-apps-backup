@@ -16,7 +16,11 @@ the record of the hosts' modules the phone chooser reads.
 first removing the ones already there,
 and `pnpm install` runs it last;
 `INFINITARY_PHONE_FILES=skip` leaves them alone in an install that needs none or whose files arrive another way.
-A generator that fails leaves none written: an install warns and goes on, since the desktop needs none of them, and the command itself fails, which is what a phone build runs.
+Use plain Node for this command and for `node scripts/generate-phone-scene.ts`.
+Electron's Node (`ELECTRON_RUN_AS_NODE`) rounds math differently, so a crew member can take a different seat between equally spaced neighbors.
+Both commands refuse that runtime before removing or writing any files, so the previous set stays intact.
+A failure after generation starts leaves no files, so a build never reads a partial set.
+In either case the command fails for a phone build, but `pnpm install` warns and continues because the desktop needs none of these files.
 `pnpm check` runs it with `--if-none`, so after an install a generator that refuses its sources fails the check, on a batch's version too.
 After changing a source they are written from, run it again before building a phone app.
 A catalog problem does not stop the write: `node scripts/generate-messages.ts --check` names it.
