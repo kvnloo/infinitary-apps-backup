@@ -146,6 +146,8 @@ describe.skipIf(process.platform !== "linux")(
       const turns = countTurns();
       closing.push(turns.stop);
       const parts: { turn: number; paths: number }[] = [];
+      let removed = false;
+      let held = false;
       const into = heardInto(opened);
       const thread = new WatchThread(
         [{ dir: crewmates, recursive: true, inTasks: true }],
@@ -155,6 +157,10 @@ describe.skipIf(process.platform !== "linux")(
           touched: (paths) => {
             parts.push({ turn: turns.now(), paths: paths.length });
             into.touched(paths);
+            if (!removed || held) return;
+            // Held once while the thread runs on: a part it sent unasked is then there for this same turn, however the two happen to run.
+            held = true;
+            Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 250);
           },
         },
         (why) => opened.failed.push(why),
@@ -163,6 +169,7 @@ describe.skipIf(process.platform !== "linux")(
       await heardWrite(opened, join(crewmates, "t1", "evidence", "first.log"));
       opened.heard.clear();
       for (const abs of files) rmSync(abs);
+      removed = true;
       await vi.waitFor(
         () => expect(files.filter((abs) => !opened.heard.has(abs))).toHaveLength(0),
         {
