@@ -436,6 +436,7 @@ describe("many files named at once, and named again", () => {
   it("the home's other work has its turn between the files of a full copy it need not read again, and hears of its progress once an order", async () => {
     const at = home();
     const one = computer("one");
+    unwatched();
     const files = evidence(at, 400);
     const { s, state, reach, told } = stream(at, [one], { walkSliceMs: 0 });
     s.start();
