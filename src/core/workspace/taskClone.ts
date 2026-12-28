@@ -20,6 +20,7 @@ import {
   giveInside,
   type InsideCopy,
   insideCopyOf,
+  leftInside,
 } from "./insideCopy";
 import { lacking, localFetch } from "./localFetch";
 import { stashesOf } from "./stashes";
@@ -118,32 +119,48 @@ export type BranchApart = { branch: string; tip: string };
  * answer says so.
  *
  * `copy` is the task's copy inside for a caller that is about to destroy it;
- * any other leaves it to be found.
+ * any other leaves it to be found. `whole` is for one after which this clone
+ * or the copy inside can go: it refuses, by name, while the inside holds a
+ * file git there cannot read, since that file is nowhere else.
  */
-export function syncTaskClone(cwd: string, copy?: InsideCopy): Promise<BranchApart | undefined> {
+export function syncTaskClone(
+  cwd: string,
+  { copy, whole = false }: { copy?: InsideCopy; whole?: boolean } = {},
+): Promise<BranchApart | undefined> {
   if (!taskCloneAt(cwd)) return Promise.resolve(undefined);
   return turns.run(resolve(cwd), async () => {
     // Read again: a move to another branch may have been queued before this.
     const now = taskCloneAt(cwd);
-    return now && (await pathExists(cwd)) ? bringHome(cwd, now, copy) : undefined;
+    if (!now || !(await pathExists(cwd))) return undefined;
+    const inside = copy ?? (await insideCopyOf(now.taskId));
+    const apart = await bringHome(cwd, now, inside);
+    const left = whole && inside ? leftInside(inside.id) : [];
+    if (left.length) throw new Error(unread(left));
+    return apart;
   });
 }
+
+const NAMED_UNREAD = 10;
+const unread = (names: readonly string[]) =>
+  `Git inside this task's container cannot read ${names.slice(0, NAMED_UNREAD).join(", ")}${names.length > NAMED_UNREAD ? ` and ${names.length - NAMED_UNREAD} more` : ""}, so the container stays with what is in it`;
 
 /**
  * `syncTaskClone` for a caller that goes on to read the task's work from its
  * branch in the project: it refuses while that branch is someone else's.
  */
-export async function bringTaskBranch(cwd: string): Promise<void> {
-  const apart = await syncTaskClone(cwd);
+export async function bringTaskBranch(
+  cwd: string,
+  options: { whole?: boolean } = {},
+): Promise<void> {
+  const apart = await syncTaskClone(cwd, options);
   if (apart) throw new SaidError(saidPart("crewmateCloneBranchApart", { branch: apart.branch }));
 }
 
 async function bringHome(
   cwd: string,
   { taskId, repoDir, branch }: TaskClone,
-  copy?: InsideCopy,
+  inside: InsideCopy | undefined,
 ): Promise<BranchApart | undefined> {
-  const inside = copy ?? (await insideCopyOf(taskId));
   if (inside) await bringOut(cwd, inside);
   const gitDir = await ownGitDir(cwd);
   const read = (args: string[]) => git(gitDir, args).catch(() => "");

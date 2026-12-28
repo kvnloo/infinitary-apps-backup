@@ -1440,7 +1440,7 @@ export class WorkspaceService {
     options: { keepAlways?: boolean } = {},
   ): Promise<KeptWork | null> {
     const { cwd, repoDir, taskId } = workspace;
-    await syncTaskClone(cwd);
+    await syncTaskClone(cwd, { whole: true });
     const tips = await workTips(workspace);
     const tip = tips[0];
     const dirty =

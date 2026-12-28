@@ -1126,7 +1126,7 @@ export class WorkingCopies {
       const workspace = await this.workspaceOf(task);
       if (!workspace) throw new Error("No working copy is here for this task.");
       const branch = workspace.branch || (await branchOfTask(workspace.repoDir, task));
-      await bringTaskBranch(workspace.cwd);
+      await bringTaskBranch(workspace.cwd, { whole: true });
       const { manifest, pack } = await packWork(
         workspace.cwd,
         branch,

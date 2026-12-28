@@ -20,7 +20,7 @@ import { environmentGitRoute } from "../hostEnv";
 import type { TaskLoad } from "../placed/loadLine";
 import { hostPlatform } from "../platform";
 import type { LeftoverSweep } from "../tasks/leftoverPrograms";
-import { enterInside, forgetInside, type InsideCopy, leftInside } from "../workspace/insideCopy";
+import { enterInside, forgetInside, type InsideCopy } from "../workspace/insideCopy";
 import { syncTaskClone, withCloneTurn } from "../workspace/taskClone";
 import { pathExists } from "../workspace/worktreeLink";
 import { containerHost } from "./containerDriver";
@@ -62,8 +62,6 @@ const CROSSES = [
   "CARGO_NET_GIT_FETCH_WITH_CLI",
 ] as const;
 
-const NAMED_UNREAD = 10;
-
 // i18n-exempt: said to the first mate and an agent beside a failure's kind and field
 const WORDS = {
   windows:
@@ -76,8 +74,6 @@ const WORDS = {
   needsShared:
     "This environment keeps the working copy inside (workspace.mode), and Claude's own tools read and write it on the computer. Start this task with another provider's model, or set its project to run in a working copy",
   noClone: "This task has no working copy of its own to put inside its container",
-  unread: (names: readonly string[]) =>
-    `Git inside this task's container cannot read ${names.slice(0, NAMED_UNREAD).join(", ")}${names.length > NAMED_UNREAD ? ` and ${names.length - NAMED_UNREAD} more` : ""}, so the container stays with what is in it`,
 };
 
 export type TaskEnvironmentsOptions = {
@@ -341,10 +337,8 @@ export class TaskEnvironments {
     const host = this.#host(kept.runtime);
     if (kept.entered && (await found(host, kept))) {
       const copy = this.#copyIn(kept);
-      await syncTaskClone(copy.path, copy);
       await this.#filesIn(taskId, kept).bringKept();
-      const left = leftInside(kept.id);
-      if (left.length) throw new Error(WORDS.unread(left));
+      await syncTaskClone(copy.path, { copy, whole: true });
     }
     await host.destroy(kept.id);
     this.#files.delete(kept.id);
@@ -515,14 +509,18 @@ export class TaskEnvironments {
     return this.#inTurn(taskId, async () => {
       this.#closing.delete(taskId);
       this.#letGo(taskId);
-      const file = this.#keptFile(taskId);
-      const kept = await readKept(file);
+      const kept = await readKept(this.#keptFile(taskId));
       if (!kept) return;
       await this.#end(taskId, kept);
-      await rm(file, { force: true });
-      await rm(join(this.#options.folderOf(taskId), CROSSED_FILE), { force: true });
-      await rm(this.#enterPath(taskId), { force: true });
+      await this.#forget(taskId);
     });
+  }
+
+  /** Removes what the app keeps of a container that is gone. */
+  async #forget(taskId: string): Promise<void> {
+    await rm(this.#keptFile(taskId), { force: true });
+    await rm(join(this.#options.folderOf(taskId), CROSSED_FILE), { force: true });
+    await rm(this.#enterPath(taskId), { force: true });
   }
 
   /**
@@ -547,12 +545,15 @@ export class TaskEnvironments {
           if (isOpen(taskId)) return;
           const kept = await readKept(this.#keptFile(taskId));
           if (kept?.id !== id) return host.destroy(id);
-          await this.#end(taskId, kept).catch((error: unknown) => {
+          try {
+            await this.#end(taskId, kept);
+            await this.#forget(taskId);
+          } catch (error) {
             // Its work is still in it, and the next start tries again.
             unanswered.push(runtime);
             // i18n-exempt: a log line
             this.#options.log?.(`${id} stays: ${String(error)}`);
-          });
+          }
         });
       }
     }

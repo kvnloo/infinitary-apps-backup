@@ -167,11 +167,16 @@ export const INSIDE_TITLE = "write the website's page with nothing shared";
 export const INSIDE_REPORT = "The page is committed inside its container.";
 export const INSIDE_COMMIT = "feat: the page kept inside the container";
 export const INSIDE_PAGE = "<p>Written where nothing is shared</p>\n";
+export const INSIDE_STEP = "Keep the page inside";
+/** Loopback inside is the container's own, so no other test has this port. */
+const INSIDE_PORT = 8123;
 
 /**
  * A crewmate whose working copy is in its container too: its own file tools
  * write and read a page there, its shell commits it and leaves a proof in the
- * task's evidence folder, and a stop leaves another as the task closes.
+ * task's evidence folder, and a stop leaves another as the task closes. One
+ * app command reads a plan its shell left in the temporary folder, and another
+ * takes a picture its shell then reads.
  */
 export const insideCrew =
   (answered: string[]): Scenario =>
@@ -180,9 +185,13 @@ export const insideCrew =
     if (isFirstmate || !wantsStream || !body.includes(INSIDE_TITLE)) return undefined;
     const { readings, pending } = browserShellMessages(providerMessages(body));
     if (pending) return { text: "" };
-    const finished = readings.filter(({ role }) => role === "tool").map(({ text }) => text);
+    const answers = readings.filter(({ role }) => role === "tool").map(({ text }) => text);
+    const running = (text: string) => /^running: /m.test(text);
+    const finished = answers.filter((text) => !running(text));
     answered.splice(0, Number.POSITIVE_INFINITY, ...finished);
+    if (running(answers.at(-1) ?? "")) return { calls: [appCommand("infinitary-browser-axi")] };
     const evidence = evidenceFolder(body);
+    const plan = `${evidence.slice(0, -"evidence".length)}temp/plan.json`;
     const steps: ScriptedCall[] = [
       { name: "write", args: { path: "page.html", content: INSIDE_PAGE } },
       { name: "read", args: { path: "page.html" } },
@@ -194,8 +203,20 @@ export const insideCrew =
             'echo "== page"; cat page.html',
             `git add page.html && git -c user.name=Crew -c user.email=crew@localhost commit -q -m '${INSIDE_COMMIT}'`,
             `cat page.html > ${quoted(`${evidence}/proof.html`)}`,
+            `echo ${quoted(JSON.stringify([{ label: INSIDE_STEP, short: "Keep", state: "current" }]))} > ${quoted(plan)}`,
             'echo "== end"',
           ].join("\n"),
+        },
+      },
+      appCommand(`infinitary-task-axi progress --text 'Kept' --plan-json ${quoted(`@${plan}`)}`),
+      appCommand(
+        `infinitary-browser-axi open http://127.0.0.1:${INSIDE_PORT}/page.html --start ${quoted(`exec python3 -m http.server ${INSIDE_PORT} --bind 127.0.0.1`)} --within 60`,
+      ),
+      appCommand("infinitary-browser-axi screenshot page"),
+      {
+        name: "bash",
+        args: {
+          command: `echo "== picture"; head -c 4 ${quoted(`${evidence}/page.png`)} | od -An -tx1; echo "== end"`,
         },
       },
       appCommand(

@@ -182,6 +182,7 @@ where it can, a task that was inside has its work brought out and gets a contain
 - **A close** runs the stops, brings the work and the folders out, and then destroys the container.
   Work that cannot be read keeps both the container and its record, and the next sweep tries again.
   So does a single file or folder that git inside has no right to read, and the close's failure names it.
+  The clone stays with it, a move to another computer waits, and only a discard lets that file go.
 - **A container that stopped** holds the only copy, so it is started again (`environment/start`), never replaced.
   One that is gone is made again from the mirror, which is as new as the last app command or turn.
   Only the driver's own word that there is no such environment counts as gone; a runtime that does not answer does not.

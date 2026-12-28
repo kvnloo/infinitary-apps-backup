@@ -20,10 +20,13 @@ import { MemoryComputer } from "../../../tests/worker-environments/memoryRuntime
 import { ContainerDriver } from "../../../worker-environments/drivers/container/driver.ts";
 import { providerFailed } from "../../../worker-environments/lib/protocol.ts";
 import { configureGitRoute } from "../hostEnv";
+import { appPathsFor } from "../paths";
+import { APP_KEPT_PARTS, removeTaskLeftovers } from "../tasks/taskLeftovers";
 import { cloneSettingsDir } from "../workspace/cloneSettings";
 import { git } from "../workspace/git";
-import { configureInsideCopies, type InsideCopy } from "../workspace/insideCopy";
-import { makeTaskClone, syncTaskClone } from "../workspace/taskClone";
+import { configureInsideCopies, forgetInside, type InsideCopy } from "../workspace/insideCopy";
+import { bringTaskBranch, makeTaskClone, syncTaskClone } from "../workspace/taskClone";
+import { WorkspaceService } from "../workspace/workspaceService";
 import { inProcess } from "./containerDriver";
 import { DriverHost } from "./driverHost";
 import { TaskEnvironments } from "./taskEnvironments";
@@ -341,6 +344,46 @@ describe.skipIf(process.platform === "win32")("a working copy inside its contain
       await here.close(TASK);
       expect(computer.containers.size).toBe(0);
       expect(readFileSync(join(cwd, "shut/a"), "utf8")).toBe("a\n");
+    },
+  );
+
+  it.skipIf(process.getuid?.() === 0)(
+    "keeps an unread file past the task's close, a restart and a week, until the task is discarded",
+    async () => {
+      const { repo, task, cwd } = await project();
+      const here = environments();
+      const { enter } = await here.open(task);
+      await run(enter, "echo b >closed.txt; chmod 000 closed.txt", cwd);
+      const id = idNow();
+      const named = "cannot read closed.txt, so";
+      const workspace = new WorkspaceService(appPathsFor(join(root, "app")), { pool: false });
+      const copy = { cwd, repoDir: repo, branch: "inf/task", taskId: TASK };
+
+      // A move takes the work elsewhere and then removes this copy.
+      await expect(bringTaskBranch(cwd, { whole: true })).rejects.toThrow(named);
+      await expect(here.close(TASK)).rejects.toThrow(named);
+      expect(await workspace.retireTaskWorktree(copy)).toEqual({
+        outcome: "kept",
+        reason: expect.stringContaining(named),
+      });
+      const folder = join(root, "tasks", TASK);
+      await removeTaskLeftovers(
+        folder,
+        join(root, "trash"),
+        TASK,
+        new Set([...APP_KEPT_PARTS, "copy", "copy.clone.json"]),
+        () => {},
+      );
+      forgetInside(id);
+      const later = environments();
+      expect(await later.sweep(() => false)).toEqual(["docker"]);
+      expect([...computer.containers.keys()]).toHaveLength(1);
+      expect(readFileSync(join(cwd, "page.html"), "utf8")).toBe("<p>Before</p>\n");
+
+      await workspace.removeTaskWorktree(copy);
+      expect(await later.sweep(() => false)).toEqual([]);
+      expect(computer.containers.size).toBe(0);
+      expect(existsSync(join(folder, "environment.json"))).toBe(false);
     },
   );
 
