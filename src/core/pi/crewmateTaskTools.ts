@@ -47,6 +47,7 @@ import { GENERATE_IMAGE_TOOL } from "./generateImageTool";
 import { GENERATE_VIDEO_TOOL } from "./generateVideoTool";
 import { READER_USE_INTEGRATION_TOOL, readerIntegrationsToolFor } from "./integrationTools";
 import { capturePanelToolFor, LINT_PANEL_TOOL, placePanelToolFor } from "./panelTools";
+import { RENEW_CONVERSATION_TOOL } from "./renewTool";
 import { SQL_TOOL } from "./sqlTool";
 import { MARKERS_PARAM } from "./taskMarkerTools";
 import { SHORT_TITLE_DESCRIPTION, SHORT_TITLE_ROOM, TASKS_QUERY_TOOL } from "./taskTools";
@@ -797,6 +798,7 @@ export const CREWMATE_TOOLS = [
   fileFollowupToolFor(),
   START_PROGRAM_TOOL,
   NOTE_PROGRESS_TOOL,
+  RENEW_CONVERSATION_TOOL,
   REPORT_TOOL,
   REPLY_TOOL,
   reviseRequiredActionToolFor(),

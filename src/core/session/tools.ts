@@ -30,6 +30,7 @@ import type {
   PlacedSecretUseAnswer,
   PlacedSecretUseInput,
 } from "@shared/workSecrets";
+import type { RenewalAsk } from "@shared/workTools";
 import { parseWithZodRefusal, zodRefusal } from "@shared/zodRefusal";
 import { type Static, type TObject, type TUnsafe, Type } from "typebox";
 import { z } from "zod";
@@ -511,6 +512,11 @@ export type CrewmateToolDelegate = {
    * served. Returns the tool text.
    */
   onStartProgram?: (input: StartProgramInput, signal?: AbortSignal) => Awaitable<string>;
+  /**
+   * Ask for a fresh conversation in this task that starts from a handoff
+   * (docs/inbox.md, "A crewmate's own fresh conversation"). Returns the tool text.
+   */
+  onRenewConversation?: (input: RenewalAsk, signal?: AbortSignal) => Awaitable<string>;
   /**
    * One progress line onto this crewmate's own timeline (P2), with the
    * whole plan when the note carries one (FI3-734). Returns the tool text.

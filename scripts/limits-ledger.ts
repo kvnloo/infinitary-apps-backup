@@ -15,6 +15,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "the search field takes no more than 200 characters; the person deletes words to type others",
     ),
   },
+  "src/shared/workTools.ts": {
+    MAX_HANDOFF_LENGTH: physical("a longer handoff is refused with its count, to be shortened"),
+  },
   // A person's hooks cross the connection with each prompt and their kept
   // copies travel in the personal set (docs/hooks.md); the list and each
   // copy stay inside one message and one set.

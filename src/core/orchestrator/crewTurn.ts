@@ -178,6 +178,10 @@ export class CrewTurn {
     return pause;
   }
 
+  get accountSwitchQueued(): boolean {
+    return this.pendingAccountSwitch !== undefined;
+  }
+
   queueAccountSwitch(next: QueuedAccountSwitch): void {
     if (!isRest(this.phase)) this.pendingAccountSwitch = next;
   }

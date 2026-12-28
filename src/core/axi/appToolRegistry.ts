@@ -96,6 +96,12 @@ export const APP_TOOL_COMMANDS = [
         describedWhole: true,
       },
       {
+        verb: "renew",
+        tool: "renew_conversation",
+        does: "continue in a fresh conversation",
+        shows: ["handoff"],
+      },
+      {
         verb: "followup",
         tool: "file_followup",
         does: "file follow-ups",

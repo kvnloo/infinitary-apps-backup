@@ -98,6 +98,8 @@ const PLACED_REPLACES_REFUSAL =
 
 /** A crewmate's query over the record's views, asked of the home (`agent-sql.md`). */
 const AGENT_SQL = contractChange("agent-sql");
+/** A home without it has no handler for the ask, so no tool is served (`crew-renewal.md`). */
+const CREW_RENEWAL = contractChange("crew-renewal");
 
 /** A read that keeps only some fields of its answer (`github-read-fields.md`). */
 const GITHUB_READ_FIELDS = contractChange("github-read-fields");
@@ -219,6 +221,8 @@ export function toolCallbacks(
       toolSignal,
     );
   const forwarded = forwardedCallbacks(send, asks.withDeadline);
+  if (!listsChange(options.homeChanges?.() ?? null, CREW_RENEWAL))
+    delete forwarded.onRenewConversation;
   const media: PlacedMedia = {
     task: asks.task,
     tasks: options.tasks,

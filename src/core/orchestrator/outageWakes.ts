@@ -117,6 +117,20 @@ export type OutageFacts =
       provider?: string;
     }
   | {
+      /**
+       * A crewmate's asks for fresh conversations stopped at a limit
+       * (`CrewRenewals.ask`). Once per task.
+       */
+      kind: "renewals-stopped";
+      task: WakeTask;
+      crewmate: string;
+      /** The task's key, which `tasks` reads its record by. */
+      key: string;
+      why: "limit" | "no-commit";
+      /** Fresh conversations it has had. */
+      renewals: number;
+    }
+  | {
       /** The honest retry: the provider answered after two or more failures. */
       kind: "outage-recovered";
       task: WakeTask;
@@ -639,6 +653,9 @@ export const OUTAGE_WORDS: KindWords<OutageFacts> = {
   // i18n-exempt: served to the first mate, never shown to a person
   "crash-held": (facts) =>
     `[fm-op] ${facts.crewmate ?? `The crewmate on ${facts.key}`} on task ${facts.task.id} "${facts.task.title}" is held: ${facts.computer ?? "the app"} ${CRASH_HELD_WORDS}, so its turn may be what takes it down, such as a build or test that uses up the computer's memory. The host stopped running that turn and keeps its guidance; nothing is lost, and the other crewmates carry on. Answer it one way: ${seatTool("steer_crewmate")} with new words that avoid what brought it down; ${seatTool("update_task")} task ${facts.key} unstick restart, to continue in a fresh conversation from its brief and record${facts.moveTo ? `; or ${seatTool("update_task")} task ${facts.key} unstick move, to move it to ${facts.moveTo}${facts.provider ? ` off ${facts.provider}` : ""}` : ""}. If ${facts.computer ?? "the app"} stops under its turn again before a turn ends, you hear again. Until you answer it counts as idle.`,
+  // i18n-exempt: served to the first mate, never shown to a person
+  "renewals-stopped": (facts) =>
+    `[fm-op] ${facts.crewmate} on task ${facts.task.id} "${facts.task.title}" (${facts.key}) can no longer start fresh conversations: ${facts.why === "limit" ? `it has had ${facts.renewals}, the most a task may` : "two conversations in a row brought no new commit"}. It goes on, with its conversation summarized in place. Read its record before you let it run further.`,
   "outage-recovered": (facts) =>
     `[fm-op] ${facts.crewmate} on task ${facts.task.id} "${facts.task.title}" is answering again after ${facts.failures} failed tries at the provider; its guidance went through.`,
   // i18n-exempt: served to the first mate, never shown to a person

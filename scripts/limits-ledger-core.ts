@@ -3,6 +3,14 @@ import { outside, physical, record } from "./limits-ledger.ts";
 
 /** The part of LIMITS for `src/core`. */
 export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
+  // A crewmate's fresh conversations in one task, each spending the plan's
+  // allowance (docs/inbox.md, "A crewmate's own fresh conversation").
+  "src/core/orchestrator/crewRenewals.ts": {
+    RENEWAL_LIMIT: record("the approved plan's cap; past it the task summarizes in place"),
+  },
+  "src/core/pi/renewTool.ts": {
+    MAX_HANDOFF_BYTES: physical("no handoff fits past it, so reading stops one byte past it"),
+  },
   // A task browser's guard opens each connection to a local server with one
   // line of a secret, a port and an address, under 100 bytes in all
   // (docs/task-browser.md, "Where a page may go").
