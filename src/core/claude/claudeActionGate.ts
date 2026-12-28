@@ -12,6 +12,7 @@ import {
 import { claudePass, editedPaths, gateAction } from "../policy/actionKinds";
 import { type ActionGateAsk, gateCall } from "../policy/gateCall";
 import { CLAUDE_SEAT_TOOL_PREFIX } from "../storage/sessionReader";
+import { stripEmptyShellInput } from "./claudeShellFolder";
 
 /**
  * A Claude crewmate's two entry points to the action gate
@@ -133,11 +134,12 @@ export function claudeActionGate(input: ClaudeActionGateInput): {
       : {};
   };
   const canUseTool: CanUseTool = async (tool, toolInput, options) => {
+    const judgedInput = tool === "Bash" ? stripEmptyShellInput(toolInput) : toolInput;
     const mode = input.clientMode();
     const held =
       mode === "auto" ||
       options.matchedAskRule !== undefined ||
-      (mode === "default" && claudePass(input.cwd, tool, toolInput) === undefined);
+      (mode === "default" && claudePass(input.cwd, tool, judgedInput) === undefined);
     const earlier = ran.get(options.toolUseID);
     ran.delete(options.toolUseID);
     // The hook's verdict stands unless the client held the call; a held call
@@ -146,26 +148,32 @@ export function claudeActionGate(input: ClaudeActionGateInput): {
     const verdict =
       earlier?.run && (!held || earlier.step === "consent")
         ? earlier
-        : await decide(tool, toolInput, held, options.signal);
+        : await decide(tool, judgedInput, held, options.signal);
     return verdict.run
       ? { behavior: "allow", updatedInput: toolInput }
       : { behavior: "deny", message: verdict.text ?? "" };
   };
   const after: HookCallback = async (hookInput, _toolUseId, options) => {
     if (hookInput.hook_event_name !== "PostToolUse") return {};
+    const judgedInput =
+      hookInput.tool_name === "Bash" &&
+      hookInput.tool_input &&
+      typeof hookInput.tool_input === "object"
+        ? stripEmptyShellInput(hookInput.tool_input as Record<string, unknown>)
+        : hookInput.tool_input;
     const ran = await afterCall(
       input.hooks,
       "claude",
       input.cwd,
       hookInput.tool_name,
-      hookInput.tool_input,
+      judgedInput,
       hookInput.tool_response,
       { signal: options.signal },
     );
     if (ran.fail)
       void input
         .ask?.({
-          ...action(hookInput.tool_name, hookInput.tool_input, false),
+          ...action(hookInput.tool_name, judgedInput, false),
           hook: hookAction("fail-result", ran.fail),
         })
         .catch(() => {});

@@ -37,7 +37,7 @@ import {
   claudeProjectInstructionsText,
   stagedSkillPlugins,
 } from "./claudeProjectResources";
-import { composeBashInputHooks, emptyShellInput } from "./claudeShellFolder";
+import { emptyShellInput } from "./claudeShellFolder";
 import { claudeToolNameHint, claudeToolServer } from "./claudeTaskTools";
 import {
   CLAUDE_FIRSTMATE_MCP_OUTPUT_TOKENS,
@@ -643,12 +643,9 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
         { tools: spec.tools, commands: commandsByTool(spec) },
         attachment.toolGate,
         fenced ? claudeFenceHook(spec.cwd) : undefined,
-        composeBashInputHooks(
-          attachment.shellFolder,
-          coding && hostPlatform() === "win32" && !spec.shell?.enter
-            ? emptyShellInput()
-            : undefined,
-        ),
+        coding && hostPlatform() === "win32" && !spec.shell?.enter
+          ? emptyShellInput()
+          : attachment.shellFolder,
         staged && !hooksOff
           ? claudeSkillHooksGate(
               skillPlugins,

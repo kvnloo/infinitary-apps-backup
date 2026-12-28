@@ -3,6 +3,7 @@ import type { CrewApproval } from "@shared/approvalMode";
 import { describe, expect, it } from "vitest";
 import { actionKey, gateOrder, verdictOf } from "../policy/actionOrder";
 import { claudeActionGate } from "./claudeActionGate";
+import { emptyShellInput } from "./claudeShellFolder";
 
 /**
  * A Claude crewmate's entry points to the action gate (INF-10838's brief:
@@ -110,6 +111,49 @@ describe("canUseTool", () => {
       matchedAskRule: { source: "policySettings", toolName: "Bash", ruleContent: "git push:*" },
     } as never);
     expect(asked[0]).toMatchObject({ held: true });
+  });
+
+  // Issue 2715: on Windows `emptyShellInput` prepends `exec </dev/null\n` in
+  // PreToolUse; canUseTool must still recognize app commands in default mode,
+  // judge ordinary commands by their original words, and return the rewritten
+  // input so the client still runs with empty stdin.
+  it("strips the empty-input line before judging Bash calls and keeps it in updatedInput", async () => {
+    const rewrite = emptyShellInput();
+    const rewriteCommand = async (command: string) => {
+      const out = await rewrite(pre("Bash", { command }) as never, "u4", { signal });
+      return (out as { hookSpecificOutput: { updatedInput: Record<string, unknown> } })
+        .hookSpecificOutput.updatedInput;
+    };
+
+    const appCommand = await rewriteCommand("infinitary-task-axi report --summary ok --text ok");
+    const appAsked: GateAction[] = [];
+    const appGate = claudeActionGate({
+      cwd: "/work",
+      approval: () => ({ mode: "full" }),
+      ask: async (action) => {
+        appAsked.push(action);
+        return { run: true, step: "full", key: actionKey(action) };
+      },
+      clientMode: () => "default",
+    });
+    const appResult = await appGate.canUseTool("Bash", appCommand, {
+      signal,
+      toolUseID: "u4",
+    } as never);
+    expect(appResult).toEqual({ behavior: "allow", updatedInput: appCommand });
+    expect(appAsked).toEqual([]);
+
+    const ordinaryCommand = await rewriteCommand("curl https://example.com");
+    const { canUseTool, asked } = gate("full", "default");
+    const ordinaryResult = await canUseTool("Bash", ordinaryCommand, {
+      signal,
+      toolUseID: "u5",
+    } as never);
+    expect(ordinaryResult).toEqual({ behavior: "deny", message: "stopped by the gate" });
+    expect(asked[0]).toMatchObject({
+      held: true,
+      input: JSON.stringify({ command: "curl https://example.com" }),
+    });
   });
 });
 

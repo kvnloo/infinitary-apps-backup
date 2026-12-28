@@ -216,6 +216,7 @@ function withOpenInput(
   // On Windows `withCrewShell` sets no prefix (Claude crewmates use `emptyShellInput`
   // for shell commands and run hooks/servers directly in Git Bash; only `.cmd`
   // task command launchers call `infinitary-crew-shell --exec`).
+  if (process.platform === "win32") expect(env.CLAUDE_CODE_SHELL_PREFIX).toBeUndefined();
   const prefix =
     process.platform === "win32" ? join(BIN_DIR, CREW_SHELL_PROGRAM) : env.CLAUDE_CODE_SHELL_PREFIX;
   const shell = process.platform === "win32" ? windowsBash() : env.CLAUDE_CODE_SHELL;

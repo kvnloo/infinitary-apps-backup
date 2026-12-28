@@ -104,6 +104,8 @@ export function shellFolderRestore(folder: string): HookCallback {
   };
 }
 
+const EMPTY_SHELL_INPUT_PREFIX = "exec </dev/null\n";
+
 /**
  * Windows: Claude crewmate shell commands run without `infinitary-crew-shell`
  * (issue 2715), so this PreToolUse hook restores the empty input that script
@@ -121,38 +123,20 @@ export function emptyShellInput(): HookCallback {
     return {
       hookSpecificOutput: {
         hookEventName: "PreToolUse",
-        updatedInput: { ...call.tool_input, command: `exec </dev/null\n${command}` },
+        updatedInput: { ...call.tool_input, command: `${EMPTY_SHELL_INPUT_PREFIX}${command}` },
       },
     };
   };
 }
 
 /**
- * Chains PreToolUse hooks that rewrite `tool_input` so each hook sees the
- * previous hook's `updatedInput` rather than overwriting it.
+ * Strips the leading `exec </dev/null\n` added by `emptyShellInput` so
+ * permission checks, consent cards, and PostToolUse hooks judge and display
+ * the model's original command while the client still executes the rewritten
+ * input.
  */
-export function composeBashInputHooks(
-  ...hooks: readonly (HookCallback | undefined)[]
-): HookCallback | undefined {
-  const active = hooks.filter((hook): hook is HookCallback => hook !== undefined);
-  if (active.length === 0) return undefined;
-  if (active.length === 1) return active[0];
-  return async (input, toolUseID, options) => {
-    let current = input;
-    let updated: Record<string, unknown> | undefined;
-    for (const hook of active) {
-      const result = await hook(current, toolUseID, options);
-      const next =
-        "hookSpecificOutput" in result && result.hookSpecificOutput?.hookEventName === "PreToolUse"
-          ? result.hookSpecificOutput.updatedInput
-          : undefined;
-      if (next) {
-        updated = next;
-        current = { ...current, tool_input: next };
-      }
-    }
-    return updated
-      ? { hookSpecificOutput: { hookEventName: "PreToolUse", updatedInput: updated } }
-      : {};
-  };
+export function stripEmptyShellInput(input: Record<string, unknown>): Record<string, unknown> {
+  const command = input.command;
+  if (typeof command !== "string" || !command.startsWith(EMPTY_SHELL_INPUT_PREFIX)) return input;
+  return { ...input, command: command.slice(EMPTY_SHELL_INPUT_PREFIX.length) };
 }
