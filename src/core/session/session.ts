@@ -252,6 +252,12 @@ export type TaskShell = {
   enter?: string;
   /** The files such a session's own file tools work on, when its working copy is in there too. */
   inside?: InsideFiles;
+  /**
+   * Windows only: a coding client the session spawns passes its process
+   * number here, so everything it starts is in the task's shell group
+   * (docs/axi-commands.md, "Never the crew's").
+   */
+  lead?: (pid: number) => void;
 };
 
 export type InsideFiles = {

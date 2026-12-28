@@ -13,7 +13,6 @@ import { readLoadJournal } from "../../../tests/helpers/loadJournal";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { verifyPowerShellTaskCommands } from "../../../tests/windows/powershellAxiCheck";
 import { AxiChannel } from "../axi/channel";
-import { withCrewShell } from "../claude/claudeCrewShell";
 import { hostEnv } from "../hostEnv";
 import { JobManager } from "../jobs/jobManager";
 import { windowsBash } from "../pi/windowsBash";
@@ -361,10 +360,10 @@ describe.skipIf(!windows)("the Windows reading of programs", () => {
     }
   });
 
-  it("refuses the crew a program a Claude crewmate's command left running through the crew shell", async () => {
-    // The client runs each command as Git Bash's bash with the app's prefix
-    // and the command, each quoted, after -c; the prefix tells the channel
-    // its Windows number and the app makes it lead a job before the command runs.
+  it("refuses the crew a program a Claude crewmate's command left running after its client ended", async () => {
+    // Infinitary issue 2715: no prefix names a command's shell, so the
+    // client itself leads the job. A stand-in client, detached as the app
+    // spawns it, runs one command in Git Bash once it is led, then ends.
     const bash = windowsBash();
     expect(bash).toBeDefined();
     const dir = scratchDir("infinitary-windows-claude-");
@@ -379,27 +378,23 @@ describe.skipIf(!windows)("the Windows reading of programs", () => {
     const server = await listen();
     const program = join(dir, "left.js");
     writeFileSync(program, `${connect(server.port)}setInterval(()=>{},1000);`);
-    const grant = channel.grant("task", {});
-    const env = withCrewShell(hostEnv(grant.env), { path: [AXI_BIN] });
-    const prefix = env.CLAUDE_CODE_SHELL_PREFIX ?? "";
-    expect(prefix).toMatch(/infinitary-crew-shell$/);
     const node = process.execPath.replace(/\\/g, "/");
-    const command = `"${node}" "${program.replace(/\\/g, "/")}" > /dev/null 2>&1 & echo started`;
-    const child = spawn(bash ?? "bash", ["-c", `'${prefix}' '${command}'`], {
-      cwd: dir,
-      env,
-      stdio: ["ignore", "pipe", "pipe"],
-      windowsHide: true,
-    });
-    children.push(child);
-    let output = "";
-    child.stdout?.on("data", (chunk) => {
-      output += chunk.toString();
-    });
+    const command = `"${node}" "${program.replace(/\\/g, "/")}" > /dev/null 2>&1 &`;
+    const client = spawn(
+      process.execPath,
+      [
+        "-e",
+        `process.stdin.once("data",()=>{require("node:child_process").spawn(${JSON.stringify(bash)},["-c",${JSON.stringify(command)}],{stdio:"ignore",windowsHide:true}).once("exit",()=>process.exit(0))})`,
+      ],
+      { cwd: dir, env: hostEnv(), detached: true, stdio: ["pipe", "ignore", "ignore"] },
+    );
+    children.push(client);
     let left: number | undefined;
     try {
-      const [code] = await once(child, "exit");
-      expect({ code, output: output.trim() }).toEqual({ code: 0, output: "started" });
+      const ended = once(client, "exit");
+      channel.grant("task", {}).lead?.(client.pid ?? 0);
+      client.stdin?.write("go\n");
+      await ended;
       const socket = await server.next();
       const ends = { clientPort: socket.remotePort ?? 0, serverPort: socket.localPort ?? 0 };
       [left] = readWindowsLoopbackOwners(ends) ?? [];

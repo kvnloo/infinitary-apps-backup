@@ -4,6 +4,7 @@ import { accessSync, constants, writeFileSync } from "node:fs";
 import { delimiter, dirname, join, resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { CREW_SHELL_PROGRAM } from "../axi/names";
 import { hostEnv, withTaskShell } from "../hostEnv";
 import { windowsBash } from "../pi/windowsBash";
 import { carriedAccess } from "./claudeAccess";
@@ -198,7 +199,11 @@ function withOpenInput(
   // No task channel: the program would tell the app that runs these tests.
   const outside = { INFINITARY_AXI_ADDRESS: "", INFINITARY_AXI_KEY: "" };
   const env = withCrewShell(hostEnv({ HOME: dir, ...outside, ...extra }), { path: [BIN_DIR] });
-  const { CLAUDE_CODE_SHELL_PREFIX: prefix } = env;
+  // On Windows `withCrewShell` sets no prefix (Claude crewmates lead a job
+  // instead), so reach `infinitary-crew-shell` directly to test its input
+  // handling (including `--exec`, which the Windows `.cmd` launchers use).
+  const prefix =
+    process.platform === "win32" ? join(BIN_DIR, CREW_SHELL_PROGRAM) : env.CLAUDE_CODE_SHELL_PREFIX;
   const shell = process.platform === "win32" ? windowsBash() : env.CLAUDE_CODE_SHELL;
   if (!shell || !prefix) throw new Error("the session gave its client no crew shell");
   const child = spawn(shell, arguments_(prefix), {

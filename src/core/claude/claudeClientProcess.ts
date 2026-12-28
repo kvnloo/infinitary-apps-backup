@@ -73,6 +73,8 @@ export function claudeClientSpawn(input: {
   stderr?: (data: string) => void;
   owner?: string;
   exit?: ClaudeClientExit;
+  /** Called with the client's process number as soon as it is spawned (`TaskShell.lead`). */
+  lead?: (pid: number) => void;
 }): NonNullable<Options["spawnClaudeCodeProcess"]> {
   return (options) => {
     const command =
@@ -88,9 +90,17 @@ export function claudeClientSpawn(input: {
       env: options.env,
       signal: options.signal,
       windowsHide: true,
+      // Node keeps a child it did not detach in a Windows job of its own, and
+      // such a program cannot join the crew job once that holds a detached task
+      // shell, so a client that leads one starts outside it. It still ends when
+      // the app does: its input closes.
+      detached: input.lead !== undefined,
       stdio: ["pipe", "pipe", "pipe"],
     });
     input.exit?.watch(child);
+    // In the same turn as the spawn, before the client has run far enough to
+    // start a program of its own.
+    if (child.pid) input.lead?.(child.pid);
     if (input.owner !== undefined && child.pid) {
       const release = processRoots.add(child.pid, input.owner, "session");
       child.once("exit", release);
