@@ -1690,10 +1690,27 @@ the same `SKIPPED_IN_TASK` the record's walk skips,
 through the watch's own `ignore`,
 so Node's watch never enters them (`openWatches`,
 `src/core/standby/watchThread.ts`).
-On Linux the record's recursive watches run on a thread of their own (`WatchThread`), which sends the paths they name to the main thread once per turn, at most `CHANGED_PER_MESSAGE` in a message: Node watches a folder recursively there with its own code, which goes over every entry it tracks for each entry removed, so a large removal on the main thread held it for minutes and every device's link dropped (#1697).
+On Linux the record's recursive watches run on a thread of their own (`WatchThread`),
+which sends the paths they name to the main thread:
+Node watches a folder recursively there with its own code,
+which goes over every entry it tracks for each entry removed,
+so a large removal on the main thread held it for minutes and every device's link dropped (#1697).
 A watch thread that fails or ends is opened again at the next look, which finds what it missed; so does a look after a change the system's watch queue dropped, since Node reports no such loss.
 A full copy's list of files walks the record in turns on the main thread, giving the rest of the home its turn after every 8 ms of work (`WALK_SLICE_MS`), so a computer that runs work never misses the home's answer to its ping while a large record is listed.
 A full copy and every look wait until that first list is whole: it then reads each file before a full copy does, so a change the watch missed after the full copy read a file still differs from the list at the next look.
+A task that makes or deletes whole project trees changes hundreds of thousands of files at once, so no part of a burst takes the main thread for longer the more files it holds.
+Each thread hands over at most `CHANGED_PER_MESSAGE` paths and sends the next only once the main thread read the last, since every message already there is read in the same turn.
+The main thread notes the named files for `WALK_SLICE_MS` a turn (`flush`, `src/core/standby/stream.ts`), and the wait before an act counts every file named before it.
+The changes waiting are found by their place in the list (`WaitingChanges`,
+`src/core/standby/waiting.ts`),
+so letting go of those every copy has costs the same with a thousand waiting as with a million.
+A file is read when its change is sent, so while one of its changes waits that no copy was given yet, naming it again adds nothing.
+Nor does naming a file that stands as it was when its last change was noted:
+the same size,
+modification time and change time,
+once it had stood so for two seconds (`SAME_TICK_MS`),
+since a write within one tick of the disk's clock keeps all three.
+A named log of another database is always a change, since the database's own file stands still while its log grows.
 The home keeps the changes on its own disk, in `standby-stream/` beside the record and never part of it, until every copy has them, but never more than a full copy's size.
 
 ### A full copy
@@ -2949,7 +2966,48 @@ A link that expires with nothing paired stops the listener.
   a full copy's file,
   a change of a whole file and the home's staging of a larger file sharing every byte with what they were made from.
 - `src/core/standby/standby.test.ts`, "a project the takeover clones again pushes where it pushed on the old home": over the home's real reading, the copy's keeper and a real takeover's arrive, a project whose `origin` the app set to push to the person's fork, and a second remote with its own push address, push to the same places in the folder cloned again from where it lives, and releasing the contribution push there puts back what it replaced.
-- `src/core/standby/lookThread.test.ts`: the record's thread over real files: it finds every file `listRecord` lists, and the same total size; after its listing a look finds only the files that appeared, changed or went, never a database whose changes cross as pages; a file the home sent as it is now is not found again, and one changed after it was sent is; every order still waiting is answered once it is closed; and a bounded check that a look finds exactly the files that differ from what was last known, for every case of two files each gone or in one of three readings at the listing and at the look, the first with or without a reading the home sent between.
+- `src/core/standby/lookThread.test.ts`:
+  the record's thread over real files:
+  it finds every file `listRecord` lists,
+  and the same total size;
+  after its listing a look finds only the files that appeared,
+  changed or went,
+  never a database whose changes cross as pages;
+  a file the home sent as it is now is not found again,
+  and one changed after it was sent is;
+  what a look found comes a part a turn;
+  every order still waiting is answered once it is closed;
+  and a bounded check that a look finds exactly the files that differ from what was last known,
+  for every case of two files each gone or in one of three readings at the listing and at the look,
+  the first with or without a reading the home sent between.
+- `src/core/standby/standby.test.ts`,
+  "many files named at once,
+  and named again":
+  a file named again and again while a copy waits is one change,
+  and none once named with nothing changed;
+  one written anew at its old size and time,
+  or within one tick of the disk's clock,
+  still reaches the copy;
+  so does each write to the log of a task's own database;
+  a link is no new change at any look;
+  a file changed after one copy took it,
+  and after another's full copy read it,
+  reaches both;
+  the home's other work has its turn between files,
+  while the wait before an act and a full copy begun meanwhile still end with every file on the copy;
+  and the home keeps no file of a change every copy has.
+- `src/core/standby/waiting.test.ts`:
+  the changes waiting read as a plain list would after every step of adding,
+  giving and letting go,
+  over four generated runs with fixed seeds;
+  the kept files of a copy long away go a few hundred at a time;
+  and letting go of 20,000 changes of 400,000 is bounded by the work of adding them all.
+- `src/core/standby/watchThread.test.ts`,
+  "the watch's own thread,
+  which only a Linux home opens":
+  a large removal is named a part a turn,
+  and a thread none of whose folders could be watched ends,
+  so it is opened again.
 - `src/core/standby/pinnedCopy.test.ts`: a bounded check on real SQLite that a database copied from a read pinned in one turn holds exactly what it held in that turn, for every subset of the six places a save can fall in a copy of six turns, each with and without a checkpoint after the save.
 - `src/core/standby/known.test.ts`: telling a file that only grew over real files: with no ending kept its start is read once more and then only its end, for a copy still behind too; a file whose start or end was written anew, cut shorter or gone is not told as grown; at most `ENDINGS_KEPT` endings are kept, the one used least recently going first; and a kept ending holds only its own last bytes, under Node's 8 KB buffer pool and Electron's 64 KB one.
 - `src/core/devices/pairingNames.test.ts`: a chosen name shown with the device's own beside it and kept across a restart, cleared by no name or the device's own, refused when another device or this computer shows it, Remove taking it, an unreadable file never written over, the swap in a move and its undo; and the three rules over 400 generated sequences of renames with a fixed seed: a device with no chosen name reads as before, both its names select it, and no two devices show or answer to one name (above, "A name the person chooses").

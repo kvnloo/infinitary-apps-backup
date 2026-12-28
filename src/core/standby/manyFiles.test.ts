@@ -1,0 +1,438 @@
+import {
+  existsSync,
+  mkdirSync,
+  type PathLike,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  statSync,
+  symlinkSync,
+  utimesSync,
+  writeFileSync,
+} from "node:fs";
+import { dirname, join } from "node:path";
+import { STANDBY_APPLY_ORDER, STANDBY_FULL_ORDER } from "@shared/standby";
+import Database from "better-sqlite3";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { countTurns } from "../../../tests/helpers/countTurns";
+import { recordDigest } from "../../../tests/helpers/recordDigest";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import {
+  type Computer,
+  closeLater,
+  closeOpened,
+  computer,
+  copyOf,
+  type Home,
+  home,
+  ordersOf,
+  stream,
+  until,
+} from "../../../tests/helpers/standbyHarness";
+import { seedTask } from "../tasks/seedTask";
+
+const disk = vi.hoisted(() => ({
+  /** While it names an empty folder, every watch watches that one, and names only what a test says (`named`). */
+  silent: null as string | null,
+  /** Each watch made silent. */
+  silenced: [] as { dir: string; heard: (event: string, name: string) => void }[],
+  /** While set, hears each path the main thread measures. */
+  measured: null as ((path: string) => void) | null,
+  /** While set, the disk's clock ticks this seldom, as FAT's does every two seconds: writes within one tick keep a file's times. */
+  tickMs: null as number | null,
+}));
+
+vi.mock("node:fs", async (load) => {
+  const actual = await load<typeof import("node:fs")>();
+  const watch = ((path: PathLike, ...rest: unknown[]) => {
+    if (!disk.silent) return Reflect.apply(actual.watch, actual, [path, ...rest]);
+    const heard = rest.at(-1);
+    if (typeof heard === "function")
+      disk.silenced.push({ dir: String(path), heard: (event, name) => heard(event, name) });
+    return actual.watch(disk.silent, { persistent: false });
+  }) as typeof actual.watch;
+  const lstatSync = ((path: PathLike, ...rest: unknown[]) => {
+    disk.measured?.(String(path));
+    const facts = Reflect.apply(actual.lstatSync, actual, [path, ...rest]);
+    const tick = disk.tickMs;
+    if (facts && tick)
+      for (const time of ["mtimeMs", "ctimeMs"])
+        facts[time] = Math.floor(facts[time] / tick) * tick;
+    return facts;
+  }) as typeof actual.lstatSync;
+  return { ...actual, watch, lstatSync };
+});
+
+/** Until the test ends, every watch the stream starts names only what `named` says. */
+function unwatched(): void {
+  disk.silent = scratchDir("infinitary-standby-unwatched-");
+}
+
+/** The silent watch on each file's own root names it, as a real one does for any event of the file, changed or not. */
+function named(at: Home, ...paths: string[]): void {
+  for (const path of paths) {
+    const [root = "", ...inside] = path.split("/");
+    for (const each of disk.silenced)
+      if (each.dir === join(at.userData, root)) each.heard("change", join(...inside));
+  }
+}
+
+afterEach(() => {
+  closeOpened();
+  vi.restoreAllMocks();
+  disk.silent = null;
+  disk.silenced = [];
+  disk.measured = null;
+  disk.tickMs = null;
+});
+
+vi.setConfig({ testTimeout: 30_000 });
+
+/**
+ * A task that made and deleted whole project trees changed hundreds of
+ * thousands of files at once: noting them held the home's main thread for
+ * seconds, and every file named again, changed or not, was one more change
+ * waiting for each copy.
+ */
+describe("many files named at once, and named again", () => {
+  const KEPT = "crewmates/t1/evidence";
+
+  /** The home's own clock runs ahead, so each file reads as standing unchanged for longer than a tick of the disk's clock. */
+  function stoodStill(): void {
+    const now = Date.now.bind(Date);
+    vi.spyOn(Date, "now").mockImplementation(() => now() + 10_000);
+  }
+
+  function write(at: Home, path: string, content: string): string {
+    const abs = join(at.userData, ...path.split("/"));
+    mkdirSync(dirname(abs), { recursive: true });
+    writeFileSync(abs, content);
+    return path;
+  }
+  const evidence = (at: Home, count: number) =>
+    Array.from({ length: count }, (_, index) =>
+      write(at, `${KEPT}/world/${index}.ts`, `export const n = ${index};\n`),
+    );
+  const held = (there: Computer, path: string) => {
+    const abs = join(copyOf(there), ...path.split("/"));
+    return existsSync(abs) ? readFileSync(abs, "utf8") : null;
+  };
+  /** How many changes of the stream the copy was sent. */
+  const changesSent = (there: Computer) =>
+    ordersOf(there, STANDBY_APPLY_ORDER).reduce(
+      (sum, order) => sum + (order.through as number) - (order.from as number),
+      0,
+    );
+  function holdBack(there: Computer): () => void {
+    let open = () => {};
+    there.gate = new Promise((resolve) => {
+      open = resolve;
+    });
+    return () => {
+      there.gate = undefined;
+      open();
+    };
+  }
+
+  it("a file named again and again while a copy waits is one change, and none once named with nothing changed", async () => {
+    const at = home();
+    const files = evidence(at, 300);
+    const first = write(at, `${KEPT}/first.log`, "one\n");
+    const one = computer("one");
+    unwatched();
+    stoodStill();
+    const { s, state } = stream(at, [one]);
+    s.start();
+    s.name("one", true);
+    await until(() => state("one")?.state === "in-sync", "in sync");
+
+    const release = holdBack(one);
+    write(at, first, "one\ntwo\n");
+    named(at, first);
+    s.flush();
+    await until(() => ordersOf(one, STANDBY_APPLY_ORDER).length === 1, "the first change sent");
+    for (let round = 0; round < 5; round++) {
+      write(at, files[7] as string, `export const n = "round ${round}";\n`);
+      named(at, ...files);
+      s.flush();
+    }
+    release();
+    await until(
+      () => held(one, files[7] as string)?.includes("round 4") ?? false,
+      "the last round",
+    );
+    await until(() => state("one")?.state === "in-sync", "in sync again");
+    expect(changesSent(one)).toBe(1 + files.length);
+
+    for (let round = 0; round < 3; round++) {
+      named(at, ...files);
+      s.flush();
+    }
+    expect(state("one")?.state).toBe("in-sync");
+    write(at, files[9] as string, "export const n = 'changed';\n");
+    named(at, ...files);
+    s.flush();
+    await until(() => held(one, files[9] as string)?.includes("changed") ?? false, "the change");
+    await until(() => state("one")?.state === "in-sync", "in sync after the change");
+    expect(changesSent(one)).toBe(1 + files.length + 1);
+    expect(recordDigest(copyOf(one))).toEqual(recordDigest(at.userData));
+  });
+
+  it("a file written anew at its old size and time still reaches the copy, written in place or put in its place", async () => {
+    const at = home();
+    const path = write(at, `${KEPT}/unpacked.txt`, "first");
+    const abs = join(at.userData, ...path.split("/"));
+    const then = new Date(1_700_000_000_000);
+    utimesSync(abs, then, then);
+    const one = computer("one");
+    unwatched();
+    stoodStill();
+    const { s, state } = stream(at, [one]);
+    s.start();
+    s.name("one", true);
+    await until(() => state("one")?.state === "in-sync", "in sync");
+    named(at, path);
+    s.flush();
+    // The copy took that touch before the file is written anew, so only a new one can bring what follows.
+    await until(() => changesSent(one) === 1, "the first touch sent");
+    await until(() => state("one")?.state === "in-sync", "in sync after the first touch");
+
+    writeFileSync(abs, "again");
+    utimesSync(abs, then, then);
+    named(at, path);
+    s.flush();
+    await until(() => held(one, path) === "again", "the file written in place");
+
+    writeFileSync(`${abs}.new`, "third");
+    utimesSync(`${abs}.new`, then, then);
+    renameSync(`${abs}.new`, abs);
+    named(at, path);
+    s.flush();
+    await until(() => held(one, path) === "third", "the file put in its place");
+  });
+
+  it("a file written again within one tick of the disk's clock reaches the copy each time", async () => {
+    const at = home();
+    const path = write(at, `${KEPT}/count.txt`, "0");
+    const one = computer("one");
+    unwatched();
+    const { s, state } = stream(at, [one]);
+    s.start();
+    s.name("one", true);
+    await until(() => state("one")?.state === "in-sync", "in sync");
+    disk.tickMs = 2_000;
+    for (let count = 1; count <= 9; count++) {
+      write(at, path, `${count}`);
+      named(at, path);
+      s.flush();
+      await until(() => held(one, path) === `${count}`, `write ${count}`);
+    }
+  });
+
+  it("a task's own database reaches the copy at each write to its log, though its file stands unchanged", async () => {
+    const at = home();
+    mkdirSync(join(at.userData, ...KEPT.split("/")), { recursive: true });
+    const abs = join(at.userData, ...KEPT.split("/"), "notes.db");
+    const notes = new Database(abs);
+    closeLater({ close: () => notes.close() });
+    notes.pragma("journal_mode = WAL");
+    notes.exec("CREATE TABLE notes (text TEXT)");
+    notes.pragma("wal_checkpoint(TRUNCATE)");
+    const one = computer("one");
+    unwatched();
+    stoodStill();
+    const { s, state } = stream(at, [one]);
+    s.start();
+    s.name("one", true);
+    await until(() => state("one")?.state === "in-sync", "in sync");
+    const stands = statSync(abs);
+    const kept = () => {
+      const copy = new Database(join(copyOf(one), ...KEPT.split("/"), "notes.db"));
+      try {
+        return copy.prepare("SELECT text FROM notes").pluck().all();
+      } finally {
+        copy.close();
+      }
+    };
+    const written: string[] = [];
+    for (const text of ["first", "second", "third"]) {
+      notes.prepare("INSERT INTO notes (text) VALUES (?)").run(text);
+      written.push(text);
+      named(at, `${KEPT}/notes.db-wal`);
+      s.flush();
+      await until(() => state("one")?.state === "in-sync", `in sync after ${text}`);
+      expect(kept()).toEqual(written);
+    }
+    expect(statSync(abs)).toMatchObject({ size: stands.size, ctimeMs: stands.ctimeMs });
+  });
+
+  it.skipIf(process.platform === "win32")(
+    "a link named once is no new change at any look after, nor named again as it stands, and no copy holds it",
+    async () => {
+      const at = home();
+      const target = write(at, `${KEPT}/target.txt`, "the file itself\n");
+      const link = `${KEPT}/link.txt`;
+      const one = computer("one");
+      unwatched();
+      const { s, state } = stream(at, [one]);
+      s.start();
+      s.name("one", true);
+      const flushed = async () => {
+        s.flush();
+        await until(() => state("one")?.state === "in-sync", "in sync");
+      };
+      await flushed();
+      symlinkSync(join(at.userData, ...target.split("/")), join(at.userData, ...link.split("/")));
+      named(at, link);
+      await flushed();
+      expect(changesSent(one)).toBe(1);
+      for (let look = 0; look < 3; look++) {
+        await s.rescan();
+        await flushed();
+      }
+      expect(changesSent(one)).toBe(1);
+
+      // Once it stood still a while, naming it again is no change either.
+      stoodStill();
+      for (let round = 0; round < 4; round++) {
+        named(at, link);
+        await flushed();
+      }
+      expect(changesSent(one)).toBe(2);
+      expect(held(one, link)).toBeNull();
+    },
+  );
+
+  it("a file changed after one copy took it, and after another's full copy read it, reaches both", async () => {
+    const at = home();
+    const first = write(at, `${KEPT}/first.log`, "one\n");
+    const file = write(at, `${KEPT}/state.json`, "0");
+    const one = computer("one");
+    const two = computer("two");
+    unwatched();
+    stoodStill();
+    const { s, state } = stream(at, [one, two]);
+    s.start();
+    s.name("one", true);
+    await until(() => state("one")?.state === "in-sync", "in sync");
+    const changed = (path: string, content: string) => {
+      write(at, path, content);
+      named(at, path);
+      s.flush();
+    };
+
+    // A change of the file waits for the first copy while the second takes its full copy, which reads the file.
+    const releaseOne = holdBack(one);
+    changed(first, "one\ntwo\n");
+    await until(() => ordersOf(one, STANDBY_APPLY_ORDER).length === 1, "the first change sent");
+    changed(file, "1");
+    let releaseTwo = () => {};
+    two.onOrder = (channel) => {
+      if (channel === STANDBY_FULL_ORDER) releaseTwo = holdBack(two);
+    };
+    s.name("two", true);
+    await until(() => ordersOf(two, STANDBY_FULL_ORDER).length === 1, "the full copy read");
+    two.onOrder = undefined;
+    changed(file, "2");
+    releaseTwo();
+    await until(() => held(two, file) === "2", "the change after the full copy read the file");
+
+    // The second copy takes a change the first still waits for; the file changes again before the first takes any.
+    changed(file, "3");
+    await until(() => held(two, file) === "3", "the change on the second copy");
+    changed(file, "4");
+    await until(() => held(two, file) === "4", "the last change on the second copy");
+    releaseOne();
+    await until(() => held(one, file) === "4", "the last change on the first copy");
+    await until(
+      () => state("one")?.state === "in-sync" && state("two")?.state === "in-sync",
+      "both in sync",
+    );
+    const expected = recordDigest(at.userData);
+    expect(recordDigest(copyOf(one))).toEqual(expected);
+    expect(recordDigest(copyOf(two))).toEqual(expected);
+  });
+
+  it("the home's other work has its turn between files, and the wait before an act still ends with every one of them on the copy", async () => {
+    const at = home();
+    const one = computer("one");
+    unwatched();
+    // Each turn notes one file.
+    const { s, state } = stream(at, [one], { walkSliceMs: 0 });
+    s.start();
+    s.name("one", true);
+    await until(() => state("one")?.state === "in-sync", "in sync");
+    const files = evidence(at, 400);
+    const turns = countTurns();
+    // Each file is measured first as it is noted, and again only as it is sent.
+    const notedIn = new Map<string, number>();
+    disk.measured = (path) => {
+      if (path.includes("world") && !notedIn.has(path)) notedIn.set(path, turns.now());
+    };
+    named(at, ...files);
+    seedTask(at.tasks, { id: "merged", title: "Merged just now", status: "queued" });
+    await s.settled();
+    turns.stop();
+    expect(notedIn.size).toBe(files.length);
+    // Two: the stream's own turn and the wait's each note one.
+    const inTurn = new Map<number, number>();
+    for (const turn of notedIn.values()) inTurn.set(turn, (inTurn.get(turn) ?? 0) + 1);
+    expect(Math.max(...inTurn.values())).toBeLessThanOrEqual(2);
+    // Read straight after the wait: the copy already holds each file and the change the act follows.
+    expect(files.filter((path) => held(one, path) === null)).toEqual([]);
+    const copy = new Database(join(copyOf(one), "firstmate.db"), { readonly: true });
+    expect(copy.prepare("SELECT title FROM tasks WHERE id = ?").get("merged")).toEqual({
+      title: "Merged just now",
+    });
+    copy.close();
+  });
+
+  it("a full copy begun while files still wait to be noted ends with every one of them on the copy", async () => {
+    const at = home();
+    const one = computer("one");
+    const two = computer("two");
+    unwatched();
+    const { s, state } = stream(at, [one, two], { walkSliceMs: 0 });
+    s.start();
+    s.name("one", true);
+    await until(() => state("one")?.state === "in-sync", "in sync");
+    const files = evidence(at, 400);
+    named(at, ...files);
+    s.name("two", true);
+    for (const path of files.slice(0, 100)) rmSync(join(at.userData, ...path.split("/")));
+    named(at, ...files.slice(0, 100));
+    await until(() => state("two")?.state === "in-sync", "the full copy");
+    await s.settled();
+    await until(
+      () => state("one")?.state === "in-sync" && state("two")?.state === "in-sync",
+      "both",
+    );
+    const expected = recordDigest(at.userData);
+    expect(recordDigest(copyOf(one))).toEqual(expected);
+    expect(recordDigest(copyOf(two))).toEqual(expected);
+  });
+
+  it("the home keeps no file of a change every copy has, however many a copy long away left", async () => {
+    const at = home();
+    const one = computer("one");
+    unwatched();
+    const { s, stagingDir, state, reach } = stream(at, [one]);
+    s.start();
+    s.name("one", true);
+    await until(() => state("one")?.state === "in-sync", "in sync");
+    reach(one, false);
+    await until(() => state("one")?.state === "away", "away");
+    const kept = () => readdirSync(join(stagingDir, "log")).length;
+    for (let note = 0; note < 600; note++) {
+      at.knowledge.prepare("INSERT INTO notes (text) VALUES (?)").run(`note ${note}`);
+      s.flush();
+    }
+    expect(kept()).toBe(600);
+    reach(one, true);
+    await until(() => state("one")?.state === "in-sync", "in sync after it came back");
+    await until(() => kept() === 0, "the kept files gone");
+    expect(one.asks.filter((ask) => ask === STANDBY_FULL_ORDER)).toHaveLength(1);
+    expect(recordDigest(copyOf(one))).toEqual(recordDigest(at.userData));
+  });
+});

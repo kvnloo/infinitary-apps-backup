@@ -62,22 +62,27 @@ function openWatches(fs, path, places, skipped, persistent, heard) {
 `;
 
 /**
- * Names each touched path once per turn of the thread's loop, in messages
- * of at most \`CHANGED_PER_MESSAGE\` paths: a removal of a large folder names
- * every entry in it, and one message per entry, or one with all of them,
- * would hold the main thread to read it.
+ * Names each touched path once per message, at most \`CHANGED_PER_MESSAGE\`
+ * in one, and the next only once the main thread read the last: a removal of
+ * a large folder names every entry in it, and one message per entry, or all
+ * of them at once, would hold the main thread to read them.
  */
 const THREAD = `
 const { parentPort, workerData } = require("node:worker_threads");
-let batch = new Set();
+const batch = new Set();
 let sending = false;
 function send() {
-  sending = false;
-  const paths = [...batch];
-  batch = new Set();
-  for (let at = 0; at < paths.length; at += ${CHANGED_PER_MESSAGE})
-    parentPort.postMessage({ kind: "touched", paths: paths.slice(at, at + ${CHANGED_PER_MESSAGE}) });
+  const paths = [];
+  for (const abs of batch) {
+    batch.delete(abs);
+    if (paths.push(abs) === ${CHANGED_PER_MESSAGE}) break;
+  }
+  sending = paths.length > 0;
+  if (sending) parentPort.postMessage({ kind: "touched", paths });
 }
+parentPort.on("message", send);
+// A listener keeps the thread alive, and one whose watches all failed must end to be opened again.
+parentPort.unref();
 // Persistent: the thread's own loop lives only as long as its watches keep it, and the main thread unrefs the thread.
 openWatches(require("node:fs"), require("node:path"), workerData.places, workerData.skipped, true, {
   touched(abs) {
@@ -151,8 +156,12 @@ export class WatchThread {
           | { kind: "failed"; dir: string; why: string },
       ) => {
         if (this.ended) return;
-        if (message.kind === "touched") heard.touched(message.paths);
-        else if (message.kind === "lost") heard.lost();
+        if (message.kind === "touched") {
+          heard.touched(message.paths);
+          setImmediate(() => {
+            if (!this.ended) this.thread.postMessage("more");
+          });
+        } else if (message.kind === "lost") heard.lost();
         else heard.failed(message.dir, message.why);
       },
     );
