@@ -11,8 +11,13 @@ It runs only on Windows, in the Windows check's tests job (`.github/workflows/wi
 `src/core/axi/windowsLauncher.integration.test.ts` runs the crew commands' `.cmd` launcher scripts and the crew shell in bash with seeded Windows command lines.
 It runs on every system, and on Windows in Git Bash in the Windows check's tests job; its budget is 15 s per case.
 
-`src/core/claude/claudeCrewShell.integration.test.ts` starts the crew shell the way Claude's client does on macOS and Linux, and on Windows exercises `emptyShellInput` for shell commands, direct Git Bash for hooks and tool servers, and `infinitary-crew-shell --exec` for `.cmd` launchers, with input open.
+`src/core/claude/claudeCrewShell.integration.test.ts` starts the crew shell the way Claude's client does on macOS and Linux,
+and on Windows exercises `emptyShellInput` for shell commands,
+direct Git Bash for hooks and tool servers,
+and `infinitary-crew-shell --exec` for `.cmd` launchers,
+with input open.
 Its input cases run on every system, and on Windows in Git Bash in the Windows check's tests job; its search path cases need a zsh or bash in the system's folders, so they skip on Windows.
 
-`src/core/claude/claudeCrewLongCommand.integration.test.ts` opens a Claude crewmate session on Windows with the real client against a local stub API and runs a >12,000-character command that leaves a Node process running, plus a heredoc command that reads stdin.
+`src/core/claude/claudeCrewLongCommand.integration.test.ts` opens a Claude crewmate session on Windows with the real client against a local stub API and runs a >12,000-character command that leaves a Node process running,
+plus a heredoc command that reads stdin.
 It runs only on Windows, in the Windows check's tests job (`.github/windows-tests/claude-long-command.yml`), and its budget is 90 s per case.

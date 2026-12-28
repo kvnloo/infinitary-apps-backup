@@ -20,7 +20,8 @@ Its record leaves the command's calls out, as it leaves out the app's own tools,
 
 `resources/axi-bin/infinitary-axi` is the one launcher, a POSIX shell script, and every `infinitary-<tool>-axi` in that folder is an identical copy of it; the name it ran as says which command it is.
 They are copies, not links, because a Windows checkout writes a link as a text file and the build's copy of the source cannot make one there.
-The folder also holds `infinitary-crew-shell`, no command of a crewmate's but the program Claude's client on macOS and Linux and the Windows `.cmd` task command launchers run through ("Never the crew's" below).
+The folder also holds `infinitary-crew-shell`,
+no command of a crewmate's but the program Claude's client on macOS and Linux and the Windows `.cmd` task command launchers run through ("Never the crew's" below).
 On Windows, each of these but `infinitary-axi` and `infinitary-inbox-axi` also has an identical `.cmd` launcher beside it, found by name through `PATHEXT`.
 The `.cmd` launcher reads `!cmdcmdline!` with delayed expansion so the batch file passes that raw line through `infinitary-crew-shell --exec` into `infinitary-win-launch` in the app's chosen Git Bash (`INFINITARY_AXI_BASH`, set from `windowsBash()`) without a second `cmd.exe` parse (`cmd.exe` itself still parses the `/c` line before the batch runs), and ends the `/c` path with `exit %ERRORLEVEL%` rather than `exit /b` so `cmd.exe` stops before any chained command.
 Starting Git Bash directly on `infinitary-crew-shell` keeps its Windows parent chain unbroken from `cmd.exe` so it claims its shell's Windows job before `infinitary-win-launch` runs;
@@ -322,11 +323,25 @@ It is the crew's too when it is in the process group of a shell Infinitary start
 Infinitary starts each such shell in a group of its own, numbered after the shell, and keeps that group for its task while the app runs (`ShellGroups` in `src/core/placed/shellGroups.ts`, filled by `JobManager`); a task that closes or is removed is forgotten.
 A computer that runs work forgets a task's groups at the home's first clean-up order for it (`inf:session:clean-temp` or `inf:session:clean-files`), which the home sends only for a closed task; a close of its conversation there alone may be a move to another computer, whose task is still open, so it forgets nothing, and a computer a task moved off keeps that task's groups until its run ends.
 Once that shell has ended, a living program with the group's number leads another group with a reused number, so it is not taken for the shell.
-On macOS and Linux a Claude crewmate's client starts each command's shell in a group of its own too, which the app does not start, so the client is told to run each command through `resources/axi-bin/infinitary-crew-shell` (`CLAUDE_CODE_SHELL_PREFIX`; `docs/claude-client.md`, "A crewmate's shell").
+On macOS and Linux a Claude crewmate's client starts each command's shell in a group of its own too,
+which the app does not start,
+so the client is told to run each command through `resources/axi-bin/infinitary-crew-shell` (`CLAUDE_CODE_SHELL_PREFIX`;
+`docs/claude-client.md`,
+"A crewmate's shell").
 That program tells the task channel its process number with the task's key, then runs the command; the channel keeps the shell's group for the key's task (`claimShellGroup`) only when the program, or the shell that started it as a child, leads that group and Infinitary started that leader, directly or through programs it started, so no program can name another's group; a claim it could not keep is logged.
 The app never hears that shell end, so it keeps the shell's birth stamp from the process table: a living leader of the group with another stamp took the number later, and is not the crew's.
 On a Mac it finds the connection's owner with lsof, on Linux in `/proc/net/tcp` and the programs' open files, and on Windows in the system's connection table; on each it reads the parents and groups in the process table (`readProcesses`), reading only process numbers.
-On Windows a shell's group is a Windows job the app makes for it, since Windows has none: a crewmate's Pi shell leads one from its start, a Claude crewmate's client leads one as soon as the app has started it, which holds every command it runs (`docs/claude-client.md`, "A crewmate's shell"), and for a Windows `.cmd` task command launcher `infinitary-crew-shell` tells the app its Windows process number, which Git Bash reads from `/proc/$$/winpid`, so the app makes it lead one before it runs `infinitary-win-launch` (`--exec`; `docs/heavy-runs.md`, "On Windows").
+On Windows a shell's group is a Windows job the app makes for it,
+since Windows has none:
+a crewmate's Pi shell leads one from its start,
+a Claude crewmate's client leads one as soon as the app has started it,
+which holds every command it runs (`docs/claude-client.md`,
+"A crewmate's shell"),
+and for a Windows `.cmd` task command launcher `infinitary-crew-shell` tells the app its Windows process number,
+which Git Bash reads from `/proc/$$/winpid`,
+so the app makes it lead one before it runs `infinitary-win-launch` (`--exec`;
+`docs/heavy-runs.md`,
+"On Windows").
 There `infinitary-crew-shell` runs the command as its child rather than replacing itself, so its number stays its own while the command runs, and a program is in a crew shell's job by the birth the app kept for that job, never by which program holds the leader's number later.
 A heavy run the shell starts leads a job of its own made inside the shell's, and its wrapper reads as having no parent, so its programs are the crew's through the shell's job around the run's: a program is in a crew shell's job when that job lists it, whatever jobs the app made inside it.
 A request whose caller the system could not name is refused too, with help to run the command again.
@@ -337,8 +352,15 @@ The account stays the only boundary on the computer (`docs/connection.md`, "Read
 - a program that starts a process group of its own, as setsid and tmux do, once the program that started it has ended;
 - a program a crewmate hands to the system to start, such as through launchd or another app;
 - a program left running from before the app last started, whose shell's group the app no longer keeps;
-- on Windows, a program a shell or a Claude crewmate's client started when Windows had given it a number whose earlier job still held a program, since the app makes no second job under that number (`docs/heavy-runs.md`, "On Windows");
-- on macOS and Linux, a program a Claude crewmate's shell left running when the person set their own `CLAUDE_CODE_SHELL_PREFIX`, which the app keeps, or when the program could not tell the app in time, since the command runs either way;
+- on Windows,
+  a program a shell or a Claude crewmate's client started when Windows had given it a number whose earlier job still held a program,
+  since the app makes no second job under that number (`docs/heavy-runs.md`,
+  "On Windows");
+- on macOS and Linux,
+  a program a Claude crewmate's shell left running when the person set their own `CLAUDE_CODE_SHELL_PREFIX`,
+  which the app keeps,
+  or when the program could not tell the app in time,
+  since the command runs either way;
 - the local door's connection path, which the window uses and which admits by the door's key alone.
 
 The first two and the last take a deliberate way round.

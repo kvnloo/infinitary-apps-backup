@@ -29,7 +29,15 @@ Task attribution and its limitations are owned by `docs/helper.md`, "Running tas
 ## A crewmate's shell
 
 A crewmate's coding session hands its client the task's shell: the task channel's variables, its commit name in `GIT_AUTHOR_*` and `GIT_COMMITTER_*`, and the app's command folder first on the search path (`withTaskShell`; `docs/axi-commands.md`, "The channel").
-On macOS and Linux it also sets `CLAUDE_CODE_SHELL_PREFIX` to that folder's `infinitary-crew-shell`, and `CLAUDE_CODE_SHELL` to the shell the client picks first anyway (`withCrewShell` in `src/core/claude/claudeCrewShell.ts`): its own setting when that names a bash or zsh that runs, then the person's login shell when it is one, then the system's zsh or bash, in the client's order, and where the system's folders hold neither, as on NixOS, the zsh or bash in NixOS's system profile (`/run/current-system/sw/bin`) or on the search path.
+On macOS and Linux it also sets `CLAUDE_CODE_SHELL_PREFIX` to that folder's `infinitary-crew-shell`,
+and `CLAUDE_CODE_SHELL` to the shell the client picks first anyway (`withCrewShell` in `src/core/claude/claudeCrewShell.ts`):
+its own setting when that names a bash or zsh that runs,
+then the person's login shell when it is one,
+then the system's zsh or bash,
+in the client's order,
+and where the system's folders hold neither,
+as on NixOS,
+the zsh or bash in NixOS's system profile (`/run/current-system/sw/bin`) or on the search path.
 The client starts each command's shell leading a process group of its own and, with a prefix, runs `'<prefix>' '<command>'` in it.
 The program tells the task channel its process number with the task's key, then runs the command in `CLAUDE_CODE_SHELL`, so the door refuses a program the command left running with `&` or nohup until its task closes (`docs/axi-commands.md`, "Never the crew's").
 When the app cannot be told within the program's wait, the command still runs.
@@ -44,7 +52,9 @@ so a program that reads it,
 such as a bare `cat > /dev/null`,
 would never end,
 while a heredoc still feeds its own program.
-On Windows, where non-container sessions set no prefix, the session's `PreToolUse` hook (`emptyShellInput` in `src/core/claude/claudeShellFolder.ts`) prepends `exec </dev/null` to each Bash command instead.
+On Windows,
+where non-container sessions set no prefix,
+the session's `PreToolUse` hook (`emptyShellInput` in `src/core/claude/claudeShellFolder.ts`) prepends `exec </dev/null` to each Bash command instead.
 With a prefix, the client also runs its command-line tool servers and command hooks through it; a crewmate's session declares neither (`settingSources: []`, `strictMcpConfig: true`, and its hooks are the app's own in-process callbacks), and those would run in the client's group, which neither they nor the client leads, so the channel would keep none of them.
 Those read what the client writes to them,
 so the program leaves the input of a start that carries `CLAUDE_PROJECT_DIR` as it is:
@@ -56,11 +66,20 @@ where the client's shell snapshot is not,
 so the image's own search path stands (`docs/worker-environments.md`,
 "What is inside and what stays out").
 On Windows the app sets no prefix: while one is set the client runs none of a command too long to hand to Git Bash in one piece (issue 2715).
-In place of it the app makes the client itself lead a Windows job of its task's as soon as it has started it (`TaskShell.lead`, `leadShellGroup` in `src/core/placed/shellGroups.ts`), so every command it runs, and everything a command leaves running, is in that job (`docs/heavy-runs.md`, "On Windows").
+In place of it the app makes the client itself lead a Windows job of its task's as soon as it has started it (`TaskShell.lead`,
+`leadShellGroup` in `src/core/placed/shellGroups.ts`),
+so every command it runs,
+and everything a command leaves running,
+is in that job (`docs/heavy-runs.md`,
+"On Windows").
 The job is inside the crew job, so the client's own memory counts under its ceiling (`docs/windows.md`, "Task programs under one memory ceiling").
-The client starts detached, since Windows refuses the crew job to a program Node started any other way once that job holds a task shell, and then joins an app-owned kill-on-close job with silent breakaway (`WindowsJobs.endWithApp`) so it still ends when the app closes or crashes while its commands stay in the task job.
+The client starts detached,
+since Windows refuses the crew job to a program Node started any other way once that job holds a task shell,
+and then joins an app-owned kill-on-close job with silent breakaway (`WindowsJobs.endWithApp`) so it still ends when the app closes or crashes while its commands stay in the task job.
 `claudeCrewLongCommand.integration.test.ts` holds a long command, what it leaves running, and a heredoc command reading stdin on the real Windows client.
-A prefix the person set for their own client stays theirs, so on macOS and Linux a command left running from that crewmate's shell is not refused; a command folder whose path the client would split at ` -` gets no prefix.
+A prefix the person set for their own client stays theirs,
+so on macOS and Linux a command left running from that crewmate's shell is not refused;
+a command folder whose path the client would split at ` -` gets no prefix.
 `claudeSession.test.ts` (and its record,
 upgrade and guardrail groups in `claudeSession.record.test.ts`) holds the two settings and a person's own prefix kept,
 `captainCommands.test.ts` a program left running from a shell started the client's way,
@@ -69,7 +88,10 @@ and `claudeCrewShell.integration.test.ts` a command started the client's way wit
 in a zsh or bash whose start-up file sets the system's folders,
 running on the client's search path,
 one running without the person's token command,
-and the input each kind of start gets — through `infinitary-crew-shell` on macOS and Linux, and on Windows through `emptyShellInput` for shell commands, direct Git Bash for hooks and tool servers, and `infinitary-crew-shell --exec` for `.cmd` launchers — in the Windows check's tests job too.
+and the input each kind of start gets — through `infinitary-crew-shell` on macOS and Linux,
+and on Windows through `emptyShellInput` for shell commands,
+direct Git Bash for hooks and tool servers,
+and `infinitary-crew-shell --exec` for `.cmd` launchers — in the Windows check's tests job too.
 
 The client keeps its own scratch,
 a folder per session with its background commands' output and its scratchpad,
