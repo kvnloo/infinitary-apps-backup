@@ -177,9 +177,11 @@ where it can, a task that was inside has its work brought out and gets a contain
   Evidence, card bodies, the hand-over and the source cards come here whole.
   Of the temporary folder, and of files git ignores in the copy, only what a command names comes, since they can be large.
   What the command wrote goes inside after it.
-  Nothing crosses through a link or into a git folder, and files that did not cross are named in the command's answer.
+  A crossing that fails is said in the command's answer, with why.
+  Left out with no word are links and what lies behind them, files in a git folder, names with a line break, and the names past 2,000 in one command.
 - **A close** runs the stops, brings the work and the folders out, and then destroys the container.
   Work that cannot be read keeps both the container and its record, and the next sweep tries again.
+  So does a single file or folder that git inside has no right to read, and the close's failure names it.
 - **A container that stopped** holds the only copy, so it is started again (`environment/start`), never replaced.
   One that is gone is made again from the mirror, which is as new as the last app command or turn.
   Only the driver's own word that there is no such environment counts as gone; a runtime that does not answer does not.

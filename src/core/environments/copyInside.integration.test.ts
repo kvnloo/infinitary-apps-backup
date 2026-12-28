@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
 import {
+  chmodSync,
   existsSync,
   mkdirSync,
   readFileSync,
@@ -19,12 +20,14 @@ import { MemoryComputer } from "../../../tests/worker-environments/memoryRuntime
 import { ContainerDriver } from "../../../worker-environments/drivers/container/driver.ts";
 import { providerFailed } from "../../../worker-environments/lib/protocol.ts";
 import { configureGitRoute } from "../hostEnv";
+import { cloneSettingsDir } from "../workspace/cloneSettings";
 import { git } from "../workspace/git";
-import { configureInsideCopies } from "../workspace/insideCopy";
+import { configureInsideCopies, type InsideCopy } from "../workspace/insideCopy";
 import { makeTaskClone, syncTaskClone } from "../workspace/taskClone";
 import { inProcess } from "./containerDriver";
 import { DriverHost } from "./driverHost";
 import { TaskEnvironments } from "./taskEnvironments";
+import { TaskFiles } from "./taskFiles";
 
 /**
  * A task whose working copy is inside its container, from open to close. The
@@ -243,6 +246,103 @@ describe.skipIf(process.platform === "win32")("a working copy inside its contain
     expect(existsSync(join(other, "planted"))).toBe(false);
     expect(existsSync(join(evidence, ".git"))).toBe(false);
   });
+
+  it("takes no path a listing inside made up, and reads no named file through a link", async () => {
+    const { task, cwd, evidence, temp } = await project();
+    const { enter, inside } = await environments().open(task);
+    const files = inside?.files as TaskFiles;
+    const other = join(root, "other");
+    mkdirSync(other);
+    // The image's own cksum is a command's to replace, and answers with any path.
+    const planted = `${evidence}/a/../../planted`;
+    await run(
+      enter,
+      `mkdir -p bin '${evidence}/a'; echo x | tee '${evidence}/fine' >'${planted}'
+       { echo '#!/bin/sh'; echo '/usr/bin/cksum "$@"'; echo "echo '1 2 ${planted}'"; } >bin/cksum; chmod +x bin/cksum`,
+      cwd,
+    );
+    const { start } = (await environments().copyInside(TASK)) as InsideCopy;
+    const lying: InsideCopy["start"] = (command) =>
+      start(["/usr/bin/env", `PATH=${cwd}/bin:/usr/bin:/bin`, ...command]);
+    const lied = new TaskFiles({
+      id: "lied",
+      start: lying,
+      cwd,
+      kept: [evidence],
+      lent: [temp],
+      note: join(root, "lied.json"),
+    });
+    await lied.bringKept();
+    expect(readFileSync(join(evidence, "fine"), "utf8")).toBe("x\n");
+    expect(existsSync(join(root, "tasks", TASK, "planted"))).toBe(false);
+
+    // A link here leads to a file of the person's, which names a file of the task's.
+    const secret = join(temp, "from-secret.txt");
+    writeFileSync(join(other, "private.txt"), secret);
+    symlinkSync(join(other, "private.txt"), join(temp, "card.txt"));
+    await run(enter, `echo inside | tee '${temp}/card.txt' >'${secret}'`, cwd);
+    await files.around(
+      join(temp, "card.txt"),
+      async () => {},
+      () => "",
+      neverFailed,
+    );
+    expect(existsSync(secret)).toBe(false);
+    expect(readFileSync(join(other, "private.txt"), "utf8")).toBe(secret);
+  });
+
+  it("brings work out after a remote's default branch moved, beside what is staged and past a lock a reading left", async () => {
+    const { task, cwd } = await project();
+    const { enter } = await environments().open(task);
+    // A fetch inside moves the remote's main, and the branch its HEAD names with it.
+    const fetched =
+      "git update-ref refs/remotes/up/main HEAD; git symbolic-ref refs/remotes/up/HEAD refs/remotes/up/main";
+    await run(enter, fetched, cwd);
+    await syncTaskClone(cwd);
+    await git(cwd, ["symbolic-ref", "refs/remotes/up/HEAD", "refs/remotes/up/main"]);
+
+    await run(
+      enter,
+      `git commit -q --allow-empty -m moved; ${fetched}
+       echo staged >staged.txt; git add staged.txt; echo loose >loose.txt
+       touch .git/infinitary-out.lock .git/refs/infinitary/out/tree.lock`,
+      cwd,
+    );
+    for (const lock of [
+      join(cwd, ".git/index.lock"),
+      join(cloneSettingsDir(cwd), "mirror-index.lock"),
+    ])
+      writeFileSync(lock, "");
+    await syncTaskClone(cwd);
+
+    expect(await git(cwd, ["log", "-1", "--format=%s", "refs/remotes/up/main"])).toBe("moved");
+    expect(readFileSync(join(cwd, "loose.txt"), "utf8")).toBe("loose\n");
+    expect(await run(enter, "git status --porcelain", cwd)).toBe("A  staged.txt\n?? loose.txt\n");
+  });
+
+  it.skipIf(process.getuid?.() === 0)(
+    "keeps a container that holds a file git cannot read, and names it",
+    async () => {
+      const { repo, task, cwd } = await project();
+      const here = environments();
+      const { enter } = await here.open(task);
+      // An empty repository made inside is no such file: the page says it does not come back.
+      await run(
+        enter,
+        `git commit -q --allow-empty -m last; git init -q nested; mkdir shut; echo a >shut/a; echo b >closed.txt; chmod 000 shut closed.txt`,
+        cwd,
+      );
+      await expect(here.close(TASK)).rejects.toThrow("cannot read closed.txt, shut/, so");
+      expect(computer.containers.size).toBe(1);
+      expect(await git(repo, ["log", "-1", "--format=%s", "inf/task"])).toBe("last");
+      const shut = insideOf(idNow(), cwd);
+      chmodSync(join(shut, "shut"), 0o700);
+      chmodSync(join(shut, "closed.txt"), 0o600);
+      await here.close(TASK);
+      expect(computer.containers.size).toBe(0);
+      expect(readFileSync(join(cwd, "shut/a"), "utf8")).toBe("a\n");
+    },
+  );
 
   it("brings the work and the evidence home before its container goes", async () => {
     const { repo, task, cwd, evidence } = await project();

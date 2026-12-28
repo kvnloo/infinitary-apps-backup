@@ -20,7 +20,7 @@ import { environmentGitRoute } from "../hostEnv";
 import type { TaskLoad } from "../placed/loadLine";
 import { hostPlatform } from "../platform";
 import type { LeftoverSweep } from "../tasks/leftoverPrograms";
-import { enterInside, forgetInside, type InsideCopy } from "../workspace/insideCopy";
+import { enterInside, forgetInside, type InsideCopy, leftInside } from "../workspace/insideCopy";
 import { syncTaskClone, withCloneTurn } from "../workspace/taskClone";
 import { pathExists } from "../workspace/worktreeLink";
 import { containerHost } from "./containerDriver";
@@ -62,6 +62,8 @@ const CROSSES = [
   "CARGO_NET_GIT_FETCH_WITH_CLI",
 ] as const;
 
+const NAMED_UNREAD = 10;
+
 // i18n-exempt: said to the first mate and an agent beside a failure's kind and field
 const WORDS = {
   windows:
@@ -74,6 +76,8 @@ const WORDS = {
   needsShared:
     "This environment keeps the working copy inside (workspace.mode), and Claude's own tools read and write it on the computer. Start this task with another provider's model, or set its project to run in a working copy",
   noClone: "This task has no working copy of its own to put inside its container",
+  unread: (names: readonly string[]) =>
+    `Git inside this task's container cannot read ${names.slice(0, NAMED_UNREAD).join(", ")}${names.length > NAMED_UNREAD ? ` and ${names.length - NAMED_UNREAD} more` : ""}, so the container stays with what is in it`,
 };
 
 export type TaskEnvironmentsOptions = {
@@ -330,7 +334,8 @@ export class TaskEnvironments {
 
   /**
    * Destroys a container once everything inside that only it holds is here:
-   * the work, and the task's folders. One that cannot be read is not destroyed.
+   * the work, and the task's folders. One that cannot be read, or that holds
+   * a file git there cannot, is not destroyed.
    */
   async #end(taskId: string, kept: Kept): Promise<void> {
     const host = this.#host(kept.runtime);
@@ -338,6 +343,8 @@ export class TaskEnvironments {
       const copy = this.#copyIn(kept);
       await syncTaskClone(copy.path, copy);
       await this.#filesIn(taskId, kept).bringKept();
+      const left = leftInside(kept.id);
+      if (left.length) throw new Error(WORDS.unread(left));
     }
     await host.destroy(kept.id);
     this.#files.delete(kept.id);

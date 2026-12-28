@@ -121,7 +121,8 @@ export class TaskFiles {
     for (const [path, crossed] of files) {
       if (inside.has(path) || !kept.some((folder) => isWithin(folder, path))) continue;
       files.delete(path);
-      if ((await stampOf(path)) === crossed.here) await rm(path, { force: true });
+      if ((await this.#mayCross(path)) && (await stampOf(path)) === crossed.here)
+        await rm(path, { force: true });
     }
     await this.#bring(files, inside);
   }
@@ -136,20 +137,28 @@ export class TaskFiles {
         .slice(0, MOST_NAMES);
       for (const path of names) seen.add(path);
       const found = await markFilesInside(this.#at.start, [...new Set(names)]);
-      await this.#bring(files, found);
       texts = [];
-      for (const [path, mark] of found)
-        if (NAMES_FILES.has(extname(path)) && Number(mark.split(" ")[1]) <= READ_FOR_NAMES)
+      for (const path of await this.#bring(files, found))
+        if (
+          NAMES_FILES.has(extname(path)) &&
+          Number(found.get(path)?.split(" ")[1]) <= READ_FOR_NAMES
+        )
           texts.push(await readFile(path, "utf8").catch(() => ""));
     }
   }
 
-  async #bring(files: Map<string, Crossed>, inside: ReadonlyMap<string, string>): Promise<void> {
+  /** Answers which of the files `inside` may be here: nothing reads or writes any other one's path. */
+  async #bring(
+    files: Map<string, Crossed>,
+    inside: ReadonlyMap<string, string>,
+  ): Promise<string[]> {
+    const allowed: string[] = [];
     const changed: string[] = [];
     for (const [path, mark] of inside) {
+      if (!(await this.#mayCross(path))) continue;
+      allowed.push(path);
       const crossed = files.get(path);
-      if (crossed?.inside === mark && (await stampOf(path)) === crossed.here) continue;
-      if (await this.#mayCross(path)) changed.push(path);
+      if (crossed?.inside !== mark || (await stampOf(path)) !== crossed.here) changed.push(path);
     }
     await readFilesInside(this.#at.start, changed, async (path, file) => {
       // Gone since it was listed, or never a plain file.
@@ -167,6 +176,7 @@ export class TaskFiles {
       const here = await stampOf(path);
       if (here) files.set(path, { inside: inside.get(path) as string, here });
     });
+    return allowed;
   }
 
   async #give(files: Map<string, Crossed>): Promise<void> {
@@ -287,7 +297,9 @@ export class TaskFiles {
   }
 }
 
-const isWithin = (root: string, path: string) => path.startsWith(resolve(root) + sep);
+/** A command inside can answer a listing with any text, and a path with `..` in it starts with the root and leaves it. */
+const isWithin = (root: string, path: string) =>
+  path === resolve(path) && path.startsWith(resolve(root) + sep);
 
 async function stampOf(path: string): Promise<string | undefined> {
   const found = await stat(path).catch(() => undefined);

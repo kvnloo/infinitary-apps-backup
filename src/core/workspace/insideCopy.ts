@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import {
   NO_SUCH_COMMAND,
@@ -91,11 +91,21 @@ git for-each-ref '--format=delete %(refname)' refs/infinitary/in | git update-re
 // i18n-exempt: a shell script run inside
 const SNAPSHOT = `${GIT}
 index=$PWD/.git/infinitary-out
-rm -f "$index"
+# A reading cut short leaves its locks, and nothing but a reading takes these.
+rm -f "$index" "$index.lock"
+[ ! -d .git/refs/infinitary/out ] || find .git/refs/infinitary/out -name '*.lock' -exec rm -f {} +
 [ ! -f .git/index ] || cp .git/index "$index" || exit 1
+# Exported in a shell of its own: some shells give a function's commands no variable set before its name.
+apart() ( export GIT_INDEX_FILE="$index" LC_ALL=C; git "$@" )
 # Git stages every other file when it can stage one of them in no way, such as an empty repository.
-GIT_INDEX_FILE=$index git add --ignore-errors -A >/dev/null 2>&1 || partly=1
-tree=$(GIT_INDEX_FILE=$index git write-tree) || exit 1
+said=$(apart add --ignore-errors -A 2>&1 >/dev/null) || partly=1
+tree=$(apart write-tree) || exit 1
+# It names a repository made in the copy with a slash at the end, and only warns of a folder it cannot open.
+left=$(
+  [ -z "$partly" ] || apart ls-files --others --modified --exclude-standard 2>/dev/null | grep -v '/"*$'
+  printf '%s\\n' "$said" | grep "^warning: could not open directory '.*': Permission denied$" |
+    sed "s/^[^']*'//; s/': Permission denied$//"
+)
 rm -f "$index"
 git update-ref refs/infinitary/out/tree "$tree" || exit 1
 if at=$(git rev-parse --verify --quiet 'HEAD^{commit}'); then
@@ -122,7 +132,7 @@ case $branch in refs/heads/*) ;; *) branch= ;; esac
 echo "branch $branch"
 echo "head $at"
 echo "tree $tree"
-echo "partly $partly"
+[ -z "$left" ] || printf '%s\\n' "$left" | sed 's/^/left /'
 git for-each-ref '--format=%(objectname) %(refname)' refs/heads refs/tags refs/remotes refs/infinitary
 `;
 
@@ -166,6 +176,7 @@ export async function enterInside(cwd: string, copy: InsideCopy): Promise<void> 
   const gitDir = await ownGitDir(cwd);
   const format = await git(gitDir, ["rev-parse", "--show-object-format"]);
   await scriptInside(copy.start, MAKE, [copy.path, format], await settingsText(gitDir));
+  await rm(`${mirrorIndex(cwd)}.lock`, { force: true });
   await seedMirrorIndex(cwd);
   const env = { GIT_INDEX_FILE: mirrorIndex(cwd) };
   const tree = await git(cwd, ["write-tree"], { env });
@@ -185,14 +196,23 @@ export async function enterInside(cwd: string, copy: InsideCopy): Promise<void> 
 }
 
 /** What each copy last said it holds, so that a reading with nothing new fetches nothing. */
-const brought = new Map<string, string>();
+const brought = new Map<string, { said: string; left: readonly string[] }>();
+
+/**
+ * The files and folders the last reading of a copy could not bring, by git's
+ * own names. A repository made inside the copy is not one: it comes as its commit.
+ */
+export function leftInside(id: string): readonly string[] {
+  return brought.get(id)?.left ?? [];
+}
 
 /** Makes the clone at `cwd` hold what the copy inside does: commits, saved work, edits and which branch it is on. */
 export async function bringOut(cwd: string, copy: InsideCopy): Promise<void> {
   const said = await scriptInside(copy.start, SNAPSHOT, [copy.path]);
-  if (brought.get(copy.id) === said) return;
-  const { branch, head, tree, partly } = snapshotIn(said);
-  if (partly) console.warn(`[workspace] git could not read every file of ${copy.path} inside`);
+  if (brought.get(copy.id)?.said === said) return;
+  const { branch, head, tree, left } = snapshotIn(said);
+  if (left.length)
+    console.warn(`[workspace] git inside ${copy.path} could not read ${left.join(", ")}`);
   await git(cwd, [
     ...EXT,
     "fetch",
@@ -213,13 +233,16 @@ export async function bringOut(cwd: string, copy: InsideCopy): Promise<void> {
     await git(cwd, ["symbolic-ref", "HEAD", branch]);
   } else if (head) await git(cwd, ["update-ref", "--no-deref", "HEAD", head]);
   await takeStashes(cwd);
+  // Only a reading works in the mirror, one at a time, so a lock there is one cut short's.
+  await rm(join(await ownGitDir(cwd), "index.lock"), { force: true });
+  await rm(`${mirrorIndex(cwd)}.lock`, { force: true });
   if (!(await pathExists(mirrorIndex(cwd)))) await seedMirrorIndex(cwd);
   const env = { GIT_INDEX_FILE: mirrorIndex(cwd) };
   await git(cwd, ["read-tree", "--reset", "-u", tree], { env });
   await git(cwd, ["read-tree", ...(head ? [head] : ["--empty"])]);
   // It says with its exit code that files differ from the index, as edits do.
   await git(cwd, ["update-index", "-q", "--refresh"]).catch(() => "");
-  brought.set(copy.id, said);
+  brought.set(copy.id, { said, left });
 }
 
 /** The copy's environment is gone, and what it last said with it. */
@@ -308,15 +331,20 @@ async function takeStashes(cwd: string): Promise<void> {
     await git(gitDir, ["update-ref", "--create-reflog", "-m", "stash", "refs/stash", sha]);
 }
 
-type Snapshot = { branch: string; head: string; tree: string; partly: boolean };
+type Snapshot = { branch: string; head: string; tree: string; left: string[] };
 
 /** What the copy says of itself. A command inside can change any of it, so a name or an id of another shape is refused. */
 function snapshotIn(said: string): Snapshot {
   const found =
-    /^branch (|refs\/heads\/\S+)\nhead (|[0-9a-f]{40,64})\ntree ([0-9a-f]{40,64})\npartly (1?)\n/.exec(
+    /^branch (|refs\/heads\/\S+)\nhead (|[0-9a-f]{40,64})\ntree ([0-9a-f]{40,64})\n((?:left .+\n)*)/.exec(
       said,
     );
   if (!found) throw new Error("The working copy inside does not read as a repository.");
-  const [, branch = "", head = "", tree = "", partly] = found;
-  return { branch, head, tree, partly: partly === "1" };
+  const [, branch = "", head = "", tree = "", left = ""] = found;
+  return {
+    branch,
+    head,
+    tree,
+    left: [...left.matchAll(/^left (.+)$/gm)].map(([, name = ""]) => name),
+  };
 }
