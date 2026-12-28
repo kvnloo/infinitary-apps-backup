@@ -1,5 +1,4 @@
-import { THROUGH_THE_COMMAND } from "@shared/through";
-import { askedFromTheCommand } from "../askedFromTheCommand";
+import { messageThroughNow } from "../askedFromTheCommand";
 import {
   type NamedSkill,
   namedSkillsText,
@@ -67,7 +66,8 @@ type TabLineWords = Pick<TabLine, "words" | "captainText" | "through">;
 
 /** A Crewmate tab line the captain sends now, marked when their own command sent it. */
 export function tabLineNow(words: string, captainText: string): TabLineWords {
-  return { words, captainText, ...(askedFromTheCommand() ? { through: THROUGH_THE_COMMAND } : {}) };
+  const through = messageThroughNow();
+  return { words, captainText, ...(through ? { through } : {}) };
 }
 
 /**
