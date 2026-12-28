@@ -108,7 +108,12 @@ test("a task's container and its stops end on each computer it leaves, and at it
         .toEqual([undefined, on, false, true, 1]);
       const [name = ""] = mine();
       if (left) await expect.poll(containers, { timeout: 60_000 }).not.toContain(left);
-      const mark = readInside(name, MARK);
+      // The container stands before its crewmate's first command, which writes the mark.
+      let mark = "";
+      await expect(async () => {
+        mark = readInside(name, MARK);
+        expect(mark).toMatch(/^\d+$/);
+      }).toPass({ timeout: 60_000 });
       await expect.poll(() => kept.has(mark), { timeout: 60_000 }).toBe(true);
       return { name, mark };
     };
