@@ -65,7 +65,7 @@ export class CorrectionCases {
        * A repository or a whole project a direction can be kept for, by the
        * id it is kept under and its name (`StandingDirections.scopeOf`).
        */
-      scope: (scope: string) => { id: string; name: string } | undefined;
+      scope: (scope: string) => { id: string; name: string; whole?: true } | undefined;
       /**
        * Where a save of this direction at that scope keeps it, and the
        * repositories it leaves out, by id (`StandingDirections.reachAfter`);
@@ -115,16 +115,17 @@ export class CorrectionCases {
     return {
       kind: "project",
       name: project.name,
-      // Not a repository's id: a whole project, whose name one of its repositories may share.
-      ...(this.options.project(project.id) ? {} : { whole: true }),
+      ...(project.whole ? { whole: true } : {}),
       ...(left.length ? { except: left } : {}),
     };
   }
-  /** Where an offer's Keep saves: the kept scope and the repositories it leaves out. */
+  /**
+   * Where an offer's Keep saves: the kept scope and the repositories it leaves out.
+   * `id` names a current direction its caller already read, so it is a revise.
+   */
   private keptAt(id: string | undefined, scope: string): KeptAt | undefined {
     if (scope === EVERYWHERE_SCOPE || scope === PRIVATE_SCOPE) return { scope, except: [] };
-    const op = id && this.options.direction(id) ? "revise" : "add";
-    return this.options.reachAfter({ op, ...(id ? { id } : {}), scope });
+    return this.options.reachAfter(id ? { op: "revise", id, scope } : { op: "add", scope });
   }
   private projectOf(source: CorrectionInput["source"]): string | undefined {
     const task = source.taskId

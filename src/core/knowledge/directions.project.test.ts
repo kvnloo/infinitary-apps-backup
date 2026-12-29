@@ -47,12 +47,26 @@ const FIRSTMATE: KnowledgeActor = { kind: "firstmate", origin: "agent", canCreat
 const crewOn = (repoId: string): KnowledgeActor => ({ kind: "crewmate", taskId: "t1", repoId });
 
 const NO_SELF_MERGE = "Never merge a pull request on your own; the captain merges.";
+const REWORDED = "Never merge on your own; the captain merges every pull request.";
 
 const crewReads = (knowledge: KnowledgeService, repoId: string) =>
   knowledge.directions.standing(crewOn(repoId)).map((row) => row.id);
 
 const appFollows = (knowledge: KnowledgeService, repoId: string) =>
   knowledge.directions.applying(repoId).map((row) => row.id);
+
+const revise = (
+  knowledge: KnowledgeService,
+  change: Omit<Extract<KnowledgeDirectionChange, { op: "revise" }>, "op" | "id" | "text"> & {
+    text?: string;
+  },
+) =>
+  knowledge.directions.change({
+    op: "revise",
+    id: "no-self-merge",
+    text: NO_SELF_MERGE,
+    ...change,
+  });
 
 function combineDockIntoHarbor(db: AppDatabase, projects: ProjectStore) {
   db.transaction(() => {
@@ -194,25 +208,13 @@ describe("a project's direction that leaves repositories out", () => {
     expect(knowledge.directions.standing(FIRSTMATE)).toEqual([]);
 
     knowledge.directions.change({ ...leaveOutWebsite, except: ["website", "tide"] });
-    const moved = knowledge.directions.change({
-      op: "revise",
-      id: "no-self-merge",
-      scope: WEBSITE.id,
-      text: NO_SELF_MERGE,
-      reason: "Saved for the website.",
-    });
+    const moved = revise(knowledge, { scope: WEBSITE.id, reason: "Saved for the website." });
     expect(moved.direction.except).toEqual([{ id: TIDE.id, name: "tide" }]);
     expect(crewReads(knowledge, WEBSITE.id)).toEqual(["no-self-merge"]);
     expect(crewReads(knowledge, HARBOR.id)).toEqual(["no-self-merge"]);
     expect(crewReads(knowledge, TIDE.id)).toEqual([]);
 
-    knowledge.directions.change({
-      op: "revise",
-      id: "no-self-merge",
-      scope: TIDE.id,
-      text: NO_SELF_MERGE,
-      reason: "Saved for tide.",
-    });
+    revise(knowledge, { scope: TIDE.id, reason: "Saved for tide." });
     expect(crewReads(knowledge, TIDE.id)).toEqual(["no-self-merge"]);
     expect(crewReads(knowledge, WEBSITE.id)).toEqual(["no-self-merge"]);
     const read = knowledge.directions.read({ id: "no-self-merge" });
@@ -222,35 +224,12 @@ describe("a project's direction that leaves repositories out", () => {
   it("keeps the list on a revise in the same project, clears it with null, and drops it on a move", () => {
     const { knowledge } = fixture();
     knowledge.directions.change(leaveOutWebsite);
-    knowledge.directions.change({
-      op: "revise",
-      id: "no-self-merge",
-      text: "Never merge on your own; the captain merges every pull request.",
-      reason: "Reworded.",
-    });
+    revise(knowledge, { text: REWORDED, reason: "Reworded." });
     expect(crewReads(knowledge, WEBSITE.id)).toEqual([]);
-    knowledge.directions.change({
-      op: "revise",
-      id: "no-self-merge",
-      text: NO_SELF_MERGE,
-      except: null,
-      reason: "The captain wants the website covered too.",
-    });
+    revise(knowledge, { except: null, reason: "The captain wants the website covered too." });
     expect(crewReads(knowledge, WEBSITE.id)).toEqual(["no-self-merge"]);
-    knowledge.directions.change({
-      op: "revise",
-      id: "no-self-merge",
-      text: NO_SELF_MERGE,
-      except: ["website"],
-      reason: "Back to every repository but the website.",
-    });
-    knowledge.directions.change({
-      op: "revise",
-      id: "no-self-merge",
-      scope: "DOCK",
-      text: NO_SELF_MERGE,
-      reason: "Moved to dock.",
-    });
+    revise(knowledge, { except: ["website"], reason: "Back to every repository but the website." });
+    revise(knowledge, { scope: "DOCK", reason: "Moved to dock." });
     expect(crewReads(knowledge, DOCK.id)).toEqual(["no-self-merge"]);
     expect(crewReads(knowledge, WEBSITE.id)).toEqual([]);
     const read = knowledge.directions.read({ id: "no-self-merge" });
@@ -270,12 +249,7 @@ describe("a project's direction that leaves repositories out", () => {
     const { knowledge, projects } = fixture();
     knowledge.directions.change({ ...leaveOutWebsite, except: ["website", "tide"] });
     projects.moveRepositories([TIDE.id], DOCK_PROJECT);
-    knowledge.directions.change({
-      op: "revise",
-      id: "no-self-merge",
-      text: "Never merge on your own; the captain merges every pull request.",
-      reason: "Reworded.",
-    });
+    revise(knowledge, { text: REWORDED, reason: "Reworded." });
     expect(crewReads(knowledge, WEBSITE.id)).toEqual([]);
     expect(crewReads(knowledge, HARBOR.id)).toEqual(["no-self-merge"]);
     const read = knowledge.directions.read({ id: "no-self-merge" });

@@ -109,11 +109,7 @@ async function fixture(
    */
   const cite = (change: KnowledgeDirectionChange & { from: string }) => {
     const { from, ...rest } = change;
-    const heard = heardDirection(
-      { canCreate: true, asked: [], typed: false },
-      { ...rest, from },
-      overrides,
-    );
+    const heard = heardDirection({ canCreate: true, asked: [], typed: false }, change, overrides);
     return heard.ok ? knowledge.directions.change({ ...rest, heard: heard.heard }) : heard;
   };
   seedTask(h.tasks, {
@@ -932,9 +928,7 @@ describe("independent correction offers", () => {
       await h.cases.handle({
         op: "guide",
         inputId: h.inputId,
-        affectedTaskIds: [workers.harbor, workers.website, workers.tide].flatMap((id) =>
-          id ? [id] : [],
-        ),
+        affectedTaskIds: Object.values(workers),
       }),
     ).toEqual({ status: "complete", told: [workers.harbor, workers.tide] });
   });

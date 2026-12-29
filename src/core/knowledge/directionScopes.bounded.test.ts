@@ -187,20 +187,10 @@ describe("who reads each direction scope, and which count as a yes", () => {
     const QUAY = { id: "repo-quay", name: "quay" };
     const PIER = { id: "repo-pier", name: "pier" };
     const BUOY = { id: "repo-buoy", name: "buoy", key: "BUOY" };
-    seedProject(db, { ...PORT, path: "/projects/port", addedAt: 1 });
-    seedProject(db, {
-      ...QUAY,
-      path: "/projects/quay",
-      project: repoProjectId(PORT.id),
-      addedAt: 2,
-    });
-    seedProject(db, {
-      ...PIER,
-      path: "/projects/pier",
-      project: repoProjectId(PORT.id),
-      addedAt: 3,
-    });
-    seedProject(db, { ...BUOY, path: "/projects/buoy", addedAt: 4 });
+    for (const [at, repo] of [PORT, QUAY, PIER, BUOY].entries()) {
+      const grouped = repo === QUAY || repo === PIER ? { project: repoProjectId(PORT.id) } : {};
+      seedProject(db, { ...repo, path: `/projects/${repo.name}`, addedAt: at + 1, ...grouped });
+    }
     const store = new ProjectStore(db);
     const repos = new RepoRegistry(db, "/projects");
     const knowledge = new KnowledgeService({
