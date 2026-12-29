@@ -21,6 +21,9 @@ so it never keeps the task from moving, resting or closing.
 
 The task's `infinitary-load-axi` command uses the existing task command channel ([AXI commands](axi-commands.md)).
 A bare invocation reads only that task's declared runs, with each run's command and folder ("Cancelling a run").
+A running entry includes `commit` when Git can read `HEAD` in the command’s folder as the wrapper collects admission.
+Later changes to `HEAD` do not change the entry, and a run without a readable commit starts without the field.
+The commit identifies the checkout at start; it does not pin the files or account for uncommitted edits.
 `infinitary-load-axi run --processors <number> --memory-mib <number> -- <program> [arguments]` declares positive processor equivalents and memory in MiB, then waits for admission.
 The launcher runs `resources/axi-bin/infinitary-load-run` in `/bin/bash` where there is one and otherwise in the bash on the search path, as on NixOS, and answers `NO_BASH` without starting anything when there is none.
 The bare listing reads commands and folders through that wrapper in the same bash, and with no bash it answers with the app's listing alone, without commands and folders.
