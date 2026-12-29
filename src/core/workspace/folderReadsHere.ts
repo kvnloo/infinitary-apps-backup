@@ -105,19 +105,27 @@ async function linkTarget(
   }
 }
 
-export const READS_HERE = {
+type Reads = {
+  "child-folders": { args: [dir: string]; answer: string[] };
+  "path-kind": { args: [path: string]; answer: "folder" | "other" | "none" };
+  text: { args: [path: string]; answer: string | undefined };
+  "inside-file": { args: [root: string, path: string]; answer: InsideFile };
+  "inside-folder": { args: [root: string, path: string]; answer: InsideFolder };
+};
+
+export type FolderReadKind = keyof Reads;
+export type FolderReadArgs<K extends FolderReadKind> = Reads[K]["args"];
+export type FolderReadAnswer<K extends FolderReadKind> = Reads[K]["answer"];
+
+export const READS_HERE: {
+  [K in FolderReadKind]: (...args: FolderReadArgs<K>) => Promise<FolderReadAnswer<K>>;
+} = {
   "child-folders": childFolders,
   "path-kind": pathKind,
   text,
   "inside-file": insideFile,
   "inside-folder": insideFolder,
 };
-
-export type FolderReadKind = keyof typeof READS_HERE;
-export type FolderReadArgs<K extends FolderReadKind> = Parameters<(typeof READS_HERE)[K]>;
-export type FolderReadAnswer<K extends FolderReadKind> = Awaited<
-  ReturnType<(typeof READS_HERE)[K]>
->;
 
 /** What each read answers when nothing could be read, as its own failure does. */
 export const UNREAD: { [K in FolderReadKind]: FolderReadAnswer<K> } = {
@@ -136,7 +144,6 @@ export function readHere<K extends FolderReadKind>(
   kind: K,
   ...args: FolderReadArgs<K>
 ): Promise<FolderReadAnswer<K>> {
-  return (READS_HERE[kind] as (...args: FolderReadArgs<K>) => Promise<FolderReadAnswer<K>>)(
-    ...args,
-  );
+  const read: (...args: FolderReadArgs<K>) => Promise<FolderReadAnswer<K>> = READS_HERE[kind];
+  return read(...args);
 }
