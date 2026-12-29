@@ -152955,6 +152955,26 @@
         ]
       }
     },
+    "inf:settings:home-figure:get": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "on": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "on"
+        ]
+      }
+    },
     "inf:settings:current": {
       "effect": "read",
       "reach": "views",
