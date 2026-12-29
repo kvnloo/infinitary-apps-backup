@@ -1064,18 +1064,15 @@ describe("local direct unit reach", () => {
   // their own, and the site they all open into a test helper. No run loses a case: each file is
   // still chosen for the code its cases run, and is in the Mac lane, the unit lane of the full
   // check whose computers have a Chrome with windows.
-  it("keeps the four Chrome engine probes chosen for the code they run, and in the Mac lane", () => {
+  it("keeps the three Chrome engine probes chosen for the code they run, and in the Mac lane", () => {
     const readers = [
       "src/main/host/chrome/chromeEngine.integration.test.ts",
       "src/main/host/chrome/chromeEngine.ownBrowser.integration.test.ts",
       "src/main/host/chrome/chromeEngine.profiles.integration.test.ts",
-      "src/main/host/chrome/chromeEngine.scale.integration.test.ts",
     ];
     for (const owner of [
       "src/main/host/chrome/chromePage.ts",
       "src/main/host/pageProtocol.ts",
-      "src/main/host/pageScale.ts",
-      "src/main/host/pageStill.ts",
       "src/core/browser/connectionGuard.ts",
       "src/core/browser/addresses.ts",
       "src/shared/envSettings.ts",

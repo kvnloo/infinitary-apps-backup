@@ -1,6 +1,6 @@
 import type { ProtocolState } from "./pageProtocol";
-import { pointerArrives } from "./pointerArrival";
 import { type LayoutMetrics, pixelsPerPoint } from "./pageScale";
+import { pointerArrives } from "./pointerArrival";
 import type { SessionSend } from "./taskBrowserFrames";
 import type { ProtocolSend } from "./wheelScroll";
 
