@@ -137,7 +137,7 @@ private fun OrderMenu(order: PhoneCommunityPage.Choices, choose: (String) -> Uni
             Icon(PhoneIcons.chevronDown, contentDescription = null, tint = palette.accent, modifier = Modifier.size(16.dp))
         }
         DropdownMenu(open, onDismissRequest = { open = false }, containerColor = palette.panel, modifier = Modifier.semantics { testTagsAsResourceId = true }) {
-            for (choice in order.choices) DropdownMenuItem(
+            for (choice in order.choices.drop(1)) DropdownMenuItem(
                 text = { Text(choice.label, style = PhoneFonts.callout, color = if (choice.value == order.value) palette.accent else palette.text) },
                 onClick = { open = false; choose(choice.value) },
                 modifier = Modifier.testTag("community-order-${choice.value}").semantics { selected = choice.value == order.value },

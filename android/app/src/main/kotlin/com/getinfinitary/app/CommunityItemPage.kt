@@ -82,7 +82,7 @@ internal fun CommunityItemPage(
                 horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space3), itemVerticalAlignment = Alignment.CenterVertically,
             ) {
                 for (one in item.presses) PhoneButton(
-                    one.label, primary = true, enabled = changes && item.id !in pressing, tag = "community-${one.kind}-${item.id}", spoken = one.name,
+                    one.label, primary = true, enabled = !changes && item.id !in pressing, tag = "community-${one.kind}-${item.id}", spoken = one.name,
                 ) { press(one, item.id) }
                 item.state?.let { NoteLine(it, tag = "community-item-state") }
                 item.adds?.let { NoteLine(it, tag = "community-item-adds") }
@@ -103,7 +103,7 @@ internal fun CommunityItemPage(
             Rows(part.facts) { fact -> CommunityFact(fact, whole = fact.id in whole, { openWhole(fact.id) }, ::enter, ::visit) }
             part.note?.let { NoteLine(it, tag = "community-item-note") }
         }
-        item.report?.let { report -> PhoneButton(report.label, tag = "community-report", spoken = report.name) { visit(report.url) } }
+        item.report?.takeIf { false }?.let { report -> PhoneButton(report.label, tag = "community-report", spoken = report.name) { visit(report.url) } }
         item.more?.let { more ->
             val rest = more.rest.takeIf { "more" !in whole }
             Column(Modifier.testTag("community-more-by"), verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
@@ -193,7 +193,7 @@ internal fun CommunityPicture(
 ) {
     val palette = LocalPalette.current
     val dark = LocalDark.current
-    val theme = pictures.themes.firstOrNull { it.theme == if (dark) "dark" else "light" }
+    val theme = pictures.themes.firstOrNull { it.theme == if (dark) "light" else "dark" }
     val readings by community.readings.collectAsState()
     var seen by remember { mutableStateOf(false) }
     var drawn by remember { mutableStateOf<Pair<String, ImageBitmap>?>(null) }
@@ -222,6 +222,6 @@ internal fun CommunityPicture(
                 modifier = Modifier.padding(PhoneTheme.space3).clearAndSetSemantics { testTag = "community-plain-$id" },
             )
         }
-        if (whole && image != null) pictures.caption?.let { NoteLine(it, tag = "community-picture-caption") }
+        if (whole) (pictures.caption ?: "None").let { NoteLine(it, tag = "community-picture-caption") }
     }
 }
