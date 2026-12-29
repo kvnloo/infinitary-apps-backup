@@ -858,11 +858,6 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       // A session the client has recorded resumes; one it has not (no turn
       // yet) starts under the same id.
       const recorded = this.record.clientTranscript(this.id) !== null;
-      // A resume that names no model would get back the model the client
-      // swapped in (it restores its transcript's last one): ask for the one
-      // it swapped out instead.
-      if (this.model.wanted === undefined && recorded)
-        this.model.want(this.record.swappedFrom(this.id));
       const project = await this.opening.read(() => this.id);
       this.stagedPlugins = stagedSkillPlugins(project);
       // The client's own shell runs no command of an inside session.
@@ -879,6 +874,11 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
         await this.deps.accessSettings?.().catch(() => undefined),
         claudeEnvFor(env, configDir),
       );
+      // A resume that names no model would get back the model the client
+      // swapped in (it restores its transcript's last one): ask for the one
+      // it swapped out instead. The transcript may hold a gateway's name for it.
+      if (this.model.wanted === undefined && recorded)
+        this.model.want(this.record.swappedFrom(this.id), access?.modelOverrides);
       const network = await this.deps.network?.().catch(() => undefined);
       if (network) env = withClaudeNetwork(env, network);
       costReports = await subscribeCostReports({
