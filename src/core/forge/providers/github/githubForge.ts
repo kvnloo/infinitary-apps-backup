@@ -1120,8 +1120,10 @@ export class GitHubForge implements Forge {
     const headRepo = pull.head.repo?.full_name;
     const readiness = readinessOf(pull);
     const open = pull.state === "open" && !merged;
-    // A clean pull request needs this extra read only for the card. That
-    // reading must never turn a clean result into a review hold.
+    // A pull request blocked by rules, or behind and about to be updated,
+    // can still be held for review. Read a draft to learn who readying asks.
+    // Conflicts and undecided mergeability skip the extra read unless the
+    // caller asks for recipients. Clean pulls opt in for display only.
     const displayOnly = readiness === "clean" && !!options?.approvalCommits && !options.recipients;
     const read =
       open &&
