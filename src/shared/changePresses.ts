@@ -115,6 +115,10 @@ export const CHANGE_PRESSES: { [C in ViewInvokeChannel]?: PressClass<C> } = {
     shows: "nothing",
     why: "An open: the task's browser says whether it takes the page",
   },
+  "inf:decisions:custom": {
+    shows: "working",
+    why: "Only the home knows whether it saved the connection change",
+  },
 };
 
 /**
