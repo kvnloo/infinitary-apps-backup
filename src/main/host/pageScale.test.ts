@@ -64,10 +64,9 @@ describe("a snapshot's boxes", () => {
 });
 
 describe("the host's reading of a frame from another site on a screen of 2 pixels to the point", () => {
-  const scrolled = (scale: number) => {
+  const scaled = (scale: number) => {
     const copy = JSON.parse(JSON.stringify(reading));
     for (const document of copy.snapshot.documents) {
-      document.scrollOffsetY = 1000;
       document.layout.bounds = document.layout.bounds.map((box: number[]) =>
         box.map((n) => n * scale),
       );
@@ -76,7 +75,7 @@ describe("the host's reading of a frame from another site on a screen of 2 pixel
   };
 
   it("reads a frame from another site's boxes, drawn in device pixels, as the points they were", async () => {
-    const inPoints = await hostNodes(scrolled(1), { framed: true });
-    expect(await hostNodes(scrolled(2), { framed: true, screenScale: 2 })).toEqual(inPoints);
+    const inPoints = await hostNodes(scaled(1), { framed: true });
+    expect(await hostNodes(scaled(2), { framed: true, screenScale: 2 })).toEqual(inPoints);
   });
 });

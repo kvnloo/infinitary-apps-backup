@@ -1253,7 +1253,7 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
             sessionId,
           );
           // A frame from another site is laid out at the screen's scale, so its
-          // boxes are in device pixels; this change converts them to points.
+          // boxes are in device pixels, so they are turned into points.
           const snapshot =
             sessionId && state.screenScale
               ? boxesInPoints(

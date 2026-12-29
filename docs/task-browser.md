@@ -324,7 +324,7 @@ A screenshot and a still of that page are taken at the reciprocal of the screen'
 and the picture stream is sized by its own limit, the page's size,
 so every picture still holds one pixel per point.
 A snapshot's boxes of a frame from another site, which Chrome draws in device pixels, are turned back into points before they are read (`boxesInPoints`).
-This change leaves the built-in engine pinned to one.
+The built-in engine stays pinned to one.
 
 The browser finds the frame under a click itself, except on a page drawn offscreen ("The page itself"), where it leaves every pointer input in the page's own document.
 There the host finds the frame and sends the input on that frame's own session, at the same place inside the frame (`inputThroughFrames`, `src/main/host/offscreenInput.ts`).

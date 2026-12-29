@@ -2,14 +2,6 @@ import type { ProtocolState } from "./pageProtocol";
 import type { ProtocolSend } from "./wheelScroll";
 
 /**
- * How a page is laid out against the screen's pixel scale. The page's size is
- * set at one pixel per point, or at the screen's own scale where
- * `state.screenScale` says so, since Chrome lays a frame from another site out
- * at the screen's scale whatever the override says and refuses the override on
- * the frame's own session (docs/task-browser.md, "Frames").
- */
-
-/**
  * The page is laid out at its own size whatever shows it, at one pixel per
  * point, or at the screen's own scale where `state.screenScale` says so.
  * A page pinned to 1 on a 2x screen reads a frame from another site at twice
