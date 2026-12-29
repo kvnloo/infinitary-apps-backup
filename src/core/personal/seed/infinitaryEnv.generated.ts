@@ -1686,6 +1686,7 @@ declare module "@infinitary/contracts" {
     | "show-in-dock"
     | "show-whats-new"
     | "side-by-side-views"
+    | "home-figure"
     | "start-at-login"
     | "summary-point"
     | "theme"
