@@ -40,7 +40,7 @@ import { ForgeAuthRequiredError, OrganizationBlocksError } from "../workspace/fo
 import { taskRemoteName } from "../workspace/git";
 import { type TaskBranchStem, taskBranchStem } from "../workspace/taskBranches";
 import type { DispatchBase, WorktreeAcquisition } from "../workspace/workspaceService";
-import { briefCarriesPictures, type CrewBrief } from "./crewBrief";
+import { briefPictureNeeds, type CrewBrief } from "./crewBrief";
 import type { CrewCore } from "./crewCore";
 import type { TaskRuntime } from "./crewRuntime";
 import { CrewTurn } from "./crewTurn";
@@ -853,6 +853,7 @@ export class CrewStarts {
         taskId,
         spec.attachments ?? [],
         spec.messageFiles ?? [],
+        session.modelRef() ?? routedModel,
       );
       // The brief names each source's work, and one can have closed since this start began.
       await sourcesPutAway(this.core, taskId);
@@ -887,7 +888,9 @@ export class CrewStarts {
           const rowId = this.core.options.inbox.enqueue(
             taskId,
             pictures.riding.length > 0
-              ? withAttachmentsKept(briefText(minted), pictures.riding)
+              ? withAttachmentsKept(briefText(minted), pictures.riding, 0, 0, {
+                  frames: pictures.frames,
+                })
               : briefText(minted),
           );
           this.core.options.inbox.markDelivered([rowId]);
@@ -1366,8 +1369,8 @@ export class CrewStarts {
       // Nor for one whose source's work is still on its way home.
       if (heldForSourceHome(this.core, taskId, record, ignoreAsk)) return;
       const repo = record.repoId ? this.core.options.repos.get(record.repoId) : undefined;
-      // The captain's pictures its brief will carry: a model that takes text only is skipped.
-      const images = briefCarriesPictures(
+      // The captain's pictures and video frames its brief will carry.
+      const needs = await briefPictureNeeds(
         this.core.options.tasks,
         taskId,
         shape,
@@ -1383,7 +1386,7 @@ export class CrewStarts {
               shape,
               {
                 ignoreAsk,
-                images,
+                ...needs,
                 captainStart: this.captainStarts.has(taskId),
                 anyway:
                   options.anyway === true ||
@@ -1493,7 +1496,7 @@ export class CrewStarts {
       const routed =
         selected?.routed ??
         (ready
-          ? await this.core.placement.routeTask(taskId, record.prompt, shape, target, { images })
+          ? await this.core.placement.routeTask(taskId, record.prompt, shape, target, needs)
           : undefined);
       // From here to the claim nothing waits; a quit that came meanwhile starts nothing.
       if (this.core.disposed()) return;
