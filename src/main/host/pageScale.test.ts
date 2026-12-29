@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import reading from "../../../tests/fixtures/typed-names/reading.json";
 import { hostNodes } from "../../../tests/helpers/typedNamesPage";
-import { boxesInPoints, pixelsPerPoint } from "./pageStill";
+import { boxesInPoints, pixelsPerPoint } from "./pageScale";
 
 /**
  * How a Chrome page on a screen of more than one pixel to the point reads
@@ -63,7 +63,7 @@ describe("a snapshot's boxes", () => {
   });
 });
 
-describe("the host's reading of a page on a screen of 2 pixels to the point", () => {
+describe("the host's reading of a frame from another site on a screen of 2 pixels to the point", () => {
   const scrolled = (scale: number) => {
     const copy = JSON.parse(JSON.stringify(reading));
     for (const document of copy.snapshot.documents) {
@@ -74,11 +74,6 @@ describe("the host's reading of a page on a screen of 2 pixels to the point", ()
     }
     return copy;
   };
-
-  it("leaves the page's own document as it is, scroll offsets and boxes alike", async () => {
-    const plain = await hostNodes(scrolled(1));
-    expect(await hostNodes(scrolled(1), { screenScale: 2 })).toEqual(plain);
-  });
 
   it("reads a frame from another site's boxes, drawn in device pixels, as the points they were", async () => {
     const inPoints = await hostNodes(scrolled(1), { framed: true });

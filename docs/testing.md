@@ -126,6 +126,7 @@ Record the version, selection reasons, files or parts, required platforms or dev
   What the Chrome engine and its connection guard import,
   `src/main/host/pageDocument.ts`,
   `src/main/host/pageProtocol.ts`,
+  `src/main/host/pageScale.ts`,
   `src/main/host/pageStill.ts`,
   `src/core/browser/addresses.ts`,
   `src/core/browser/destinations.ts` and `src/shared/envSettings.ts`,

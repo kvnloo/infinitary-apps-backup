@@ -33,14 +33,8 @@ import { TASK_BROWSER_PASTE_MAX } from "@shared/taskBrowser";
 import { furnishDocument, guardDocument, prepareDocument } from "./pageDocument";
 import { focusedField } from "./pageField";
 import { answerScript, type Holding, holdPage, newHolding } from "./pageHold";
-import {
-  boxesInPoints,
-  inputsBesideStill,
-  type LayoutMetrics,
-  pixelsPerPoint,
-  takeStill,
-  WATCH_QUALITY,
-} from "./pageStill";
+import { boxesInPoints, type LayoutMetrics, layOut, pixelsPerPoint } from "./pageScale";
+import { inputsBesideStill, takeStill, WATCH_QUALITY } from "./pageStill";
 import { cropPng } from "./pngCrop";
 import { POINTER_BUTTONS } from "./pointerArrival";
 import { PageFrames, type SessionSend } from "./taskBrowserFrames";
@@ -790,28 +784,6 @@ export async function prepareProtocolPage(
 }
 
 /**
- * The page is laid out at its own size whatever shows it, at one pixel per
- * point, or at the screen's own scale where `state.screenScale` says so.
- * Chrome lays a frame from another site out at the screen's scale whatever
- * the override says, and refuses the override on the frame's own session, so
- * a page pinned to 1 on a 2x screen reads such a frame at twice its width and
- * a click on it lands on the page behind. A scale of 0 keeps the screen's, so
- * a screenshot and a still are taken at the reciprocal of `pixelsPerPoint`
- * and a frame from another site's snapshot boxes are read back in points
- * (`boxesInPoints`), while the page's own document stays in device pixels, with its scroll offsets. The
- * watched stream and the stream's pictures on Windows and Linux are sized by
- * the stream's own limit, which `screencast` sets to the page's size.
- */
-export function layOut(send: ProtocolSend, state: ProtocolState): Promise<unknown> {
-  return send("Emulation.setDeviceMetricsOverride", {
-    width: state.size.width,
-    height: state.size.height,
-    deviceScaleFactor: state.screenScale ? 0 : 1,
-    mobile: false,
-  });
-}
-
-/**
  * Ask for the page's picture stream. A stream asked for while a new
  * document commits may be lost with the old one, so a watched page asks
  * again once its document is in. A still starts it at its own end.
@@ -1281,8 +1253,7 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
             sessionId,
           );
           // A frame from another site is laid out at the screen's scale, so its
-          // boxes are in device pixels. The page's own document is left in device
-          // pixels, since its boxes and its scroll offsets share that unit.
+          // boxes are in device pixels; this change converts them to points.
           const snapshot =
             sessionId && state.screenScale
               ? boxesInPoints(

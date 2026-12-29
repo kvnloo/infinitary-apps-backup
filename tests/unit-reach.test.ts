@@ -1074,6 +1074,7 @@ describe("local direct unit reach", () => {
     for (const owner of [
       "src/main/host/chrome/chromePage.ts",
       "src/main/host/pageProtocol.ts",
+      "src/main/host/pageScale.ts",
       "src/main/host/pageStill.ts",
       "src/core/browser/connectionGuard.ts",
       "src/core/browser/addresses.ts",
