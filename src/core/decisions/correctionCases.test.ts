@@ -76,7 +76,8 @@ async function fixture(
     now: () => 1_000,
     project: (id: string) => projects.find((p) => p.id === id),
     scope: (scope: string) => knowledge.directions.scopeOf(scope),
-    reachAfter: (change: { id?: string; scope: string }) => knowledge.directions.reachAfter(change),
+    reachAfter: (change: { op: "add" | "revise"; id?: string; scope: string }) =>
+      knowledge.directions.reachAfter(change),
     newDirectionId: () => knowledge.directions.newId(),
     direction: (id: string) => {
       const read = knowledge.directions.read({ id: id.replace(/^d:/, "") });
@@ -198,6 +199,7 @@ async function wholeProjectOffer() {
   }
   const kept = h.knowledge.directions.change({
     op: "add",
+    id: "harbor-replies",
     scope: "HAR",
     except: ["website"],
     text: "Never merge on your own.",
@@ -892,6 +894,24 @@ describe("independent correction offers", () => {
       reason: "The captain kept the displayed wording.",
       from: offer.cardId,
     };
+    // An add names a new direction by its id as written, so a start of the
+    // kept one's id is no revise of it: it would save a second rule for every
+    // repository, a broader yes than the Keep gave.
+    expect(
+      h.cite({
+        op: "add",
+        id: "harbor-r",
+        scope: "HAR",
+        text: offer.text,
+        reason: "The captain kept the displayed wording.",
+        from: offer.cardId,
+      }),
+    ).toMatchObject({ ok: false });
+    expect(
+      h.knowledge.directions
+        .standing({ kind: "firstmate", origin: "agent", canCreate: false })
+        .map((row) => row.id),
+    ).toEqual(["harbor-replies"]);
     expect(h.cite({ ...revise, except: null })).toMatchObject({
       ok: false,
       text: expect.stringContaining(

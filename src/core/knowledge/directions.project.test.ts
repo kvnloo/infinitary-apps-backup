@@ -79,8 +79,8 @@ describe("a direction for a whole project", () => {
       text: "Use Careful review for any change to stored data.",
       reason: "The captain asked.",
     });
+    // Saves in one millisecond list by id, so their order is no fact of this test.
     for (const repo of [HARBOR, WEBSITE, TIDE])
-      // Saves in one millisecond list by id, so their order is no fact of this test.
       expect(crewReads(knowledge, repo.id).sort()).toEqual(["careful", "no-self-merge"]);
     expect(crewReads(knowledge, DOCK.id)).toEqual([]);
     expect(appFollows(knowledge, DOCK.id)).toEqual([]);

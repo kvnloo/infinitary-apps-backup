@@ -1,6 +1,6 @@
 import { formatList } from "./i18n/format";
 import * as m from "./i18n/messages.generated";
-import { type Said, said } from "./i18n/said";
+import { type Said, said, saidList, saidPart } from "./i18n/said";
 
 /**
  * Where a kept rule applies, as the Keep card names it: a project by its
@@ -144,9 +144,21 @@ export function keptProjectDirection(project: string | undefined, text: string):
 export function keptDirectionSaid(reach: KeepReach | undefined, text: string): Said {
   if (reach?.kind === "everywhere") return said("correctionKeptEverywhere", { text });
   if (reach?.kind === "first-mate") return said("correctionKeptFirstMate", { text });
-  return reach?.name
-    ? said("correctionKept", { project: reachName(reach), text })
-    : said("correctionKeptHere", { text });
+  if (!reach?.name) return said("correctionKeptHere", { text });
+  // The reach is saved as its parts, names as they are, so the record words
+  // a whole project and what it leaves out in its reader's language.
+  const project = reach.whole
+    ? saidPart("knowledgeWholeProjectName", { project: reach.name })
+    : reach.name;
+  const repository = (name: string) => saidPart("correctionKeptRepository", { repository: name });
+  const [first, ...rest] = reach.except ?? [];
+  return first === undefined
+    ? said("correctionKept", { project, text })
+    : said("correctionKeptExcept", {
+        project,
+        repositories: saidList([repository(first), ...rest.map(repository)]),
+        text,
+      });
 }
 
 /** The kept confirmation at the reach the captain's Keep saved. */

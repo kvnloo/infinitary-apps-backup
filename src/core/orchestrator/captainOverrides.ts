@@ -170,6 +170,7 @@ function directionRefused(why: string): { ok: false; text: string } {
 export function heardDirection(
   turn: { canCreate: boolean; asked: readonly string[]; typed: boolean; spoken?: true },
   change: DirectionCitation & {
+    op?: string;
     id?: string;
     text?: string;
     scope?: string;
@@ -718,7 +719,12 @@ export class CaptainOverrides {
     cited: string,
     taskRef: string | undefined,
     id: string | undefined,
-    saved: { text?: string; scope?: string; except?: readonly string[] | null } = {},
+    saved: {
+      op?: string;
+      text?: string;
+      scope?: string;
+      except?: readonly string[] | null;
+    } = {},
   ): { ok: true; heard: KnowledgeDirectionHeard } | { ok: false; text: string } {
     if (cited === CREWMATE_TAB_VIA || cited === STANDING_WORDS_FROM) {
       if (!taskRef) return directionRefused(DIRECTION_WHY.taskNeeded(cited));
@@ -739,7 +745,10 @@ export class CaptainOverrides {
       return { ok: true, heard: { from: "standing", task: handle } };
     }
     // A start of a direction's id names it as the change itself will (`StandingDirections.resolveId`).
-    const resolved = id ? this.options.knowledge?.directions.resolveId(id) : undefined;
+    // An add's id is a new one, taken as written, as the change itself takes
+    // it (`StandingDirections.target`): a start of another's id names nothing.
+    const resolved =
+      id && saved.op !== "add" ? this.options.knowledge?.directions.resolveId(id) : undefined;
     const whole = resolved?.ok ? resolved.id : id;
     const card = this.host.cards.get(cited) ?? this.host.cards.stored(cited);
     if (!card) return directionRefused(DIRECTION_WHY.noCard(cited));
@@ -780,6 +789,7 @@ export class CaptainOverrides {
       // that would clear or change them is a broader yes than the click gave.
       const reach = this.host.cards.keepReach(card.id, words.actionId) ?? null;
       const after = this.options.knowledge?.directions.reachAfter({
+        op: saved.op ?? "revise",
         ...(whole ? { id: whole } : {}),
         ...(saved.scope !== undefined ? { scope: saved.scope } : {}),
         ...(saved.except !== undefined ? { except: saved.except } : {}),

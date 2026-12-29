@@ -72,6 +72,7 @@ export class CorrectionCases {
        * undefined for a reach the save would refuse.
        */
       reachAfter: (change: {
+        op: "add" | "revise";
         id?: string;
         scope: string;
       }) => { scope: string; except: string[] } | undefined;
@@ -122,7 +123,8 @@ export class CorrectionCases {
   /** Where an offer's Keep saves: the kept scope and the repositories it leaves out. */
   private keptAt(id: string | undefined, scope: string): KeptAt | undefined {
     if (scope === EVERYWHERE_SCOPE || scope === PRIVATE_SCOPE) return { scope, except: [] };
-    return this.options.reachAfter({ ...(id ? { id } : {}), scope });
+    const op = id && this.options.direction(id) ? "revise" : "add";
+    return this.options.reachAfter({ op, ...(id ? { id } : {}), scope });
   }
   private projectOf(source: CorrectionInput["source"]): string | undefined {
     const task = source.taskId

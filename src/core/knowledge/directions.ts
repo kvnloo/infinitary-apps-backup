@@ -308,17 +308,7 @@ export class StandingDirections {
   change(change: KnowledgeDirectionChange): KnowledgeDirectionChanged {
     const store = this.handle.open();
     const rows = store.directions();
-    const cited = change.id?.trim().replace(/^d:/, "");
-    let id = cited ?? this.freshId(rows);
-    if (change.op !== "add" && cited !== undefined) {
-      const named = matchId(rows, cited);
-      if (!named.ok) refuse(named.text);
-      else id = named.id;
-    }
-    const previous = rows.find((row) => row.id === id);
-    if (change.op === "add" && previous)
-      refuse("This direction already exists; revise it instead.");
-    if (change.op !== "add" && !previous) refuse(missingDirection(id));
+    const { id, previous } = this.target(rows, change);
     if (
       previous &&
       change.op !== "add" &&
@@ -326,10 +316,7 @@ export class StandingDirections {
       change.expectedRevision !== previous.revision
     )
       refuse(`d:${id} is at revision ${previous.revision} now; read it again before changing it.`);
-    const scope =
-      change.op === "retire" || (change.op === "revise" && change.scope === undefined)
-        ? (previous?.scope ?? PRIVATE_SCOPE)
-        : this.scope(change.scope ?? PRIVATE_SCOPE);
+    const scope = this.scopeAfter(change, previous);
     // The first mate widens a direction to every crewmate only on the
     // captain's own words or click (#395's approved plan), while an add's
     // scope stays its own judgment: the change must carry where they were heard.
@@ -454,31 +441,61 @@ export class StandingDirections {
   }
 
   /**
-   * Where an add or revise would keep its direction, as `change` would save
-   * it: the scope by its kept id and the repositories it would leave out,
+   * Where a change would keep its direction, as `change` would save it,
+   * naming the direction as `change` does (`target`): the scope by its kept id and the repositories it would leave out,
    * by id in their project's order (#1480). Undefined when `change` would
    * refuse that reach. A correction's Keep binds to this, so the captain's
    * click hears a save only at the reach its card showed.
    */
   reachAfter(change: {
+    op: string;
     id?: string;
     scope?: string;
     except?: readonly string[] | null;
   }): { scope: string; except: string[] } | undefined {
-    const rows = this.handle.open().directions();
-    const cited = change.id?.trim().replace(/^d:/, "");
-    const named = cited ? matchId(rows, cited) : undefined;
-    const previous = named?.ok ? rows.find((row) => row.id === named.id) : undefined;
     try {
-      const scope =
-        change.scope === undefined && previous
-          ? previous.scope
-          : this.scope(change.scope ?? PRIVATE_SCOPE);
-      const except = this.except(previous?.id ?? cited ?? "", change, scope, previous);
+      const { id, previous } = this.target(this.handle.open().directions(), change);
+      const scope = this.scopeAfter(change, previous);
+      const except =
+        change.op === "retire" ? previous?.except : this.except(id, change, scope, previous);
       return { scope, except: except ?? [] };
     } catch {
       return undefined;
     }
+  }
+
+  /** Where a change keeps its direction: a retire, or a revise naming none, where it is. */
+  private scopeAfter(
+    change: { op?: string; scope?: string },
+    previous: DirectionRow | undefined,
+  ): string {
+    return change.op === "retire" || (change.op === "revise" && change.scope === undefined)
+      ? (previous?.scope ?? PRIVATE_SCOPE)
+      : this.scope(change.scope ?? PRIVATE_SCOPE);
+  }
+
+  /**
+   * The direction a change names and its current row, as `change` and
+   * `reachAfter` both read it: an add's id is a new one, taken as written
+   * (a start of an existing id names nothing), and any other change's id
+   * names the direction it is or starts (`matchId`). Refuses as `change` does.
+   */
+  private target<Row extends DirectionRow>(
+    rows: readonly Row[],
+    change: { op?: string; id?: string },
+  ): { id: string; previous: Row | undefined } {
+    const cited = change.id?.trim().replace(/^d:/, "");
+    let id = cited ?? this.freshId(rows);
+    if (change.op !== "add" && cited !== undefined) {
+      const named = matchId(rows, cited);
+      if (!named.ok) refuse(named.text);
+      else id = named.id;
+    }
+    const previous = rows.find((row) => row.id === id);
+    if (change.op === "add" && previous)
+      refuse("This direction already exists; revise it instead.");
+    if (change.op !== "add" && !previous) refuse(missingDirection(id));
+    return { id, previous };
   }
 
   /** The scope as kept: a project named by its task key is kept by its id. */
