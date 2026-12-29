@@ -60,7 +60,10 @@ Neither holds the close's answer (`docs/task-record.md`, "After the close answer
    A stop handed on from another task keeps that task's branches.
    A task's branches stay on the computer whose endpoint they were pushed through: a stop that runs on another computer gets a key for none of them there.
    The task's keeps follow the stops: a merged or answered close leaves each job running, and any other close runs each keep's remove once, in the job's kept folder (see "A job the captain asked to keep").
-2. Every program still in a process group one of the task's shell commands led ends, wherever it works now, as at a let-go (see "When a waiting crewmate's client lets go"), except a machine other work may share ("A shared machine") and what runs in a group that goes on with a handed stop ("A task carried on by another").
+2. Every program still in a process group one of the task's shell commands led ends,
+   wherever it works now,
+   as at a let-go (see "When a waiting crewmate's client lets go"),
+   except a machine other work may share ("A shared machine") and what runs in a group that goes on with a handed stop ("A task carried on by another").
    The home keeps a closed task's groups until its sweep takes them (`ShellGroups.take`), since the sweep begins after the record closes.
 3. The app lists the programs that hold a file open under the working copy or the temporary folder,
    or work in one of them:
@@ -87,7 +90,9 @@ such as Docker Desktop's or Colima's:
 ending it stops every container in it,
 whichever task or person runs them.
 Such a machine holds a task's folder from the moment a container or guest mounts it, however it was started, so holding the folder says nothing about whose machine it is.
-A machine a crewmate's command started can also stay in that command's process group, as `podman machine start` leaves its machine on a Mac, so the same rule holds for every program in a command's group (`endShellLeftovers`).
+A machine a crewmate's command started can also stay in that command's process group,
+as `podman machine start` leaves its machine on a Mac,
+so the same rule holds for every program in a command's group (`endShellLeftovers`).
 `src/core/placed/sharedRuntimes.ts` decides, from two facts the system lists:
 
 - **What it is.**
@@ -222,7 +227,12 @@ and it is refused for a job whose remove did not fail.
 
 A task closed as carried on by a successor (`carriedOnClose`), or as the earlier attempt of a stronger-model retry, hands its stops and keeps to that task, after the successor's own, and runs none of them: what it registered belongs to the work that goes on (`openSuccessor`).
 A handed keep keeps its kept folder, and the successor's own close decides it.
-A process group whose command registered a handed stop goes on with it (`ShellGroups.handOn`): the close leaves what runs in it, and the group is the successor's from then on, marked with the stop's id there, so the successor's own let-go keeps it while that stop stays registered and its close runs the stop, then ends what is left in it.
+A process group whose command registered a handed stop goes on with it (`ShellGroups.handOn`):
+the close leaves what runs in it,
+and the group is the successor's from then on,
+marked with the stop's id there,
+so the successor's own let-go keeps it while that stop stays registered and its close runs the stop,
+then ends what is left in it.
 A stop registered inside a container is not handed on: it runs there as that container goes with this close.
 Its working copy and temporary folder still go, so the programs holding them are ended as at any other close, here and on a computer that runs work (the captain's answer on the review of INF-3447's piece 1).
 A successor that is already closed would never run them, so they run at this close instead; one that closes later, even before it started, runs them at its own close.
