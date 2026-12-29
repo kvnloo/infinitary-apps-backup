@@ -448,10 +448,7 @@ export class PlacedSession implements ModelSession {
     if (this.disposed || !this.link.inReach()) return;
     await this.link
       .order("inf:session:detach", [{ orderId: `detach:${randomUUID()}`, task: this.link.task }])
-      .then(
-        (answer) => this.heardLetGo(answer),
-        () => undefined,
-      );
+      .catch(() => undefined);
   }
 
   /**
@@ -789,7 +786,7 @@ export class PlacedSession implements ModelSession {
     return this.link
       .order("inf:session:detach", [{ orderId: `detach:${randomUUID()}`, task: this.link.task }])
       .then(
-        (answer) => this.heardLetGo(answer),
+        () => undefined,
         () => undefined,
       );
   }

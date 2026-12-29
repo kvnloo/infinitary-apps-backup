@@ -1278,9 +1278,9 @@ export const workOrders = {
    * Lets go of the live client at an idle boundary; the next prompt
    * reattaches. `idle` lets go only while nothing of the conversation runs,
    * its client's own background work included, and `letGo` answers whether
-   * no client runs for it now (`idle-let-go.md`). Once a client went, what its
-   * commands left running ends there, and `leftovers` reports it, which the
-   * home writes on the task's timeline (`let-go-leftovers.md`).
+   * no client runs for it now (`idle-let-go.md`). Once an idle form's client
+   * went, what its commands left running ends there, and `leftovers` reports
+   * it, which the home writes on the task's timeline (`let-go-leftovers.md`).
    */
   "inf:session:detach": {
     effect: "change",
