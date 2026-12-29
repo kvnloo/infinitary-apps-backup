@@ -190,6 +190,11 @@ import Observation
     /// heard at the welcome or in a look push; nil until heard. A device that has not chosen its own starts from it,
     /// once (`PhoneCrewGrouping`); this device's choice is never sent to the computer.
     public private(set) var crewGrouping: String?
+    /// Whether the computer's Home draws the first mate's figure (`home-figure`, docs/ios.md, "Hiding the first mate's
+    /// figure"), as heard at the welcome or in a look push; nil until heard. A device that has not chosen starts from
+    /// it, once (`PhoneHomeFigure`).
+    public private(set) var homeFigure: Bool?
+    @ObservationIgnored private var homeSharesFigure = false
     /// The captain's Private sites list (`inf:browser:private-sites`), read at each welcome and kept by its push: a card's
     /// body and its thread open plain http to a name it covers (`PhoneLinkedWords.opens`). Empty before it is heard and
     /// against a computer that does not answer it, so plain http opens only to loopback names.
@@ -753,6 +758,15 @@ import Observation
         }
     }
 
+    private func readHomeFigure() {
+        guard homeSharesFigure, contact == "in-reach" else { return }
+        Task { [weak self] in
+            guard let value = try? await self?.request(.homeFigure, as: PhoneJSON.self), let self, self.homeSharesFigure,
+                  case .bool(let drawn) = value["on"] else { return }
+            self.homeFigure = drawn
+        }
+    }
+
     /// Whether this welcome's list was read; a replay brings its missed pushes, so only a reload reads it again.
     @ObservationIgnored var sitesRead = false
 
@@ -1057,7 +1071,7 @@ import Observation
                         PhoneContract.cardAnswerSkipped, PhoneContract.cardDrafts, PhoneContract.reviewModelMenu, PhoneContract.settingsCurrent,
                         PhoneContract.choiceAttachments, PhoneContract.cardAnsweredByCrewmate, PhoneContract.catchUpShown,
                         PhoneContract.removalNotice,
-                        PhoneContract.crewGrouping, PhoneContract.crewGroupingNone, PhoneContract.themeLooks, PhoneContract.automationSeveralTimes, PhoneContract.sentPictures,
+                        PhoneContract.crewGrouping, PhoneContract.crewGroupingNone, PhoneContract.homeFigure, PhoneContract.themeLooks, PhoneContract.automationSeveralTimes, PhoneContract.sentPictures,
                         PhoneContract.sentFiles, PhoneContract.planStepsInBody, PhoneContract.projectFileRules,
                         PhoneContract.integrationUseOn,
                         PhoneContract.cardLabelFacts, PhoneContract.pastCardFiles, PhoneContract.crewmateTranscriptTails,
@@ -1256,6 +1270,8 @@ import Observation
             homePreviewsRule = homeChanges.contains(PhoneContract.automationPreviewRule)
             homeSharesLists = homeChanges.contains(PhoneContract.communityLists)
             if !homeGroupsCrew { crewGrouping = nil }
+            homeSharesFigure = homeChanges.contains(PhoneContract.homeFigure)
+            if !homeSharesFigure { homeFigure = nil }
             homeWorksOutOwnThemes = homeChanges.contains(PhoneContract.ownThemesWorked)
             homeTakesPushes = homeChanges.contains(PhoneContract.phonePush)
             homeTakesReports = homeChanges.contains(PhoneContract.outputReport)
@@ -1406,6 +1422,10 @@ import Observation
                let look = (frame["payload"] as? [String: Any])?["appearance"] as? [String: Any] {
                 crewGrouping = look["crewGrouping"] as? String ?? "computer"
             }
+            if homeSharesFigure, frame["channel"] as? String == "inf:shell:preferences",
+               let look = (frame["payload"] as? [String: Any])?["appearance"] as? [String: Any] {
+                homeFigure = look["homeFigure"] as? Bool ?? true
+            }
             // Saving, changing or removing an own theme changes the look; a replay ends in the welcome's own read.
             if !replayed, homeWorksOutOwnThemes, frame["channel"] as? String == "inf:shell:preferences" {
                 Task { [weak self] in try? await self?.readOwnThemes() }
@@ -1530,7 +1550,7 @@ import Observation
         if reached { reachRoute() }
         contact = "in-reach"
         if missed { missed = false; returns += 1 }
-        if reached { reaches += 1; followers.welcome(); onSecretsChanged?(); wakeReachWaiters(); handUsage(); giveAddress(); onReached?(); readDrafts(); readCrewGrouping(); readPrivateSites()
+        if reached { reaches += 1; followers.welcome(); onSecretsChanged?(); wakeReachWaiters(); handUsage(); giveAddress(); onReached?(); readDrafts(); readCrewGrouping(); readHomeFigure(); readPrivateSites()
             if resyncOnReach { resyncOnReach = false; onPanelResync?(); for page in readPages.values { page.resync() } }
             conversationReadable = true; readStrip()
             if let id = openOnReach { openOnReach = nil; openCard(id) }
