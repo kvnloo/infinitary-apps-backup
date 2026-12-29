@@ -609,9 +609,11 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
         const batched = changes.delivery === "queue-pr" && current?.delivery !== "queue-pr";
         if (batched && changes.origin === undefined)
           await services.batches.refuseSquashOnly(repoId);
-        return await saveFollowingFolder(services, repoId, changes, () =>
+        const configured = await saveFollowingFolder(services, repoId, changes, () =>
           configureWithAccount(services, before, repoId, changes),
         );
+        if (configured.leaveMerges) services.supervisor.leaveMergesProject(configured);
+        return configured;
       } catch (caught) {
         const text = caught instanceof Error ? caught.message : String(caught);
         services.broadcastEvent({

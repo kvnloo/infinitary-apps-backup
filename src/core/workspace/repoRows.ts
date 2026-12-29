@@ -51,6 +51,7 @@ export type Row = HostRow & {
   runs_in?: string | null;
   file_settings_json?: string | null;
   review_gate_json?: string | null;
+  leave_merges?: number | null;
   working_branch?: string | null;
 };
 
@@ -58,7 +59,7 @@ export type Row = HostRow & {
 // `typeof` reads that from the row's header, where `IS NOT NULL` loads the whole text first.
 // i18n-exempt: a database statement's columns, read by no person
 export const ROW_COLUMNS =
-  "id, name, path, setup_kind, kind, origin, forge_kind, forge_host, delivery, autonomy, rigor, runs_on, placement_requirements_json, scope, contribution_json, typeof(batch_json) = 'text' AS batched, batch_asks_json, no_checks_json, batch_gap_minutes, contributor_disclosure, file_settings_json, review_gate_json, decision_cards, merge_notes, runs_in, working_branch, forge_account";
+  "id, name, path, setup_kind, kind, origin, forge_kind, forge_host, delivery, autonomy, rigor, runs_on, placement_requirements_json, scope, contribution_json, typeof(batch_json) = 'text' AS batched, batch_asks_json, no_checks_json, batch_gap_minutes, contributor_disclosure, file_settings_json, review_gate_json, leave_merges, decision_cards, merge_notes, runs_in, working_branch, forge_account";
 
 export function fromRow(row: Row, batch: { batch?: BatchRecord }): RepoView {
   const contribution = row.contribution_json ? JSON.parse(row.contribution_json) : null;
@@ -94,6 +95,7 @@ export function fromRow(row: Row, batch: { batch?: BatchRecord }): RepoView {
       ? { contributorDisclosure: row.contributor_disclosure }
       : {}),
     ...(row.review_gate_json ? reviewGateOf(row.review_gate_json) : {}),
+    ...(row.leave_merges === 1 ? { leaveMerges: true } : {}),
     decisionCards: decisionCardsOf(row.decision_cards),
     mergeNotes: row.merge_notes !== 0,
     runsIn: row.runs_in ?? null,

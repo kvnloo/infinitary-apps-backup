@@ -15,6 +15,7 @@ import { migration as taskSearchIndexStep } from "./migration-steps/task-search-
 import { migration as placeQuestionsStep } from "./migration-steps/place-questions";
 import { migration as projectRunsInStep } from "./migration-steps/project-runs-in";
 import { migration as cardLinkPreviewStep } from "./migration-steps/card-link-preview";
+import { migration as leaveMergesStep } from "./migration-steps/leave-merges";
 
 export const MIGRATION_STEPS: readonly Migration[] = [
   cardRowEndingsStep,
@@ -32,4 +33,5 @@ export const MIGRATION_STEPS: readonly Migration[] = [
   placeQuestionsStep,
   projectRunsInStep,
   cardLinkPreviewStep,
+  leaveMergesStep,
 ];

@@ -5,11 +5,8 @@ import { changeNumberLabel, forgeOf, GITHUB_COM } from "@shared/forge";
 import { pullIsTheirs } from "@shared/forgeAccounts";
 import { changePageUrl } from "@shared/forgeKinds";
 import { fixedHoldWords, overridePasses } from "@shared/holds";
-import type {
-  AbsentChecksDeclaration,
-  AuthorCarefulRecord,
-  MergeReview,
-} from "@shared/mergeReview";
+import type { AbsentChecksDeclaration, AuthorCarefulRecord, MergeReview } from "@shared/mergeReview";
+import { LEAVE_MERGES_REFUSAL, leavesMerges } from "@shared/repos";
 import { resolvedWorkBranch } from "@shared/workingBranch";
 import { NEVER_SENT_AGAIN } from "@shared/writeAsk";
 import { appTool } from "../axi/appToolWords";
@@ -389,6 +386,11 @@ export class MergeReviews {
    */
   async reviewGate(taskId: string, reviewId: string): Promise<string | undefined> {
     const record = this.options.tasks.get(taskId);
+    const reviewRepoId =
+      record?.delivery?.mergeReviews?.find((item) => item.id === reviewId)?.repoId ??
+      record?.repoId;
+    if (leavesMerges(reviewRepoId ? this.options.repos.get(reviewRepoId) : undefined))
+      return LEAVE_MERGES_REFUSAL;
     if (
       taskContributesUpstream(
         record,
@@ -423,6 +425,11 @@ export class MergeReviews {
    */
   async mergeReview(taskId: string, reviewId: string, guard?: MergeGuard): Promise<PrOutcome> {
     const record = this.options.tasks.get(taskId);
+    const reviewRepoId =
+      record?.delivery?.mergeReviews?.find((item) => item.id === reviewId)?.repoId ??
+      record?.repoId;
+    if (leavesMerges(reviewRepoId ? this.options.repos.get(reviewRepoId) : undefined))
+      return { ok: false, text: LEAVE_MERGES_REFUSAL };
     if (
       taskContributesUpstream(
         record,
