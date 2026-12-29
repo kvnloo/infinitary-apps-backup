@@ -33,7 +33,8 @@ import { claudeConfigFile, defaultClaudeConfigDir } from "./claudeQuota";
  * settings only these two keys, the custom headers a gateway asks for
  * (`ANTHROPIC_CUSTOM_HEADERS`, such as a team id) and, beside an address,
  * the gateway's own model names (`modelOverrides`) reach a session
- * (`accessSettings`), in the client's environment (`carriedAccess`). The
+ * (`accessSettings`): the names as a flag setting in a private file, the
+ * rest in the client's environment (`carriedAccess`). The
  * only other parts of that file read are a company's usage reporting setup,
  * which the app's receiver passes on (`claudeReporting.ts`), the Amazon
  * Bedrock address, region and profile the Bedrock sign-in starts from
