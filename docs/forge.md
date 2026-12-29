@@ -787,7 +787,15 @@ A GitLab project's direct-pr task delivers the way a GitHub one does: the crewma
   - a later pipeline on the same ref for the same head stands for that ref, the way a rerun does on GitHub, and every earlier one there is set aside, so a pipeline a person cancelled and ran again at that head holds nothing once the new one passes; pipelines on different refs all count;
   - only a pipeline GitLab counts toward its ref's status (its `ci_sources`: one started by a push, a person, the API, a trigger, a schedule or a merge request) stands for its ref or is set aside there; a child pipeline, a Web IDE pipeline or a security or on-demand scan pipeline counts beside it, whichever ran later;
   - a reading opens at most six merged-result commits, newest first; a merged-results or merge-train pipeline of the merge request left unopened past them, not set aside, might be the head's, so it marks the reading incomplete; pipelines that need no such read - on the head, for an earlier head on the branch or the merge request's head ref, or set aside - never do, however many the merge request has run;
-  - each counted pipeline is one check and each of its jobs another; pagination limits mark the reading incomplete rather than inventing a pending check;
+  - each counted pipeline is one check and each of its jobs another,
+    its trigger jobs included,
+    and the jobs of the child pipelines they start,
+    labelled `trigger › job` and carrying their own pipeline as the run,
+    three levels deep;
+    a deeper child,
+    or one in a project the account cannot read,
+    marks the reading incomplete,
+    and pagination limits mark the reading incomplete rather than inventing a pending check;
   - a running, created, pending, scheduled or waiting job or pipeline is `pending`; a failed one is `failure`, a cancelled one `cancelled`, a skipped one `skipped`;
   - a manual job a person must start, and a pipeline GitLab marks `manual`, carries `manual`: it waits to be started, and holds the change as GitLab refuses to merge a blocked pipeline when pipelines must succeed, with nothing running for a wake (INF-4552);
   - a manual job the project marks optional reads `skipped`, because GitLab leaves it out of the pipeline's status;

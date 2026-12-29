@@ -56,7 +56,10 @@ import { GitLabWorkflows } from "./workflows";
  *   them marks the reading incomplete, while pipelines needing no such read
  *   - on the head, on the branch or the request's head ref, or set aside -
  *   never do, however many are listed;
- * - each counted pipeline is one check, and each of its jobs another: a
+ * - each counted pipeline is one check, and each of its jobs another, its
+ *   trigger jobs included, with the jobs of the child pipelines they start
+ *   (labelled `trigger › job`, three levels deep; deeper ones, and a child in
+ *   a project the account cannot read, mark the reading incomplete): a
  *   running, created or scheduled one is pending; a manual job a person
  *   must start, and a pipeline it blocks, is held as waiting to be started
  *   (`manual`), never a pass, as GitLab refuses to merge a blocked pipeline
@@ -140,6 +143,9 @@ type JobJson = {
 type BridgeJson = JobJson & {
   downstream_pipeline?: { id: number; project_id?: number } | null;
 };
+
+/** A job or trigger job read for a check: its label, and the pipeline it belongs to. */
+type PipelineJob = JobJson & { label: string; run: number };
 
 /** GitLab's page size for a list read that names no `per_page`. */
 const GITLAB_DEFAULT_PER_PAGE = 20;
@@ -1000,13 +1006,13 @@ export class GitLabForge implements Forge {
       },
     ];
     const read = await this.pipelineJobs(pipeline, 0);
-    for (const job of read.jobs) {
+    for (const { run, ...job } of read.jobs) {
       const check = {
         ...jobCheck(job),
         ...checkTimes(job.started_at, job.finished_at),
         ...queuedOf(job),
         ...(job.name !== job.label ? { name: job.label } : {}),
-        run: pipeline.id,
+        run,
         event: pipeline.source,
         ref: pipeline.ref,
       };
@@ -1019,22 +1025,26 @@ export class GitLabForge implements Forge {
    * A pipeline's jobs, its trigger jobs included: GitLab lists those apart,
    * so a failed one, or a failed job in the child pipeline it started, would
    * otherwise leave the pipeline reading as passing. A child's jobs are
-   * labelled by the trigger job that started them.
+   * labelled by the trigger job that started them and carry their own
+   * pipeline's id as `run`, the pipeline a job's log is read from. A child in
+   * a project the account cannot read leaves its trigger's own check and
+   * marks the reading incomplete.
    */
   private async pipelineJobs(
     pipeline: { id: number; project_id?: number },
     depth: number,
     prefix = "",
-  ): Promise<{ jobs: (JobJson & { label: string })[]; complete: boolean }> {
+  ): Promise<{ jobs: PipelineJob[]; complete: boolean }> {
     const project = this.pipelineProject(pipeline);
-    const jobs: (JobJson & { label: string })[] = [];
+    const jobs: PipelineJob[] = [];
     let complete = false;
     for (let page = 1; page <= MAX_JOB_PAGES && !complete; page++) {
       const listed = await this.read(
         `${project}/pipelines/${pipeline.id}/jobs?per_page=100&page=${page}`,
       );
       if (!Array.isArray(listed)) throw unreadable(this.place, `pipeline #${pipeline.id}'s jobs`);
-      for (const job of listed as JobJson[]) jobs.push({ ...job, label: `${prefix}${job.name}` });
+      for (const job of listed as JobJson[])
+        jobs.push({ ...job, label: `${prefix}${job.name}`, run: pipeline.id });
       complete = listed.length < 100;
     }
     for (let page = 1; page <= MAX_JOB_PAGES; page++) {
@@ -1046,16 +1056,24 @@ export class GitLabForge implements Forge {
         throw unreadable(this.place, `pipeline #${pipeline.id}'s triggers`);
       for (const bridge of listed as BridgeJson[]) {
         const label = `${prefix}${bridge.name}`;
-        jobs.push({ ...bridge, label });
+        jobs.push({ ...bridge, label, run: pipeline.id });
         const child = bridge.downstream_pipeline;
         if (!child) continue;
         if (depth + 1 >= MAX_CHILD_PIPELINE_DEPTH) {
           complete = false;
           continue;
         }
-        const below = await this.pipelineJobs(child, depth + 1, `${label} › `);
-        jobs.push(...below.jobs);
-        complete &&= below.complete;
+        try {
+          const below = await this.pipelineJobs(child, depth + 1, `${label} › `);
+          jobs.push(...below.jobs);
+          complete &&= below.complete;
+        } catch (caught) {
+          const unreachable =
+            caught instanceof ForgeError &&
+            ["not-found", "permission", "refused"].includes(caught.failure);
+          if (!unreachable) throw caught;
+          complete = false;
+        }
       }
       if (listed.length < 100) return { jobs, complete };
     }
