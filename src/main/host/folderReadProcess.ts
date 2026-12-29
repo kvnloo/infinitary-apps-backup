@@ -3,6 +3,7 @@ import type { HostChildProcess, HostChildSpawner } from "@core/host";
 import { hostEnv } from "@core/hostEnv";
 import { readFoldersApart } from "@core/workspace/folderReads";
 import { utilityProcess } from "electron";
+import { stopsWithoutWaiting } from "./stopWithoutWaiting";
 
 /**
  * The app's folder reads run in a utility process from now on
@@ -17,12 +18,17 @@ export function readFoldersInUtilityProcess(mainDir: string): void {
 function folderReadSpawner(entryPath: string): HostChildSpawner {
   return {
     spawn: (): HostChildProcess => {
-      const child = utilityProcess.fork(entryPath, [], {
-        // i18n-exempt: System process name, not app interface text.
-        serviceName: "Infinitary Folder Reads",
-        stdio: "ignore",
-        env: hostEnv(),
-      });
+      // A grace of 0: it only reads, so nothing is left half done, and the app's exit runs no
+      // timer to send a later SIGKILL.
+      const child = stopsWithoutWaiting(
+        utilityProcess.fork(entryPath, [], {
+          // i18n-exempt: System process name, not app interface text.
+          serviceName: "Infinitary Folder Reads",
+          stdio: "ignore",
+          env: hostEnv(),
+        }),
+        0,
+      );
       let exited = false;
       const exitListeners: ((code: number | null) => void)[] = [];
       child.once("exit", (code) => {
@@ -40,16 +46,8 @@ function folderReadSpawner(entryPath: string): HostChildSpawner {
         onExit: (listener) => {
           exitListeners.push(listener);
         },
-        // SIGKILL at once: it only reads, so nothing is left half done, and Electron's own kill()
-        // waits on the main thread for a process macOS holds (./stopWithoutWaiting.ts).
         kill: () => {
-          const pid = child.pid;
-          if (exited || pid === undefined) return;
-          try {
-            process.kill(pid, "SIGKILL");
-          } catch {
-            // ESRCH: it exited between the pid read and the signal.
-          }
+          if (!exited) child.kill();
         },
       };
     },
