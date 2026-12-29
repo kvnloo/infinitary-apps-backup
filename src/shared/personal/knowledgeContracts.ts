@@ -47,9 +47,17 @@ export type PanelKnowledgeCollection = {
   directions?: number;
 };
 
+/** A whole project of several repositories with directions kept for the project itself. */
+export type PanelKnowledgeWholeProject = { scope: string; name: string; directions: number };
+
 /** `knowledge.collections`: the private collection first, then each project's by name. */
 export type PanelKnowledgeCollections =
-  | { state: "ready"; collections: PanelKnowledgeCollection[] }
+  | {
+      state: "ready";
+      collections: PanelKnowledgeCollection[];
+      /** Whole projects with directions kept for them, by name; absent from an older app. */
+      projects?: PanelKnowledgeWholeProject[];
+    }
   | PanelKnowledgeUnavailable;
 
 export type PanelKnowledgeGraphConcept = {

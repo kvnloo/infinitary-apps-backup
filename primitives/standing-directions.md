@@ -187,7 +187,12 @@ Directions are instructions to weigh with the work, not data to search: they nev
   revisions and the browser's filter.
 - [`../tests/e2e/knowledge-project-directions.spec.ts`](../tests/e2e/knowledge-project-directions.spec.ts):
   the first mate saves a direction for a project by its task key leaving one repository out,
-  and the browser and its next context name what it leaves out.
+  the browser and its next context name what it leaves out,
+  and of two crewmates started in the project only the one outside the left-out repository is served it.
+- [`../src/core/knowledge/directionScopes.bounded.test.ts`](../src/core/knowledge/directionScopes.bounded.test.ts):
+  who reads each scope and which count as a yes,
+  a whole project's with none,
+  one or two repositories left out included.
 - [`../src/core/orchestrator/directionsUntilTask.test.ts`](../src/core/orchestrator/directionsUntilTask.test.ts): a direction kept until a task is done is retired at a build's merge or a waiting task's done close with a timeline line, at the next start for a close while away, and stands with one wake to the first mate for every other close of every task kind; an unknown or closed task is refused.
 - [`../src/core/orchestrator/captainOverrides.direction.test.ts`](../src/core/orchestrator/captainOverrides.direction.test.ts): an override citing a heard direction, the ones refused, its end on a revision, a retirement and the next start, and which override stands.
 - [`../tests/e2e/knowledge-gate.spec.ts`](../tests/e2e/knowledge-gate.spec.ts): unreadable directions pause new work without replacing the collection.

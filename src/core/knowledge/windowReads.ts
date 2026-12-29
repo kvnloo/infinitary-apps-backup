@@ -17,6 +17,7 @@ import {
   type KnowledgeStanding,
   type KnowledgeTaskUse,
   type KnowledgeUses,
+  type KnowledgeWholeProject,
 } from "@shared/knowledge";
 import type {
   KnowledgeConceptsArgs,
@@ -78,8 +79,33 @@ export class KnowledgeWindow {
             directionListedUnder(row, collection.scope, this.handle.deps.projects),
           ).length,
         })),
+        projects: this.wholeProjects(directions),
       };
     });
+  }
+
+  /**
+   * The whole projects that directions are kept for (#1480), by name, each
+   * with how many: what the Directions filter offers beside each repository,
+   * and where Settings -> Integrations' line for one lands.
+   */
+  private wholeProjects(directions: readonly { scope: string }[]): KnowledgeWholeProject[] {
+    const projects = this.handle.deps.projects;
+    const found = new Map<string, KnowledgeWholeProject>();
+    for (const row of directions) {
+      if (projects.get(row.scope)) continue;
+      const group = projects.group?.(row.scope);
+      if (!group) continue;
+      const seen = found.get(group.id);
+      found.set(group.id, {
+        scope: group.id,
+        name: group.name,
+        directions: (seen?.directions ?? 0) + 1,
+      });
+    }
+    return [...found.values()].sort(
+      (a, b) => a.name.localeCompare(b.name) || (a.scope < b.scope ? -1 : 1),
+    );
   }
 
   /**

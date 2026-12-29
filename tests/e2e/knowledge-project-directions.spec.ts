@@ -6,15 +6,19 @@ import { captainTurn, renderWake } from "../../src/core/orchestrator/wakes";
 import { openDatabase } from "../../src/core/storage/db";
 import { repoProjectId } from "../../src/core/storage/projectStore";
 import * as panelWords from "../../src/panels/knowledge/messages.generated";
+import * as appWords from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
 import { waitForFirstmateIdle } from "./crew";
-import { browserCard, inspector, KNOWLEDGE_PANEL, row, tab } from "./knowledgeBrowser";
+import { seedGitHubSignIn, startGitHubStub } from "./githubStub";
+import { browser, browserCard, inspector, KNOWLEDGE_PANEL, row, tab } from "./knowledgeBrowser";
 import { askFirstmate } from "./lastTurn";
 import { launchApp } from "./launch";
+import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { panelHeaderButton } from "./panelCards";
 import { seedProject } from "./projectSeed";
-import { latestContext, served } from "./providerRequest";
-import { pressKey } from "./windowKeys";
+import { isTaskRequest, latestContext, providerMessages, served } from "./providerRequest";
+import { settingsSection } from "./settings";
+import { pressKey, runFromSearch } from "./windowKeys";
 
 /**
  * Issue #1480: someone grouped several repositories into one project and
@@ -22,6 +26,9 @@ import { pressKey } from "./windowKeys";
  * the project by its task key, leaving the website out, through the same
  * app action every direction change takes; the browser names the project
  * and the repository left out, and the first mate's next context reads it.
+ * Settings' line for the project opens its own directions, and of two
+ * crewmates the captain then starts, only the one outside the left-out
+ * repository is served the rule (the maintainer's review of #1480).
  */
 
 const HARBOR = { id: "repo-harbor", name: "harbor", key: "HAR" };
@@ -34,6 +41,8 @@ const HARBOR_PROJECT = repoProjectId(HARBOR.id);
 const ASK = "In the harbor project, never merge on your own, except in the website.";
 // e2e-typed-words: the rule the scripted first mate keeps; it only shares a phrase with the product's
 const RULE = "Never merge a pull request on your own; the captain merges.";
+// e2e-typed-words: the title of the work the captain commissions in one repository
+const crewTitle = (repo: string) => `Check the release notes in ${repo}`;
 
 function gitRepo(dir: string): string {
   mkdirSync(dir, { recursive: true });
@@ -62,8 +71,11 @@ test("a direction for a whole project leaves the chosen repository out", async (
       ...(repo === WEBSITE || repo === TIDE ? { project: HARBOR_PROJECT } : {}),
     });
   db.close();
+  // Settings lists the directions that let a write go under a connected GitHub.
+  seedGitHubSignIn(userDataDir);
+  const github = await startGitHubStub();
 
-  const app = await launchApp({ userDataDir, withMockProvider: true });
+  const app = await launchApp({ userDataDir, withMockProvider: true, env: github.env });
   try {
     await waitForFirstmateIdle(app.page);
     if (!app.mockProvider) throw new Error("This journey needs its scripted provider");
@@ -132,7 +144,56 @@ test("a direction for a whole project leaves the chosen repository out", async (
     await pressKey(row(app.page, id), "Enter");
     await expect(inspector(app.page)).toContainText(named);
     await expect(browserCard(app.page)).toBeVisible();
+
+    // Settings -> Integrations lists the heard direction as a yes under the
+    // project, and Show lands on the project's own directions.
+    await runFromSearch(app.app, app.page, "settings.integrations");
+    const settings = settingsSection(app.page, "integrations");
+    await pressKey(settings.locator('[data-integration-toggle="github"]'), "Enter");
+    const line = settings.locator(`[data-integration-direction-yes="${HARBOR_PROJECT}"]`);
+    await expect(line).toContainText(
+      appWords.settingsIntegrationsDirectionYesProject({ project: HARBOR.name }),
+    );
+    await pressKey(
+      line.getByRole("button", { name: appWords.settingsIntegrationsDirectionYesOpen() }),
+      "Enter",
+    );
+    await expect(browser(app.page).locator("[data-knowledge-scope-select]")).toHaveValue(
+      HARBOR_PROJECT,
+      { timeout: 30_000 },
+    );
+    await expect(browser(app.page).locator("[data-knowledge-row]")).toHaveCount(1);
+    await expect(row(app.page, id)).toBeVisible();
+
+    // A crewmate started in the left-out website is never served the rule; one
+    // started in tide, which the project's direction reaches, is.
+    for (const repo of [WEBSITE, TIDE]) {
+      await askFirstmate(app.page, `${SPAWN_PROMPT_MARKER} ${crewTitle(repo.name)}`);
+    }
+    const briefOf = async (repo: { id: string; name: string }) => {
+      let body = "";
+      await expect
+        .poll(
+          () => {
+            body =
+              app.mockProvider
+                ?.requestBodies()
+                .find((one) => isTaskRequest(one, crewTitle(repo.name))) ?? "";
+            return body !== "";
+          },
+          { timeout: 60_000 },
+        )
+        .toBe(true);
+      const board = await app.page.evaluate(() => window.infinitary.tasks.board());
+      expect(board.tasks.find((task) => task.title === crewTitle(repo.name))?.repo?.name).toBe(
+        repo.name,
+      );
+      return providerMessages(body)[0]?.text ?? "";
+    };
+    expect(await briefOf(TIDE)).toContain(RULE);
+    expect(await briefOf(WEBSITE)).not.toContain(RULE);
   } finally {
     await app.close();
+    await github.close();
   }
 });

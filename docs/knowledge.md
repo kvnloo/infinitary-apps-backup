@@ -80,12 +80,21 @@ their crewmates are never served it,
 the app's own direction-following for them (`StandingDirections.applying`) skips it,
 and the first mate reads it with the left-out repositories named.
 A list naming a repository outside the project,
+the repository the direction is saved for,
 one on Everywhere or First mate only,
 and one leaving every repository out are refused,
 saving nothing;
-a revise without `except` keeps the list, less any repository that has left the project, while the direction stays in the same project,
+a revise without `except` keeps the list, less any repository that has left the project and the repository it is now saved for, while the direction stays in the same project,
 and `except: null` clears it.
-The browser lists a project's direction under each of its repositories it reaches.
+The browser lists a project's direction under each of its repositories it reaches,
+and its Directions filter offers each whole project that directions are kept for,
+listing the project's own ones,
+where Settings,
+Integrations' line for that project lands.
+New wording a correction offers for a kept direction keeps its reach,
+a whole project's included,
+and its guidance reaches running work in every repository the direction reaches,
+never in one it leaves out.
 A development practice the captain states for a project, such as how its tests, style, structure or commits work, is never a direction: it is how that project works, so the first mate has a crewmate write it into the project's own `AGENTS.md`, or the `CLAUDE.md` it keeps instead.
 How the first mate runs a project's work, such as who merges, when work starts and which models it uses, stays a direction.
 

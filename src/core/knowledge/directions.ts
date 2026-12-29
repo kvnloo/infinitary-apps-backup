@@ -440,6 +440,18 @@ export class StandingDirections {
     );
   }
 
+  /**
+   * A repository's or a whole project's scope as a direction keeps it, by id
+   * and name: a project named by its task key answers its id. None for a
+   * reserved scope or a removed project or repository.
+   */
+  scopeOf(scope: string): { id: string; name: string } | undefined {
+    if (scope === PRIVATE_SCOPE || scope === EVERYWHERE_SCOPE || !this.known(scope))
+      return undefined;
+    const id = this.scope(scope);
+    return { id, name: this.scopeName(id) };
+  }
+
   /** The scope as kept: a project named by its task key is kept by its id. */
   private scope(scope: string): string {
     if (!this.known(scope)) refuse("This project is not available.");
@@ -450,9 +462,11 @@ export class StandingDirections {
    * The repositories a revision leaves out, by id, in their project's order
    * (#1480). A revise that names none keeps the current list, less any
    * repository no longer in the project, while the direction stays in the
-   * same project; null or an empty list clears it.
-   * A list that names a repository outside the project, sits on a reserved
-   * scope or leaves every repository out is refused, saving nothing.
+   * same project, less the repository the direction is now saved for; null
+   * or an empty list clears it.
+   * A list that names a repository outside the project or the repository
+   * the direction is saved for, sits on a reserved scope or leaves every
+   * repository out is refused, saving nothing.
    */
   private except(
     id: string,
@@ -469,7 +483,9 @@ export class StandingDirections {
       // crews of the others still left out.
       const before = this.members(previous.scope);
       const stays = previous.scope === scope || before?.some((repo) => members.includes(repo));
-      const still = kept.filter((repo) => members.includes(repo));
+      // A revise onto one of the left-out repositories takes it off the list:
+      // a direction saved for a repository always reaches that repository.
+      const still = kept.filter((repo) => members.includes(repo) && repo !== scope);
       return stays && still.length ? still : undefined;
     }
     if (change.except === null || change.except.length === 0) return undefined;
@@ -489,6 +505,11 @@ export class StandingDirections {
         // i18n-exempt: a refusal served to the first mate, which stays English
         refuse(
           `d:${id}: "${asked}" is not a repository of ${this.scopeName(scope)}. except takes its repositories by id or name: ${members.map((repo) => `${named(repo)} (${repo})`).join(", ")}. Nothing was saved.`,
+        );
+      if (found === scope)
+        // i18n-exempt: a refusal served to the first mate, which stays English
+        refuse(
+          `d:${id}: the direction is saved for ${named(found)} itself, so it cannot leave ${named(found)} out. To reach the rest of its project but not ${named(found)}, save it for the project by its task key or id with except ["${named(found)}"]; or drop ${named(found)} from except. Nothing was saved.`,
         );
       left.add(found);
     }
@@ -586,8 +607,9 @@ export class StandingDirections {
 
 /**
  * Whether the browser's project filter, and its count, list a direction
- * under a scope: one saved for that very scope, or for the project holding
- * that repository unless it leaves the repository out (#1480).
+ * under a scope: one saved for that very scope, for a whole project under
+ * that project's id, or for the project holding that repository unless it
+ * leaves the repository out (#1480).
  */
 export function directionListedUnder(
   row: { scope: string; except?: readonly string[] },
@@ -596,7 +618,9 @@ export function directionListedUnder(
 ): boolean {
   if (row.scope === scope) return true;
   if (row.except?.includes(scope) || projects.get(row.scope)) return false;
-  return Boolean(projects.group?.(row.scope)?.repositories.includes(scope));
+  const group = projects.group?.(row.scope);
+  // A whole project's own direction, followed into the project it was combined into.
+  return group?.id === scope || Boolean(group?.repositories.includes(scope));
 }
 
 /** Standing directions travel whole, independently of a topical lookup. */

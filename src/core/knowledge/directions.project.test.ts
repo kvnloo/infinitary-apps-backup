@@ -180,6 +180,43 @@ describe("a project's direction that leaves repositories out", () => {
     expect(knowledge.directions.standing(FIRSTMATE)).toEqual([]);
   });
 
+  // Maintainer review of #1480: a direction never leaves out the repository
+  // it is saved for, which would read "website, except website".
+  it("refuses leaving out the repository it is saved for, and a revise onto a left-out repository takes it off the list", () => {
+    const { knowledge } = fixture();
+    expect(() =>
+      knowledge.directions.change({ ...leaveOutWebsite, scope: WEBSITE.id, except: ["website"] }),
+    ).toThrow(
+      'd:no-self-merge: the direction is saved for website itself, so it cannot leave website out. To reach the rest of its project but not website, save it for the project by its task key or id with except ["website"]; or drop website from except. Nothing was saved.',
+    );
+    expect(knowledge.directions.standing(FIRSTMATE)).toEqual([]);
+
+    knowledge.directions.change({ ...leaveOutWebsite, except: ["website", "tide"] });
+    const moved = knowledge.directions.change({
+      op: "revise",
+      id: "no-self-merge",
+      scope: WEBSITE.id,
+      text: NO_SELF_MERGE,
+      reason: "Saved for the website.",
+    });
+    expect(moved.direction.except).toEqual([{ id: TIDE.id, name: "tide" }]);
+    expect(crewReads(knowledge, WEBSITE.id)).toEqual(["no-self-merge"]);
+    expect(crewReads(knowledge, HARBOR.id)).toEqual(["no-self-merge"]);
+    expect(crewReads(knowledge, TIDE.id)).toEqual([]);
+
+    knowledge.directions.change({
+      op: "revise",
+      id: "no-self-merge",
+      scope: TIDE.id,
+      text: NO_SELF_MERGE,
+      reason: "Saved for tide.",
+    });
+    expect(crewReads(knowledge, TIDE.id)).toEqual(["no-self-merge"]);
+    expect(crewReads(knowledge, WEBSITE.id)).toEqual(["no-self-merge"]);
+    const read = knowledge.directions.read({ id: "no-self-merge" });
+    expect(read.state === "ready" && read.direction.except).toBeUndefined();
+  });
+
   it("keeps the list on a revise in the same project, clears it with null, and drops it on a move", () => {
     const { knowledge } = fixture();
     knowledge.directions.change(leaveOutWebsite);

@@ -11,14 +11,17 @@ import type { StandingDirections } from "../knowledge/directions";
  * (`keptYeses`): the captain's own, heard, and not First mate only.
  */
 export function directionYeses(
-  directions: Pick<StandingDirections, "standing" | "known">,
+  directions: Pick<StandingDirections, "standing" | "known" | "scopeOf">,
 ): NonNullable<IntegrationPlacesView["directions"]> {
   const counts = new Map<string, { name: string; count: number }>();
   for (const row of directions.standing({ kind: "firstmate", origin: "agent", canCreate: false })) {
     if (row.origin !== "captain-turn" || !row.heard || row.scope === PRIVATE_SCOPE) continue;
     if (!directions.known(row.scope)) continue;
-    const seen = counts.get(row.scope);
-    counts.set(row.scope, { name: row.scopeName, count: (seen?.count ?? 0) + 1 });
+    // A whole project combined into another is counted under the one it follows,
+    // the scope Knowledge's filter lists it under.
+    const scope = directions.scopeOf(row.scope)?.id ?? row.scope;
+    const seen = counts.get(scope);
+    counts.set(scope, { name: seen?.name ?? row.scopeName, count: (seen?.count ?? 0) + 1 });
   }
   const everywhere = counts.get(EVERYWHERE_SCOPE)?.count;
   const projects = [...counts]

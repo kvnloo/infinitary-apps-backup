@@ -20,18 +20,29 @@
  *    widening it to Everywhere needs the captain's words cited, and without
  *    them nothing is saved.
  *
+ * 4. A direction kept for a whole project of several repositories (#1480)
+ *    is read by the crew of each repository in it but those it leaves out,
+ *    and by no other crew; rule 2 holds for it as for any other.
+ *
  * Bound: the scopes Everywhere, First mate only and two projects; heard or
  * not; crewmates of those two projects, of a third registered before or
  * after the directions were kept, and of a task with no project; and every
- * move between the four scopes, cited or not.
+ * move between the four scopes, cited or not. For rule 4: a project of
+ * three repositories beside a project of one, leaving out none, one or two
+ * of its repositories, heard or not, read by each repository's crew and a
+ * task with no project.
  */
 import { describe, expect, it } from "vitest";
 import { CaptainOverrides } from "../orchestrator/captainOverrides";
 import { openInMemoryDatabase } from "../storage/db";
+import { ProjectStore, repoProjectId } from "../storage/projectStore";
 import { keptYeses } from "../tasks/alreadyAllowed";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
+import { RepoRegistry } from "../workspace/repoRegistry";
+import { seedProject } from "../workspace/seedProject";
 import { EVERYWHERE_SCOPE, PRIVATE_SCOPE } from "./access";
+import { projectGroup, projectTogether } from "./homeKnowledge";
 import { type KnowledgeProject, KnowledgeService } from "./knowledgeService";
 
 const HARBOR: KnowledgeProject = { id: "3f9a0c12", name: "harbor", path: "/projects/harbor" };
@@ -168,5 +179,86 @@ describe("who reads each direction scope, and which count as a yes", () => {
               `${label}, read in ${project.name}`,
             ).toBe(reads(project.id, refused ? from : to));
         }
+  });
+
+  it("serves a whole project's direction, and its yes, to each repository in it but those it leaves out", () => {
+    const db = openInMemoryDatabase();
+    const PORT = { id: "repo-port", name: "port", key: "PORT" };
+    const QUAY = { id: "repo-quay", name: "quay" };
+    const PIER = { id: "repo-pier", name: "pier" };
+    const BUOY = { id: "repo-buoy", name: "buoy", key: "BUOY" };
+    seedProject(db, { ...PORT, path: "/projects/port", addedAt: 1 });
+    seedProject(db, {
+      ...QUAY,
+      path: "/projects/quay",
+      project: repoProjectId(PORT.id),
+      addedAt: 2,
+    });
+    seedProject(db, {
+      ...PIER,
+      path: "/projects/pier",
+      project: repoProjectId(PORT.id),
+      addedAt: 3,
+    });
+    seedProject(db, { ...BUOY, path: "/projects/buoy", addedAt: 4 });
+    const store = new ProjectStore(db);
+    const repos = new RepoRegistry(db, "/projects");
+    const knowledge = new KnowledgeService({
+      projects: {
+        get: (id) => repos.nameAndPath(id),
+        list: () => repos.namesAndPaths(),
+        together: projectTogether(store),
+        group: projectGroup(store),
+      },
+    });
+    const leaveOuts: string[][] = [[], [QUAY.name], [QUAY.name, PIER.name]];
+    const cases: { id: string; left: string[]; heard: boolean }[] = [];
+    for (const left of leaveOuts)
+      for (const heard of [true, false]) {
+        const id = `port-${left.join("-") || "all"}-${heard ? "heard" : "unheard"}`;
+        cases.push({ id, left, heard });
+        knowledge.directions.change({
+          op: "add",
+          id,
+          scope: PORT.key,
+          ...(left.length ? { except: left } : {}),
+          text: "Ask me before any release.",
+          reason: "The captain set it.",
+          ...(heard ? { heard: { from: "turn" as const } } : {}),
+        });
+      }
+
+    const tasks = new TaskService({ db, strict: true });
+    const overrides = new CaptainOverrides(
+      { tasks, knowledge } as unknown as ConstructorParameters<typeof CaptainOverrides>[0],
+      {} as ConstructorParameters<typeof CaptainOverrides>[1],
+    );
+    for (const repo of [PORT, QUAY, PIER, BUOY, NO_PROJECT]) {
+      const taskId = `t-${repo.name}`;
+      seedTask(tasks, {
+        id: taskId,
+        title: `Work in ${repo.name}`,
+        status: "running",
+        ...(repo.id ? { repoId: repo.id } : {}),
+      });
+      const record = tasks.get(taskId);
+      if (!record) throw new Error("No task.");
+      const crew = new Set(
+        knowledge.directions
+          .standing({ kind: "crewmate", taskId, repoId: repo.id })
+          .map((row) => row.id),
+      );
+      const yeses = new Set(
+        keptYeses(tasks, record, undefined, knowledge.directions).map((yes) => yes.card),
+      );
+      const inPort = [PORT.name, QUAY.name, PIER.name].includes(repo.name);
+      for (const { id, left, heard } of cases) {
+        const label = `${id} for a crewmate in ${repo.name}`;
+        const read = inPort && !left.includes(repo.name);
+        expect(crew.has(id), label).toBe(read);
+        expect(yeses.has(`d:${id}`), label).toBe(read && heard);
+        expect(overrides.citedDirection(taskId, `d:${id}`).ok, label).toBe(read && heard);
+      }
+    }
   });
 });

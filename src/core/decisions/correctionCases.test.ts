@@ -9,13 +9,17 @@ import {
   intentOf,
   setup,
 } from "../../../tests/helpers/crewHarness";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { projectGroup, projectTogether } from "../knowledge/homeKnowledge";
 import { KnowledgeService } from "../knowledge/knowledgeService";
 import { DirectionsUntilTask } from "../orchestrator/directionsUntilTask";
 import { ActivityStore } from "../storage/activityStore";
 import { DecisionStore } from "../storage/decisionStore";
 import { FIRSTMATE_RECIPIENT, INBOX_DEDUPE_WINDOW_MS } from "../storage/inboxStore";
+import { ProjectStore, repoProjectId } from "../storage/projectStore";
 import { seedTask } from "../tasks/seedTask";
 import { recentFeed } from "../tasks/taskFeed";
+import { seedProject } from "../workspace/seedProject";
 import { CorrectionCases } from "./correctionCases";
 import { CORRECTION_CASES, CORRECTION_QUESTIONS, CorrectionConsumer } from "./correctionConsumer";
 import { CORRECTION_QUESTION, correctionState } from "./correctionQuestion";
@@ -36,8 +40,14 @@ async function fixture(
   const crewmate = fakeCrewmate();
   const h = setup(crewmate);
   const projects = [{ id: "sample-project", name: "Sample project", path: "/projects/sample" }];
+  const groups = new ProjectStore(h.db);
   const knowledge = new KnowledgeService({
-    projects: { get: (id) => projects.find((p) => p.id === id), list: () => projects },
+    projects: {
+      get: (id) => projects.find((p) => p.id === id),
+      list: () => projects,
+      together: projectTogether(groups),
+      group: projectGroup(groups),
+    },
   });
   const consumer = new CorrectionConsumer({
     inbox: h.inbox,
@@ -63,6 +73,7 @@ async function fixture(
     supervisor: h.supervisor,
     now: () => 1_000,
     project: (id: string) => projects.find((p) => p.id === id),
+    scope: (scope: string) => knowledge.directions.scopeOf(scope),
     newDirectionId: () => knowledge.directions.newId(),
     direction: (id: string) => {
       const read = knowledge.directions.read({ id: id.replace(/^d:/, "") });
@@ -778,6 +789,75 @@ describe("independent correction offers", () => {
       await h.cases.handle({ op: "guide", inputId: h.inputId, affectedTaskIds: [worker.taskId] }),
     ).toMatchObject({ status: "handled" });
     expect(h.crewmate.steers).toHaveLength(1);
+  });
+
+  // Maintainer review of #1480: new wording for a direction kept for a whole
+  // project keeps that reach, and its guidance tells the affected work in
+  // every repository the direction reaches and none in one it leaves out.
+  it("rewords a whole project's direction and tells work only where it reaches", async () => {
+    const h = await fixture();
+    const repos = [
+      { id: "repo-harbor", name: "harbor", key: "HAR" },
+      { id: "repo-website", name: "website" },
+      { id: "repo-tide", name: "tide" },
+    ];
+    for (const repo of repos) {
+      const path = scratchDir(`inf-correction-${repo.name}-`);
+      seedProject(h.db, {
+        ...repo,
+        path,
+        ...(repo.key ? {} : { project: repoProjectId("repo-harbor") }),
+      });
+      h.projects.push({ id: repo.id, name: repo.name, path });
+    }
+    const kept = h.knowledge.directions.change({
+      op: "add",
+      scope: "HAR",
+      except: ["website"],
+      text: "Never merge on your own.",
+      reason: "The captain asked for every repository but the website.",
+      heard: { from: "turn" },
+    });
+    const workers: Record<string, string> = {};
+    for (const repo of repos) {
+      const { taskId } = await h.supervisor.intake.commission({
+        title: `Review ${repo.name}`,
+        intent: intentOf(`Review ${repo.name}'s merge rules.`),
+        repoId: repo.id,
+      });
+      workers[repo.name] = taskId;
+    }
+    await vi.waitFor(() => expect(h.crewmate.promptCalls).toHaveLength(repos.length));
+    await h.cases.handle({
+      op: "offer",
+      inputId: h.inputId,
+      directionId: kept.direction.id,
+      expectedRevision: kept.direction.revision,
+      text: h.text,
+    });
+    h.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
+    const offer = h.consumer.input(h.inputId)?.offer;
+    if (!offer) throw new Error("The whole project's offer was not recorded.");
+    expect(offer.projectId).toBe(repoProjectId("repo-harbor"));
+    h.supervisor.cardActions.act(offer.cardId, offer.keepActionId, "chrome");
+    h.knowledge.directions.change({
+      op: "revise",
+      id: kept.direction.id,
+      expectedRevision: kept.direction.revision,
+      text: offer.text,
+      reason: "The captain kept the displayed wording.",
+      heard: { from: "card", card: offer.cardId },
+    });
+    h.cases.saved(offer.directionId);
+    expect(
+      await h.cases.handle({
+        op: "guide",
+        inputId: h.inputId,
+        affectedTaskIds: [workers.harbor, workers.website, workers.tide].flatMap((id) =>
+          id ? [id] : [],
+        ),
+      }),
+    ).toEqual({ status: "complete", told: [workers.harbor, workers.tide] });
   });
 
   it("requires an affected-work declaration and refuses stale saved wording", async () => {

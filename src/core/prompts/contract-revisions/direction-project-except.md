@@ -8,6 +8,9 @@ What the first mate is now told:
 - The same line says `except` on add or revise leaves some of that project's repositories out, by id or name, so their crewmates never read it; a revise without `except` keeps the list while the project stays, and `except: null` clears it.
 - Served directions carry `"except": "<repository names>"` on a direction that leaves repositories out, so the first mate sees where it does not apply; the crewmates of a left-out repository are not served it at all.
 
+- A direction change refuses leaving out the repository the direction is saved for, naming the project's task key as what passes; a revise onto a left-out repository takes it off the list.
+- A `correction_case` offer accepts a whole project's id or task key as its reach, and a replacement that names none keeps its direction's reach, a whole project's included; its refusal now names a repository's id or a project's id or task key as what passes. `guide` steers declared running work in every repository the saved direction reaches and none it leaves out.
+
 Homes: the scope and `except` rules are the `direction` line; what a direction leaves out is the served direction's own field.
 The first mate's fixed context is unchanged: action lines are served in `app_state`'s answer, where the `direction` line grows by about fifty tokens; a served direction grows only when it leaves repositories out.
 

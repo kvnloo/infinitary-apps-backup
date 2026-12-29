@@ -66,9 +66,25 @@ export const knowledgeCollectionSchema = z.object({
 });
 export type KnowledgeCollection = z.infer<typeof knowledgeCollectionSchema>;
 
+/**
+ * A whole project of several repositories that has standing directions kept
+ * for the project itself (#1480): its id, its name and how many.
+ */
+export const knowledgeWholeProjectSchema = z.object({
+  scope: scopeSchema,
+  name: z.string(),
+  directions: z.number().int().nonnegative(),
+});
+export type KnowledgeWholeProject = z.infer<typeof knowledgeWholeProjectSchema>;
+
 /** `knowledge.collections`: the private collection first, then each project's by name. */
 export const knowledgeCollectionsSchema = z.discriminatedUnion("state", [
-  z.object({ state: z.literal("ready"), collections: z.array(knowledgeCollectionSchema) }),
+  z.object({
+    state: z.literal("ready"),
+    collections: z.array(knowledgeCollectionSchema),
+    /** Whole projects with directions kept for them, by name; optional for clients of an older minor. */
+    projects: z.array(knowledgeWholeProjectSchema).optional(),
+  }),
   unavailableSchema,
 ]);
 export type KnowledgeCollections = z.infer<typeof knowledgeCollectionsSchema>;
