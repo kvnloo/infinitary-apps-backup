@@ -782,10 +782,7 @@ function RepositorySettings({
       {!personal && (
         <PolicyRow
           title={PROJECT_POLICY_WORDS.leaveMergesTitle}
-          note={PROJECT_POLICY_WORDS.leaveMerges(
-            leavesMerges(repo),
-            repo.delivery === "queue-pr",
-          )}
+          note={PROJECT_POLICY_WORDS.leaveMerges(leavesMerges(repo), repo.delivery === "queue-pr")}
           wrapsBesideControl
           control={
             <Switch

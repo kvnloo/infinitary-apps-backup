@@ -444,9 +444,9 @@ function changeRows(offer: Offer, devices: readonly DeviceView[]): string {
         ? reviewGateOn(previous)
         : key === "mergeNotes"
           ? previous.mergeNotes !== false
-        : key === "leaveMerges"
-          ? previous.leaveMerges === true
-          : previous[key as keyof typeof previous];
+          : key === "leaveMerges"
+            ? previous.leaveMerges === true
+            : previous[key as keyof typeof previous];
   const words = (key: string, value: unknown): string => {
     if (key === "costLimit") {
       const limit = value as CostLimit | null | undefined;
@@ -459,7 +459,12 @@ function changeRows(offer: Offer, devices: readonly DeviceView[]): string {
     if (key === "rigor")
       return RIGOR_WORDS[(value ?? "standard") as NonNullable<RepoView["rigor"]>];
     if (key === "origin" && value === null) return "Kept on this computer";
-    if (key === "requireChecks" || key === "reviewGate" || key === "mergeNotes" || key === "leaveMerges")
+    if (
+      key === "requireChecks" ||
+      key === "reviewGate" ||
+      key === "mergeNotes" ||
+      key === "leaveMerges"
+    )
       return value ? "On" : "Off";
     if (key === "runsIn") return runsInLabel(value as string | null | undefined);
     if (key === "batchGap") return BATCH_GAP_WORDS.label(value as number | null | undefined);

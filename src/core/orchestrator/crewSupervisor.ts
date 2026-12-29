@@ -7,10 +7,8 @@ import type { CrewSpeed } from "@shared/crewSpeed";
 import { computerForgeName } from "@shared/deviceSetup";
 import { hasChangeRequests } from "@shared/forge";
 import { saidPart } from "@shared/i18n/said";
-import { mergeActionsOf } from "@shared/mergeHeld";
 import type { PlanChange } from "@shared/planParts";
 import { speedOfferFor } from "@shared/providers";
-import { leavesMerges, type RepoView } from "@shared/repos";
 import { compareSemver } from "@shared/semver";
 import type { ServedWakeOrigin } from "@shared/servedFrame";
 import {
@@ -20,7 +18,6 @@ import {
   taskPolicyEditsSchema,
 } from "@shared/taskPolicies";
 import { RIGOR_WORDS } from "@shared/vocabulary";
-import { appTool } from "../axi/appToolWords";
 import { resolveFirstmateCardId } from "../pi/cardTool";
 import type { PlacedHost } from "../placed/crewMachines";
 import type { HoursEnd } from "../placed/hoursEnd";
@@ -67,10 +64,10 @@ import { InPlaceWork } from "./inPlaceWork";
 import { TaskIntake } from "./intake";
 import { IntegrationAsks } from "./integrationAsks";
 import { boundJob, crewJob } from "./jobWakes";
+import { applyLeaveMerges, leavesMergesForTask, type RepoView } from "./leaveMergesProject";
 import { mergeHold, standingAuthorization } from "./mergeAuthorization";
 import { MergeDirections } from "./mergeDirections";
 import { approvalOwner } from "./mergeIssuerWords";
-import { mergeTargetRepoId } from "./mergeTarget";
 import { momentsUnsaid } from "./momentsUnsaid";
 import { type OrganizationWaits, organizationWaitsOf } from "./organizationWaits";
 import { endCritiqueAway, PLAN_CRITIQUE } from "./planCritiques";
@@ -210,7 +207,7 @@ export class CrewSupervisor {
   readonly jobEnds: JobEnds;
   /** The app is quitting: a turn that settles now is not the crew's to act on. */
   private disposed = false;
-  private readonly now: () => number;
+  readonly now: () => number;
   private hooks: FirstmateHooks = { notifyOp: () => {}, retryConverse: () => {} };
   /** The account a started task is bound to on its computer. */
   boundAccount(taskId: string): string | undefined {
@@ -218,7 +215,7 @@ export class CrewSupervisor {
   }
 
   /** The idle ladder and the holds: the witnesses, the gate, the caps and the ready sweep. */
-  private readonly ladder: IdleLadder;
+  readonly ladder: IdleLadder;
   /** Each task's posture, and the wait facts read from the same snapshot. */
   readonly postures: WorkPostures;
   /** A started task's hold that an event ends sooner, through a one-run Automation rule (INF-5145). */
@@ -241,7 +238,7 @@ export class CrewSupervisor {
   /** A rule's notes as a file: bound once the Scheduler exists, which is built after the crew. */
   private ruleNotes: RuleNotes | undefined;
 
-  constructor(private readonly options: CrewSupervisorOptions) {
+  constructor(readonly options: CrewSupervisorOptions) {
     this.mergeDirections = options.mergeDecision
       ? new MergeDirections(options, {
           ...options.mergeDecision,
@@ -468,7 +465,7 @@ export class CrewSupervisor {
       mergeAnyway: (card) => this.cardActions.merges.mergeAnyway(card),
       mergeBehind: (card) => this.cardActions.merges.mergeBehind(card),
       mergeFellBehind: (cardId, behind) => this.cardActions.merges.mergeFellBehind(cardId, behind),
-      leavesMergesForMerge: (taskId, reviewId) => this.leavesMergesTask(taskId, reviewId),
+      leavesMergesForMerge: (taskId, reviewId) => leavesMergesForTask(this, taskId, reviewId),
       holdsUntilMerge: (card) => this.storyNotes.holdsUntilMerge(card),
       closesUnshown: (card) => this.storyNotes.closesUnshown(card),
       reworkHold: (card) =>
@@ -1408,66 +1405,7 @@ export class CrewSupervisor {
     return this.options.tasks.get(taskId)?.shape?.kind === "review";
   }
 
-  /** Whether the project a task's merge happens in leaves merges to the person. */
-  leavesMergesTask(taskId: string, reviewId?: string): boolean {
-    const repoId = mergeTargetRepoId(this.options.tasks.get(taskId), reviewId);
-    return leavesMerges(repoId ? this.options.repos.get(repoId) : undefined);
-  }
-
-  /**
-   * The captain turned on Leave merges to me (Settings → Projects) for a
-   * project: every kept merge approval in that project ends, every open
-   * merge card in it comes down whichever author wrote it, and each
-   * crewmate whose card came down hears to show its finished change as a
-   * ready note, never a merge.
-   */
-  leaveMergesProject(repo: RepoView): void {
-    if (!leavesMerges(repo)) return;
-    const now = this.now();
-    for (const record of this.options.tasks.list()) {
-      if (TaskService.isClosed(record)) continue;
-      // The projects this task's changes merge in: its selected target and
-      // each named review's own project (INF-2510).
-      const targets = [
-        mergeTargetRepoId(record),
-        ...(record.delivery?.mergeReviews ?? []).map((review) => review.repoId ?? record.repoId),
-      ];
-      if (!targets.includes(repo.id)) continue;
-      // i18n-exempt: approval-end note served to the first mate and crewmates
-      const ended = this.settling.approvals.endAuthorization(
-        record.id,
-        "revoked",
-        "this project leaves merges to the person",
-        { holds: true, feed: true },
-      );
-      if (ended) this.steer.announceReach(record.id);
-      let withdrawn = false;
-      for (const card of [...this.cards.values()]) {
-        if (card.taskId !== record.id) continue;
-        const mergeActions = mergeActionsOf(card);
-        if (
-          !mergeActions.some((action) => {
-            const merge = mergeEffectOf(action);
-            return merge !== undefined && mergeTargetRepoId(record, merge.review) === repo.id;
-          })
-        )
-          continue;
-        // i18n-exempt: card resolution words shown on the card's record
-        this.cards.takeDown(
-          card.id,
-          "The project leaves merges to the person. No merge card is offered.",
-        );
-        if (record.delivery?.captainWait?.cardId === card.id)
-          this.options.tasks.delivery.clearCaptainWait(record.id);
-        withdrawn = true;
-      }
-      if (withdrawn) this.ladder.syncCaptainGate(record.id, now);
-      if (!withdrawn) continue;
-      // i18n-exempt: wake words served to the crewmate
-      const wake = `The captain turned on Leave merges to me for ${repo.name}. Its merge cards were taken down and any kept merge ended. Show a finished change as a ready note with no merge action by calling ${appTool("show_merge_card")} with the current story, or report its finished work with the change link. Never offer a merge in this project: the person merges where the project lives.`;
-      void this.steer.steerInternal(record.id, wake, SUPERVISOR_STEER).catch(() => undefined);
-    }
-  }
+  leaveMergesProject = (repo: RepoView): void => applyLeaveMerges(this, repo);
 
   /** Called after the atomic record edit; never dispatches or restarts work. */
   policiesChanged(
