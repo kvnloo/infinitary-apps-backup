@@ -3001,6 +3001,8 @@
   "settingsSubscriptionsCreditsCodexOff": "Нет кредитов",
   "settingsSubscriptionsCreditsCodexSpent": "Достигнут лимит расхода кредитов",
   "settingsSubscriptionsCreditsCodexUnlimited": "Кредиты: без лимита",
+  "settingsSubscriptionsCreditsCommandCodeBalance": "Осталось кредитов: {balance}",
+  "settingsSubscriptionsCreditsCommandCodeSpent": "Кредиты Command Code израсходованы",
   "settingsSubscriptionsCreditsCopilotAvailable": "Платные премиум-запросы включены",
   "settingsSubscriptionsCreditsCopilotOff": "Платные премиум-запросы выключены",
   "settingsSubscriptionsCreditsKeepsGoing": "продолжает за счёт кредитов",
