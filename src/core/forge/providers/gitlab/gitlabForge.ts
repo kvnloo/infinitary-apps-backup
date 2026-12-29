@@ -136,10 +136,17 @@ type JobJson = {
   finished_at?: string | null;
 };
 
+/** A trigger job: it runs no script, and its status follows the child pipeline it starts. */
+type BridgeJson = JobJson & {
+  downstream_pipeline?: { id: number; project_id?: number } | null;
+};
+
 /** GitLab's page size for a list read that names no `per_page`. */
 const GITLAB_DEFAULT_PER_PAGE = 20;
 /** The most job pages one pipeline's reading follows (100 per page). */
 const MAX_JOB_PAGES = 5;
+/** How many child pipelines deep one reading follows trigger jobs. */
+const MAX_CHILD_PIPELINE_DEPTH = 3;
 /** The most merged-result commits one reading opens to find the head among their parents. */
 const MAX_MERGE_COMMIT_READS = 6;
 
@@ -955,7 +962,7 @@ export class GitLabForge implements Forge {
     return { counted: counted.sort((a, b) => a.id - b.id), unopened };
   }
 
-  private pipelineProject(pipeline: PipelineJson): string {
+  private pipelineProject(pipeline: { project_id?: number }): string {
     return pipeline.project_id === undefined
       ? this.projectPath()
       : `/projects/${pipeline.project_id}`;
@@ -992,25 +999,67 @@ export class GitLabForge implements Forge {
         ref: pipeline.ref,
       },
     ];
-    for (let page = 1; page <= MAX_JOB_PAGES; page++) {
-      const jobs = await this.read(
-        `${this.pipelineProject(pipeline)}/pipelines/${pipeline.id}/jobs?per_page=100&page=${page}`,
-      );
-      if (!Array.isArray(jobs)) throw unreadable(this.place, `pipeline #${pipeline.id}'s jobs`);
-      for (const job of jobs as JobJson[]) {
-        const check = {
-          ...jobCheck(job),
-          ...checkTimes(job.started_at, job.finished_at),
-          ...queuedOf(job),
-          run: pipeline.id,
-          event: pipeline.source,
-          ref: pipeline.ref,
-        };
-        items.push(several ? { ...check, name: `${check.name} [${what}]` } : check);
-      }
-      if (jobs.length < 100) return { items: pipelineQueue(items), complete: true };
+    const read = await this.pipelineJobs(pipeline, 0);
+    for (const job of read.jobs) {
+      const check = {
+        ...jobCheck(job),
+        ...checkTimes(job.started_at, job.finished_at),
+        ...queuedOf(job),
+        ...(job.name !== job.label ? { name: job.label } : {}),
+        run: pipeline.id,
+        event: pipeline.source,
+        ref: pipeline.ref,
+      };
+      items.push(several ? { ...check, name: `${check.name} [${what}]` } : check);
     }
-    return { items: pipelineQueue(items), complete: false };
+    return { items: pipelineQueue(items), complete: read.complete };
+  }
+
+  /**
+   * A pipeline's jobs, its trigger jobs included: GitLab lists those apart,
+   * so a failed one, or a failed job in the child pipeline it started, would
+   * otherwise leave the pipeline reading as passing. A child's jobs are
+   * labelled by the trigger job that started them.
+   */
+  private async pipelineJobs(
+    pipeline: { id: number; project_id?: number },
+    depth: number,
+    prefix = "",
+  ): Promise<{ jobs: (JobJson & { label: string })[]; complete: boolean }> {
+    const project = this.pipelineProject(pipeline);
+    const jobs: (JobJson & { label: string })[] = [];
+    let complete = false;
+    for (let page = 1; page <= MAX_JOB_PAGES && !complete; page++) {
+      const listed = await this.read(
+        `${project}/pipelines/${pipeline.id}/jobs?per_page=100&page=${page}`,
+      );
+      if (!Array.isArray(listed)) throw unreadable(this.place, `pipeline #${pipeline.id}'s jobs`);
+      for (const job of listed as JobJson[]) jobs.push({ ...job, label: `${prefix}${job.name}` });
+      complete = listed.length < 100;
+    }
+    for (let page = 1; page <= MAX_JOB_PAGES; page++) {
+      const listed = await this.read(
+        `${project}/pipelines/${pipeline.id}/bridges?per_page=100&page=${page}`,
+      );
+      // i18n-exempt: only the app's log reads it, since a failed read of triggers answers pending
+      if (!Array.isArray(listed))
+        throw unreadable(this.place, `pipeline #${pipeline.id}'s triggers`);
+      for (const bridge of listed as BridgeJson[]) {
+        const label = `${prefix}${bridge.name}`;
+        jobs.push({ ...bridge, label });
+        const child = bridge.downstream_pipeline;
+        if (!child) continue;
+        if (depth + 1 >= MAX_CHILD_PIPELINE_DEPTH) {
+          complete = false;
+          continue;
+        }
+        const below = await this.pipelineJobs(child, depth + 1, `${label} › `);
+        jobs.push(...below.jobs);
+        complete &&= below.complete;
+      }
+      if (listed.length < 100) return { jobs, complete };
+    }
+    return { jobs, complete: false };
   }
 
   private read(path: string): Promise<unknown> {

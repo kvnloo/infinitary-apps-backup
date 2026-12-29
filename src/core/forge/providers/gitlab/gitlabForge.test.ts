@@ -987,6 +987,83 @@ describe("GitLabForge", () => {
     expect((await read())[0]?.queued).toBeUndefined();
   });
 
+  // SCR-2372: GitLab lists trigger jobs apart from /jobs, so a failed fan-out trigger and the
+  // failed jobs of its child pipeline left a failed pipeline reading as all-passing jobs.
+  it("reads a failed trigger job and its child pipeline's failed jobs as failures", async () => {
+    const head = request().sha;
+    const { forge } = forgeAnswering((_method, path) => {
+      if (path.endsWith("/merge_requests/4/pipelines"))
+        return Response.json([
+          {
+            id: 3240958948,
+            project_id: 7,
+            sha: head,
+            ref: "fm/task-1",
+            status: "failed",
+            source: "merge_request_event",
+          },
+        ]);
+      if (path.endsWith("/pipelines/3240958948/jobs"))
+        return Response.json([{ id: 1, name: "lint", status: "success", allow_failure: false }]);
+      if (path.endsWith("/pipelines/3240958948/bridges"))
+        return Response.json([
+          {
+            id: 2,
+            name: "validate",
+            status: "failed",
+            allow_failure: false,
+            downstream_pipeline: { id: 3240963470, project_id: 7, status: "failed" },
+          },
+        ]);
+      if (path.endsWith("/pipelines/3240963470/jobs"))
+        return Response.json([
+          { id: 3, name: "check: [merge-request] 4/8", status: "failed", allow_failure: false },
+          { id: 4, name: "check: [merge-request] 5/8", status: "success", allow_failure: false },
+        ]);
+      return Response.json([]);
+    });
+    const items = (await forge.checks({ number: 4, branch: "fm/task-1", headSha: head, url: null }))
+      .items;
+    expect(items.map((item) => [item.name, item.state])).toEqual([
+      ["pipeline #3240958948 (branch)", "failure"],
+      ["lint", "success"],
+      ["validate", "failure"],
+      ["validate › check: [merge-request] 4/8", "failure"],
+      ["validate › check: [merge-request] 5/8", "success"],
+    ]);
+  });
+
+  it("stops following child pipelines past the depth cap and reads the result as incomplete", async () => {
+    const head = request().sha;
+    const { forge } = forgeAnswering((_method, path) => {
+      if (path.endsWith("/merge_requests/4/pipelines"))
+        return Response.json([
+          { id: 10, project_id: 7, sha: head, ref: "fm/task-1", status: "success" },
+        ]);
+      const next = /\/pipelines\/(\d+)\/bridges/.exec(path);
+      if (next) {
+        const id = Number(next[1]);
+        return Response.json([
+          {
+            id: id * 10,
+            name: `trigger-${id}`,
+            status: "success",
+            downstream_pipeline: { id: id + 1, project_id: 7 },
+          },
+        ]);
+      }
+      return Response.json([]);
+    });
+    const read = await forge.checks({ number: 4, branch: "fm/task-1", headSha: head, url: null });
+    expect(read.complete).toBe(false);
+    expect(read.items.map((item) => item.name)).toEqual([
+      "pipeline #10 (branch)",
+      "trigger-10",
+      "trigger-10 › trigger-11",
+      "trigger-10 › trigger-11 › trigger-12",
+    ]);
+  });
+
   it("lists the project's running pipelines in one read", async () => {
     const { forge, fetcher } = forgeAnswering((_method, path) =>
       path.endsWith("/pipelines")

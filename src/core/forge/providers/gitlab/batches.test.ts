@@ -192,6 +192,7 @@ describe("a pushed branch with no merge request on GitLab", () => {
           },
           { id: 5502, name: "lint", status: "success", allow_failure: false },
         ]);
+      if (path === "/api/v4/projects/7/pipelines/8841/bridges") return Response.json([]);
       if (path === `${API}/repository/commits/${head}/statuses`) return Response.json([]);
       return notFound();
     });
