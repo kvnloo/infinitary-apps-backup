@@ -11,10 +11,10 @@ import {
   keptNote,
   parseRepairAssessment,
   putInFront,
-  retryAfter,
   samePullTarget,
   waitingInLine,
 } from "./mergeAuthorization";
+import { retryAfter } from "./mergeWaits";
 import {
   GUIDANCE_MARK_WORDS,
   renderWake,
@@ -156,6 +156,20 @@ describe("how soon a kept merge the branch's rules hold is tried again", () => {
       const wait = (next ?? 0) - now;
       expect(wait, `after ${retries} tries`).toBeGreaterThan(0);
       expect(wait, `after ${retries} tries`).toBeLessThanOrEqual(FIVE_MINUTES);
+    }
+  });
+});
+
+// The maintainers' request on pull request #3098: a merge held by the Merge
+// method is not tried again when the setting is saved or the host allows the
+// method, so the next try comes at most five minutes later.
+describe("how soon a kept merge the Merge method holds is tried again", () => {
+  it.each(["method", "no-method"] as const)("tries a %s wait again within five minutes", (wait) => {
+    const now = 1_000_000;
+    for (let retries = 0; retries <= 40; retries++) {
+      const after = (retryAfter(wait, retries, now) ?? Number.POSITIVE_INFINITY) - now;
+      expect(after, `after ${retries} tries`).toBeGreaterThan(0);
+      expect(after, `after ${retries} tries`).toBeLessThanOrEqual(5 * 60_000);
     }
   });
 });

@@ -131,7 +131,10 @@ describe("AutomaticPlacement's room set aside for starting tasks", () => {
 
       await vi.advanceTimersByTimeAsync(150_000);
       const header = w.task("header", "Fix the ledger header");
-      expect(await w.start(header)).toEqual({ wait: HELD_ROOM_WAIT });
+      // Set-aside room is memory, so the captain may start it here anyway (INF-18586).
+      expect(await w.start(header)).toEqual({
+        wait: { ...HELD_ROOM_WAIT, start_now: { computer: "This computer", short: "memory" } },
+      });
       expect(w.tasks.get(footer.id)?.placement?.reservation).toBe("pending");
       expect(w.tasks.get(totals.id)?.placement?.reservation).toBe("pending");
       expect(w.tasks.get(header.id)?.placement).toBeNull();
@@ -671,7 +674,7 @@ describe("Automatic's reading of a fresh Windows 11 PC", () => {
  * move back home is read the same way.
  */
 describe("AutomaticPlacement's word on a computer a started task cannot move to", () => {
-  const record = { shape: { kind: "fix" } as WorkShape };
+  const record = { shape: { kind: "fix" } as WorkShape, startedAt: null };
   /** The Mac mini's own sign-ins where projects live, as its facts answer names them. */
   const signedInTo = (...hosts: { host: string; state: "ok" | "needs_reauth" }[]) => ({
     providers: [],

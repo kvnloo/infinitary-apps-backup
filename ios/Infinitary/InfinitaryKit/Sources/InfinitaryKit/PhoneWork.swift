@@ -83,7 +83,19 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     /// Absent while a start attempt stands, as the host leaves it out then (`taskProtocol.ts`); the start intent's fold
     /// clears it the same way.
     public internal(set) var queueWait: QueueWait?
-    public struct QueueWait: Decodable, Sendable { public let line: String; public let since: Double? }
+    public struct QueueWait: Decodable, Sendable {
+        public let line: String
+        public let since: Double?
+        /// Where Start now would start a task that waits for a computer with room; absent on every other wait, and from
+        /// a computer whose app does not offer it.
+        public let startNow: RoomStart?
+    }
+    /// The computer Start now starts on, and what it is short of (the Mac's `roomStartSchema`).
+    public struct RoomStart: Decodable, Equatable, Sendable {
+        public enum Short: String, Decodable, Sendable { case critical, warning, memory, processor }
+        public let computer: String
+        public let short: Short
+    }
     public internal(set) var startAttempt: StartAttempt?
     public let requiredAction: RequiredAction?
     public internal(set) var activity: String?
@@ -116,6 +128,8 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
         /// A plan's critique runs while its card waits off the stack for it (the Mac's `critique`), with its model once known.
         public let critique: Critique?
         public struct Critique: Decodable, Sendable { public let model: String? }
+        /// Advice on its review's findings runs while the finding card waits off the stack for it (the Mac's `advice`).
+        public let advice: Critique?
     }
     /// Only the record's read carries it from a Mac with `board-rows-slim`; its Tasks rows send null.
     public let goal: String?
@@ -123,7 +137,7 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     public internal(set) var moves: [String: PhoneMove]?
     public let outcomeSummary: String?
     public let waitingCardId: String?
-    /// Its plan card away for its critique (the Mac's `awayCardId`): off the stack, though opening the task brings it
+    /// Its plan card away for its critique, or its review's finding card away for its advice (the Mac's `awayCardId`): off the stack, though opening the task brings it
     /// forward now. Absent from a Mac from before.
     public let awayCardId: String?
     public let answerNoteId: String?
@@ -154,6 +168,14 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     public struct StartNotice: Decodable, Sendable { public let reason: String; public let retries: Bool? }
     public let waitingCardMerges: Bool?
     public let blockedSince: [String: Double]?
+    /// Where its lone wait on other work stops (`taskViewSchema.waitChain`), which Your asks names (`PhoneTaskFacts.waitChainWords`).
+    public let waitChain: WaitChain?
+    public struct WaitChain: Decodable, Sendable {
+        public let on: String
+        public let end: String?
+        public let until: Double?
+        public let update: Bool?
+    }
     public let model: String?
     public let delivery: Delivery?
     public let activityLog: [ActivityRow]?
@@ -198,6 +220,9 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     public let policies: Policies?
     public let rigor: String?
     public let dropEffects: DropEffects?
+    /// The cards still asking that a drop takes down unanswered (`taskDetailSchema.openQuestions`); absent when there
+    /// are none, and from an older Mac.
+    public let openQuestions: [OpenQuestion]?
     public let closing: Closing?
     public let hold: Hold?
     public let filing: Filing?
@@ -214,8 +239,11 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     /// Where the task's time went, worked out by the computer at this read (`taskDetailSchema.time`), kept as sent so a
     /// shape the phone cannot read leaves out only the Timeline tab; absent from a computer on an older app.
     public let time: PhoneJSON?
-    /// `time` as the Timeline tab draws it, or nil when there is none the phone can read.
-    public var timeRead: PhoneTaskTime? { time.flatMap(PhoneTaskTime.init) }
+    /// The same clock with the wait before a start split by what held it (`taskDetailSchema.splitTime`); absent from a
+    /// computer on an older app, whose `time` the tab draws instead.
+    public let splitTime: PhoneJSON?
+    /// The clock the Timeline tab draws, or nil when there is none the phone can read.
+    public var timeRead: PhoneTaskTime? { splitTime.flatMap(PhoneTaskTime.init) ?? time.flatMap(PhoneTaskTime.init) }
     /// A standing wait's owner fact (`taskWaitSchema`, src/shared/taskWaits.ts).
     public struct Wait: Decodable, Sendable {
         public let id: String
@@ -262,6 +290,8 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
         public struct Part: Decodable, Sendable { public let key: String; public let title: String; public let started: Bool? }
         public struct Named: Decodable, Sendable { public let key: String; public let title: String }
     }
+    /// A card still asking, by its id and title.
+    public struct OpenQuestion: Decodable, Sendable { public let id: String; public let title: String }
     public struct Closing: Sendable { public let at: Double; public let note: String? }
     public struct Hold: Decodable, Sendable { public let title: String; public let text: String }
     public struct Filing: Decodable, Sendable { public let why: String; public let originKey: String; public let verdict: String? }
@@ -393,7 +423,7 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
 public enum PhoneRowOpening: Equatable, Sendable {
     /// This card, on Home.
     case card(String)
-    /// The card of a required step put off, or a plan card away for its critique, which the Mac's `show-card` move puts
+    /// The card of a required step put off, or a card away for its critique or advice, which the Mac's `show-card` move puts
     /// up again.
     case showCard
     case record
@@ -464,7 +494,7 @@ public struct PhoneBoard: Decodable, Sendable {
         }
     }
 
-    /// The Mac's `applyTaskBoardDelta` (src/shared/tasks.ts): this board when the delta is older, the next board when
+    /// The Mac's `applyTaskBoardDelta` (src/shared/boardDelta.ts): this board when the delta is older, the next board when
     /// the delta's base is this board's seq, and nil on a gap, which resyncs from a full read (INF-1854: re-reading
     /// a large board on every change stalled the scene).
     public func applying(_ delta: PhoneBoardDelta) -> PhoneBoard? {
@@ -558,7 +588,7 @@ public struct PhoneBoard: Decodable, Sendable {
            let state = task.requiredAction?.state, state == "ready" || state == "deferred" {
             return .showCard
         }
-        // A plan card away for its critique comes forward through the same move, as the Mac's row brings it.
+        // A card away for its critique or advice comes forward through the same move, as the Mac's row brings it.
         if waiting == nil, canChange, task.awayCardId != nil { return .showCard }
         func created(_ card: PhoneCard) -> Double { card.value["createdAt"].numeric ?? 0 }
         let newest = stack.reduce(nil as PhoneCard?) { newest, card in
@@ -750,7 +780,7 @@ extension PhoneTask.Closing: Decodable {
 }
 
 extension PhoneTask.QueueWait {
-    private enum Keys: String, CodingKey { case line, since, said, starts }
+    private enum Keys: String, CodingKey { case line, since, said, starts, startNow }
 
     /// A wait the Mac saved with its fact reads in the phone's language, with when it began (the Mac's `queueWaitOf`);
     /// an older wait, or one this catalog cannot word, keeps the line the Mac wrote. A wait for a set time says that
@@ -762,9 +792,11 @@ extension PhoneTask.QueueWait {
         let line = try wait.decode(String.self, forKey: .line)
         if let starts = try wait.decodeIfPresent(Double.self, forKey: .starts) {
             let time = PhoneFormats.monthDayTime(Date(timeIntervalSince1970: starts / 1000))
-            self.init(line: PhoneMessages.taskQueueWaitStarts(time: time), since: since)
+            self.init(line: PhoneMessages.taskQueueWaitStarts(time: time), since: since, startNow: nil)
         } else {
-            self.init(line: Self.worded(line, said: fact ?? nil, since: since), since: since)
+            self.init(line: Self.worded(line, said: fact ?? nil, since: since), since: since,
+                      // A shortage a newer Mac names, which this phone cannot ask about, offers no Start now.
+                      startNow: (try? wait.decodeIfPresent(PhoneTask.RoomStart.self, forKey: .startNow)) ?? nil)
         }
     }
 

@@ -1,6 +1,8 @@
 # The older files a branch check reads
 
-A pushed branch's checkout holds every commit but only the pushed commit's file contents (`docs/testing.md`, "A pushed branch").
+A pushed branch's checkout holds the branch's full history but only the pushed commit's file contents (`docs/testing.md`, "A pushed branch").
+The base step checks ancestry using only local commits: a listed practice commit the checkout lacks cannot be on that history.
+This does not disable the checkout's download of the pushed commit's file contents or the base step's download of older files.
 Git downloads a missing older file when a step reads it,
 with no sign-in,
 since the checkout saves no token,
@@ -15,5 +17,7 @@ The code checks, which set the step's `main-files` input, also get the ones that
 and the ones at `SIZE_BASE`.
 A download refused three times fails the step with an `Older files unread` error, so the check is run again.
 
+A request for a version's edited tests (`edited_rounds`) uses no base step: its own checkout downloads the files that differ at the version's base the same way, before it drops the token.
+
 A new step that reads a file at another commit names that commit to the base step's list, or it downloads the file unsigned.
-`tests/release-workflows-change-base.test.ts` holds each commit on the list.
+`tests/release-workflows-change-base.test.ts` holds each commit on the list, and `tests/edited-rounds-checkout.test.ts` the request's checkout.

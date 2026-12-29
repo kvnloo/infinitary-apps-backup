@@ -97,6 +97,9 @@ class ConversationKept(cards: Boolean = false, opened: String? = null, shown: Bo
     /** A tile opened `card` on Home, which may already show it. */
     fun tileOpened(card: String) { opened = card; shown = false }
 
+    /** Lets the tile's card go, so the Conversation stays away once Home shows another. */
+    fun letGo() { opened = null; shown = false }
+
     /**
      * Home shows `card`, the computer's card in view or null, and `onHome` says whether Home is on screen at all. True once
      * the card a tile opened has shown and Home no longer shows it, when the Conversation comes back; leaving Home for
@@ -131,7 +134,7 @@ fun ConversationKept.openOnHome(id: String, session: PhoneSession, focus: Projec
 
 /**
  * A card on Home by its id, as the iPhone's `PhoneMessageContext.openCard`: one on the stage comes forward, one put aside
- * comes back first, one held off the stack (a plan card away for its critique) is brought forward on the computer first,
+ * comes back first, one held off the stack (a card away for its critique or advice) is brought forward on the computer first,
  * and one no longer live is read again and stands alone as a past card. `before` runs just before Home shows it; a card
  * the computer no longer keeps opens nothing.
  */

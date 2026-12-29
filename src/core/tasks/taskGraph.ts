@@ -454,15 +454,18 @@ export class TaskGraph {
    * own title. `servedTaskTitle` reads it.
    */
   titleOrigins(id: string): TaskRecord[] {
-    const origins: TaskRecord[] = [];
-    const seen = new Set<string>();
+    return this.startAgainLine(id).flatMap((record) => this.discoveredOrigins(record.id));
+  }
+
+  /** This task, then each dropped one Start again made it from, newest first. */
+  startAgainLine(id: string): TaskRecord[] {
+    const line = new Map<string, TaskRecord>();
     let current = this.writer.store.get(id);
-    while (current && !seen.has(current.id)) {
-      seen.add(current.id);
-      origins.push(...this.discoveredOrigins(current.id));
+    while (current && !line.has(current.id)) {
+      line.set(current.id, current);
       current = this.startedAgainFrom(current);
     }
-    return origins;
+    return [...line.values()];
   }
 
   /**
@@ -886,6 +889,32 @@ export class TaskGraph {
     if (!builtOn) return undefined;
     const base = this.tasks.resolve(builtOn.task);
     return base ? { task: base, branch: builtOn.branch, head: builtOn.head } : undefined;
+  }
+
+  /**
+   * When a merge approval stopped each wait it answers from holding this
+   * task's start (docs/task-graph.md, "A part that starts at approval"), by
+   * the wait's id: the approval the task started on, or while it has not
+   * started the one that answers it now. A wait that approval's own base
+   * carries needed each approval down to it. Empty where the kept approval
+   * no longer covers the version the task started on.
+   */
+  approvalAnsweredAt(record: Pick<TaskRecord, "id" | "shape">): Map<string, number> {
+    const answered = new Map<string, number>();
+    const base = record.shape?.built_on
+      ? this.startedOn(record)
+      : this.approvedPrerequisite(record);
+    const needs = this.needsMerge(record);
+    let part = base;
+    let at = 0;
+    while (part && !answered.has(part.task.id) && !needs.has(part.task.id)) {
+      const approval = part.task.delivery?.mergeAuthorization;
+      if (!approval || !approvalCovers(approval, part.head)) break;
+      at = Math.max(at, approval.at);
+      answered.set(part.task.id, at);
+      part = this.startedOn(part.task);
+    }
+    return answered;
   }
 
   /**
@@ -1433,11 +1462,12 @@ export class TaskGraph {
 
   /** Whether an open side-effect task's moment is a tag ("A side-effect task"). */
   static startsAtTag(record: Pick<TaskRecord, "status" | "shape">): boolean {
-    return (
-      record.status === "open" &&
-      record.shape?.side_effect === true &&
-      record.shape.side_effect_moment === "tag"
-    );
+    return record.status === "open" && TaskGraph.tagMoment(record);
+  }
+
+  /** Whether a side-effect task's moment is a tag, whatever its status. */
+  static tagMoment(record: Pick<TaskRecord, "shape">): boolean {
+    return record.shape?.side_effect === true && record.shape.side_effect_moment === "tag";
   }
 
   /**

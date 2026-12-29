@@ -9,7 +9,7 @@ import type { MergeReview } from "@shared/mergeReview";
 import { MERGE_HOLD_REFUSAL } from "@shared/plainProblem";
 import { hostedPresentation } from "@shared/presentationDestination";
 import { opensPullRequest } from "@shared/repos";
-import { seatTool, seatWords } from "../axi/appToolWords";
+import { inSeatCommands, seatTool } from "../axi/appToolWords";
 import type { ForgePull } from "../forge";
 import { appMergedAt, currentChange } from "../storage/changeProjection";
 import type { DirectionApproval, TaskDelivery, TaskRecord } from "../storage/taskRecords";
@@ -25,6 +25,7 @@ import { afterMergeWords } from "./deliveryWakes";
 import { cardKeepingOpen } from "./keepsOpen";
 import type { KeptApproval } from "./keptApproval";
 import { landClickedByCaptain, localLandFacts } from "./localLandReceipt";
+import { lostQuestionsText, questionsLostBy } from "./lostQuestions";
 import {
   candidateHead,
   closingApprovalOn,
@@ -33,7 +34,7 @@ import {
   standingAuthorization,
 } from "./mergeAuthorization";
 import type { MergeIssuer } from "./mergeIssuerWords";
-import { type DecisionsHold, type LastLookRefusal, reasonOf } from "./mergeOutcome";
+import { type GateHold, type LastLookRefusal, reasonOf } from "./mergeOutcome";
 import { asksAbout, openReviewQuestions } from "./reviewCard";
 import type { SettleOutcome, SettleServiceHost } from "./settleHost";
 import type { SettleLease, SettleLocks } from "./settleLocks";
@@ -196,9 +197,9 @@ export class SettleService {
         // only another commit stops the click.
         const ready = readyPresentation(record.delivery?.presentation);
         if (!ready || !initialStory || ready.head !== at)
-          return `${MERGE_HOLD_REFUSAL.storyNotReady} ${seatWords(softHoldWords("story", "firstmate"))}`;
+          return `${MERGE_HOLD_REFUSAL.storyNotReady} ${inSeatCommands(softHoldWords("story", "firstmate"))}`;
         if (ready.head !== initialStory.head)
-          return `${MERGE_HOLD_REFUSAL.commitAfterCard} ${seatWords(softHoldWords("story", "firstmate"))}`;
+          return `${MERGE_HOLD_REFUSAL.commitAfterCard} ${inSeatCommands(softHoldWords("story", "firstmate"))}`;
       }
       if (!clickedByCaptain(record, actor)) {
         const decisions = this.decisionsHold(record, taskId, at);
@@ -221,7 +222,7 @@ export class SettleService {
     record: TaskRecord,
     taskId: string,
     at: string | undefined,
-  ): string | DecisionsHold | undefined {
+  ): GateHold | undefined {
     // The first mate's own cards never hold its own merge (INF-242's
     // question 9): a crewmate's question, a write request or a
     // validation question still does.
@@ -252,10 +253,11 @@ export class SettleService {
         ? MERGE_HOLD_REFUSAL.captainWait(wait.reason)
         : gateHoldWords(record, passed, reading);
     if (!reason) return undefined;
-    const text = `${reason}. ${seatWords(softHoldWords("decisions", "firstmate"))}`;
+    const text = `${reason}. ${inSeatCommands(softHoldWords("decisions", "firstmate"))}`;
     // A scheduled continuation or the plan's allowance ends without the captain's answer.
-    if (!question && !wait && !reading.decision) return text;
-    return { decisions: true, text, ...(question ? { asked: question.title } : {}) };
+    if (!question && !wait && !reading.decision)
+      return { wait: reading.allowance ? "allowance" : "continuation", text };
+    return { wait: "decisions", text, ...(question ? { asked: question.title } : {}) };
   }
 
   /**
@@ -360,6 +362,15 @@ export class SettleService {
         landClickedByCaptain(actor, direction, record.pendingSettle),
       );
       this.host.broadcastEvent({ type: "task_landed", taskId, title: record.title, mode });
+      // A pull request opened before the task's delivery moved to local-only
+      // closes once the local merge put its work in, while the branch it
+      // names still exists. One left open is said on the task's record and
+      // the feed, with the task filed to close it; the merge stands.
+      const pull =
+        this.host.tasks.get(taskId)?.delivery?.prNumber !== undefined
+          ? await this.closing.closeOpenPullRequest(taskId)
+          : undefined;
+      const pullText = pull?.text ? ` ${pull.text}` : "";
       // A question still open on the task keeps it open past the merge (INF-2525).
       const stillOpen = await this.stillOpen(record, undefined, after);
       if (stillOpen) {
@@ -374,7 +385,7 @@ export class SettleService {
         const textSaid = said("recordNoteMergeLandedInto", { title: record.title, into });
         const continued = {
           ok: true,
-          text: englishOf(textSaid),
+          text: `${englishOf(textSaid)}${pullText}`,
           textSaid,
           continued: true,
           stillOpen,
@@ -392,7 +403,7 @@ export class SettleService {
           ...receipt,
         },
       });
-      return { ok: true, text: `Merged "${record.title}" into ${into}.` };
+      return { ok: true, text: `Merged "${record.title}" into ${into}.${pullText}` };
     } catch (caught) {
       if (caught instanceof LocalMergeConflict && this.host.localRepair) {
         this.host.localRepair(taskId, caught.clash, actor);
@@ -1213,7 +1224,8 @@ export class SettleService {
       }
     }
     // One owner across cards, the shell, and conversational tools. Claim
-    // before the first await, and retain it through worktree cleanup.
+    // before the first await, and retain it until the close is recorded and
+    // answered; the working copy goes behind that (`TaskClosing.putAway`).
     const lease = this.locks.claim(taskId, mode);
     const boundary = this.mergeBoundary(
       lease,
@@ -1233,24 +1245,31 @@ export class SettleService {
           destination && !hostedPresentation(destination)
             ? readyPresentation(presentation)
             : undefined;
-        const waited = await lease.waitForTurnEnd(
-          existing ?? {
-            mode,
-            actor,
-            requestedAt: this.host.now(),
-            proceedWithOpen,
-            ...(direction ? { direction } : {}),
-            ...(questionHead ? { questionHead } : {}),
-            ...(after === "continue" ? { continues: true as const } : {}),
-            ...(story ? { story } : {}),
-          },
-        );
-        if (!waited.ended)
-          return {
-            ok: false,
-            text: `Cannot ${mode} task ${taskId}: ${waited.cancelled} while it waited for its crewmate's turn to end.`,
-            ...reasonOf(saidPart("settleHoldMergeWayChanged")),
-          };
+        const intent = existing ?? {
+          mode,
+          actor,
+          requestedAt: this.host.now(),
+          proceedWithOpen,
+          ...(direction ? { direction } : {}),
+          ...(questionHead ? { questionHead } : {}),
+          ...(after === "continue" ? { continues: true as const } : {}),
+          ...(story ? { story } : {}),
+        };
+        for (;;) {
+          const waited = await lease.waitForTurnEnd(intent);
+          if (!waited.ended)
+            return {
+              ok: false,
+              text: `Cannot ${mode} task ${taskId}: ${waited.cancelled} while it waited for its crewmate's turn to end.`,
+              ...reasonOf(saidPart("settleHoldMergeWayChanged")),
+            };
+          // The app's own merge waits out a direction's first read here too: refused for it, a
+          // merge resumed after a restart would have no card left to go on from.
+          const record = this.host.tasks.get(taskId);
+          const heard = actor === "app" && record && this.host.directionsHeard?.(record);
+          if (!heard) break;
+          await heard;
+        }
       }
       return await this.settleTaskOnce(
         taskId,
@@ -1386,7 +1405,7 @@ export class SettleService {
     return {
       ok: false,
       // i18n-exempt: a refusal served to the first mate, not shown to a person
-      text: `Cannot merge yet: ${MERGE_HOLD_REFUSAL.reviewQuestions}${one ? "question" : "questions"} ${names} ${one ? "waits" : "wait"} for the captain's answer, and the merge waits for it. ${seatWords(softHoldWords("decisions", "firstmate"))}`,
+      text: `Cannot merge yet: ${MERGE_HOLD_REFUSAL.reviewQuestions}${one ? "question" : "questions"} ${names} ${one ? "waits" : "wait"} for the captain's answer, and the merge waits for it. ${inSeatCommands(softHoldWords("decisions", "firstmate"))}`,
       stop: "questions",
     };
   }
@@ -1452,7 +1471,7 @@ export class SettleService {
         return {
           ok: false,
           // i18n-exempt: a refusal served to the first mate, not shown to a person
-          text: `Cannot merge yet: ${typeof decisions === "string" ? decisions : decisions.text}`,
+          text: `Cannot merge yet: ${decisions.text}`,
           stop: "questions",
         };
       const minted = this.approvals.authorizeMerge(
@@ -1505,6 +1524,7 @@ export class SettleService {
   ): Promise<SettleOutcome> {
     const record = this.host.tasks.get(taskId);
     const title = record?.title ?? taskId;
+    const open = record && !TaskService.isClosed(record);
     if (!this.locks.holder(taskId) && record) {
       const waitsForTurn = (mode === "merge-pr" || mode === "land") && this.locks.working(taskId);
       const number = record.delivery?.prNumber;
@@ -1512,7 +1532,7 @@ export class SettleService {
         mode === "merge-pr" && number !== undefined ? changeName(record, number) : undefined;
       this.reports.settleLine(taskId, settlingSaid(mode, change, waitsForTurn));
     }
-    const { result, kept, authorization } = await this.attemptApproved(
+    const attempt = await this.attemptApproved(
       taskId,
       mode,
       confirm,
@@ -1522,6 +1542,11 @@ export class SettleService {
       direction,
       questionHead,
     );
+    const { kept, authorization } = attempt;
+    const lost = mode === "discard" && open ? questionsLostBy(this.host.tasks, taskId) : [];
+    const result = lost.length
+      ? { ...attempt.result, text: `${attempt.result.text} ${lostQuestionsText(lost)}` }
+      : attempt.result;
     // Only the captain's own click leaves them with no card to read (INF-2913).
     const clicked = actor === "captain" && (!authorization || authorization.issuer === "captain");
     this.reports.reportOutcome(

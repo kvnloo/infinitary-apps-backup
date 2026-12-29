@@ -55,6 +55,8 @@ const EVERY_WAIT: Record<MergeWait, true> = {
   "host-removed": true,
   questions: true,
   decisions: true,
+  continuation: true,
+  allowance: true,
   method: true,
   "no-method": true,
 };
