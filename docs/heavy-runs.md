@@ -605,6 +605,10 @@ On a Mac it names `taskpolicy -m`, which ends a program that passes a memory lim
 The app only informs: it never stops, pauses, limits or re-queues the run (INF-1621).
 Memory outside the run's own process group, such as a simulator's, a container's or a separate model server's, is not counted.
 
+For Pi, the app queues the warning before moving the waiting shell to a job, so the turn reads the warning when the tool returns.
+The warning does not say a command moved, since it goes in before the move and the job receipt names the command when it moves.
+For Pi on a work computer, `inf:session:background` follows the steer order.
+
 A Claude crewmate that waits on a command in its shell reads nothing until the command ends or moves to the client's background.
 A client from 2.1.354 moves it by itself after two minutes and keeps the run's time limit ([Claude client](claude-client.md),
 "The crewmate on Claude"),
@@ -618,7 +622,7 @@ so on a computer that runs work a silent one never holds the task's later orders
 and the home waits five for that answer,
 the way there and back included (`MOVE_COMMANDS_MS`).
 When a command moved, the wake says so; when the client refuses, has nothing to move or does not answer in time, the wake goes as any other.
-On a computer that runs work the home asks with the order `inf:session:background` first, only where that computer lists `background-commands`.
+For Claude on a work computer, the home sends `inf:session:background` first, only where that computer lists `background-commands`.
 
 ## A run that fills the graphics chip
 
