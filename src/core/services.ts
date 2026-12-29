@@ -824,7 +824,6 @@ async function buildServices(
     paths,
     axiBinDir,
     tasks,
-    jobs,
     shellGroups,
     browsers: browserData,
     browserDisabled,

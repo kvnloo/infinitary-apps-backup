@@ -718,7 +718,6 @@ export async function world(
               ...(options.leftovers
                 ? { taskFolder: (task: string) => tasks.folders(task).root }
                 : {}),
-              ...(jobs ? { answering: (shell: string) => jobs.answering(shell) } : {}),
               tell,
               ask,
               log: (line) =>
@@ -738,7 +737,12 @@ export async function world(
           factories: {
             pi: createPiSessionFactory({
               agentDir: join(dir, "pi-agent"),
-              ...(jobs ? { runBash: (input) => jobs.run(input) } : {}),
+              ...(jobs
+                ? {
+                    runBash: (input) => jobs.run(input),
+                    backgroundBash: (ownerId) => jobs.backgroundNow(ownerId),
+                  }
+                : {}),
             }),
             ...(options.claude ? { claude: options.claude.factory } : {}),
           },
