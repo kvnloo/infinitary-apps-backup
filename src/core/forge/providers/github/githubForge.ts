@@ -58,7 +58,7 @@ import { EXPLAINED_OPEN_REFUSALS, readOpenRefusalFacts } from "./openRefusal";
 import { readProjectAccess } from "./projectAccess";
 import { checksReadRecord } from "./recordChecks";
 import { GitHubReleaseUploads, githubUploadOrigin } from "./releaseUploads";
-import { REVIEW_QUERY, reviewOfAnswer } from "./reviews";
+import { REVIEW_QUERY, readReview } from "./reviews";
 import { GitHubRunCalls } from "./runCalls";
 import { GitHubWatchFacts, GitHubWatchReads } from "./watchReads";
 import { GitHubWorkflows } from "./workflows";
@@ -1029,32 +1029,25 @@ export class GitHubForge implements Forge {
     return queued;
   }
 
-  /**
-   * The pull request's review fact (`./reviews.ts`). A failed read is unknown;
-   * a refused sign-in still surfaces when the reading is needed for more than display.
-   */
-  private async review(
-    number: number,
-    head: string,
-    displayOnly: boolean,
-  ): Promise<NonNullable<ForgePull["review"]>> {
-    try {
-      const answer = await this.request(
-        "POST",
-        "",
-        {
-          query: REVIEW_QUERY,
-          variables: { owner: this.owner(), name: this.location.name as string, number },
-        },
-        API_VERSION,
-        undefined,
-        githubGraphqlUrl(this.base),
-      );
-      return reviewOfAnswer(answer, this.place, number, head);
-    } catch (caught) {
-      if (!displayOnly && isSignInForgeFailure(caught)) throw caught;
-      return { state: "unknown" };
-    }
+  private review(number: number, head: string, displayOnly: boolean) {
+    return readReview(
+      () =>
+        this.request(
+          "POST",
+          "",
+          {
+            query: REVIEW_QUERY,
+            variables: { owner: this.owner(), name: this.location.name as string, number },
+          },
+          API_VERSION,
+          undefined,
+          githubGraphqlUrl(this.base),
+        ),
+      this.place,
+      number,
+      head,
+      displayOnly,
+    );
   }
 
   async markReady(change: ForgeChange, beforeSend: () => void): Promise<ForgeChange> {
@@ -1143,15 +1136,7 @@ export class GitHubForge implements Forge {
       read && readiness === "draft"
         ? await this.draftAsks(number, pull.base.ref, pull.user?.login, read.waitsOn ?? [])
         : undefined;
-    const review: ForgePull["review"] =
-      read && displayOnly
-        ? {
-            state: "none",
-            ...(read.approvalCommits ? { approvalCommits: read.approvalCommits } : {}),
-          }
-        : read && asks
-          ? { ...read, asks }
-          : read;
+    const review = read && asks ? { ...read, asks } : read;
     return {
       number: pull.number,
       ...(options?.recipients ? { requestedReviewers: read?.waitsOn } : {}),

@@ -1,5 +1,5 @@
 import type { PullReview, PullReviewer } from "@shared/pullReview";
-import { ForgeError } from "../../forge";
+import { ForgeError, isSignInForgeFailure } from "../../forge";
 
 /**
  * GitHub's review state of one pull request, which its REST reading does not
@@ -111,4 +111,25 @@ export function reviewOfAnswer(
     ...(changesBy.length ? { changesBy } : {}),
     ...(pull.viewerCanMergeAsAdmin === true ? { signInMaySkip: true as const } : {}),
   };
+}
+
+/** An advisory read must not turn a clean pull request into a review or sign-in hold. */
+export async function readReview(
+  request: () => Promise<unknown>,
+  place: string,
+  number: number,
+  head: string,
+  displayOnly: boolean,
+): Promise<PullReview> {
+  try {
+    const review = reviewOfAnswer(await request(), place, number, head);
+    if (!displayOnly) return review;
+    return {
+      state: "none",
+      ...(review.approvalCommits ? { approvalCommits: review.approvalCommits } : {}),
+    };
+  } catch (caught) {
+    if (!displayOnly && isSignInForgeFailure(caught)) throw caught;
+    return { state: displayOnly ? "none" : "unknown" };
+  }
 }
