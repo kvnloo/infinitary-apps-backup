@@ -29,7 +29,7 @@
   "settleApprovalDraftUnknown": "tu clic la envía a revisión y fusiona cuando se apruebe",
   "settleApprovalLabel": "Aprobación",
   "settleApprovalNoOne": "obligatoria, aún no se pidió a nadie",
-  "settleApprovalOlderCommits": "las aprobaciones solo cubren commits anteriores",
+  "settleApprovalOlderCommits": "solo para commits anteriores",
   "settleApprovalSignInMaySkip": "{state}; tu sesión puede fusionar sin ella",
   "settleApprovalWaitsOn": "espera a {who}",
   "settleApprovalWaitsOnOwners": "espera a {who} (propietarios del código)",

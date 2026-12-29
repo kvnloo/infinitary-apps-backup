@@ -26,7 +26,7 @@
   "settleApprovalDraftUnknown": "your click sends it for review, then merges once approved",
   "settleApprovalLabel": "Approval",
   "settleApprovalNoOne": "required, no one is asked yet",
-  "settleApprovalOlderCommits": "approvals cover earlier commits only",
+  "settleApprovalOlderCommits": "earlier commits only",
   "settleApprovalSignInMaySkip": "{state}; your sign-in may merge without it",
   "settleApprovalWaitsOn": "waits on {who}",
   "settleApprovalWaitsOnOwners": "waits on {who} (code owners)",
