@@ -125,7 +125,7 @@ function unfinishedBlock(run: PlanCritiqueRun, offered: boolean): OutcomeBlock |
 
 /** A plan card's Critique block, in the app's words; empty while no critique was asked for. */
 function critiqueBlock(run: PlanCritiqueRun | undefined, version: string, offered: boolean) {
-  const block = run && (unfinishedBlock(run, offered) ?? finishedBlock(run, version));
+  const block = run && finishedBlock(run, version);
   return block
     ? outcomeBlock(
         block,
@@ -151,7 +151,7 @@ export function drawnWithCritique<
   const authored = card.body.replace(CRITIQUE_BLOCK, "").replace(CRITIQUE_LINE, "");
   return {
     ...card,
-    body: `${critiqueBlock(run, version, critique !== undefined)}${authored}`,
+    body: `${authored}${critiqueBlock(run, version, critique !== undefined)}`,
     // Last, so the footer draws it left of the default and ⌘2 presses it.
     actions: critique ? [...own, critique] : own,
   };
