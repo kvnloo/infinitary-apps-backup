@@ -811,6 +811,7 @@
         "!tests/registry-pipeline.integration.test.ts",
         "!src/core/sql/forkChildProcess.integration.test.ts",
         "!src/core/storage/storageThreads.integration.test.ts",
+        "!src/core/workspace/folderReads.integration.test.ts",
         "!src/core/threadsEndIdle.integration.test.ts",
         "!src/core/programThread.integration.test.ts",
         "!src/core/connection/listenPastStarts.integration.test.ts",

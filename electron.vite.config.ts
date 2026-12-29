@@ -92,6 +92,8 @@ export default defineConfig({
           // a runaway statement is stopped by killing it (src/core/sql/).
           sqlProcess: resolve(__dirname, "src/core/sql/sqlProcess.ts"),
           diskVolumeProcess: resolve(__dirname, "src/core/placed/diskVolumeProcess.ts"),
+          // Folder reads macOS may hold, apart so the app can quit (src/core/workspace/folderReads.ts).
+          folderReadProcess: resolve(__dirname, "src/core/workspace/folderReadProcess.ts"),
           // Apart from main, which a fault in the driver reads would end.
           graphicsProcess: resolve(__dirname, "src/core/placed/graphicsProcess.ts"),
           recordProcess: resolve(__dirname, "src/core/recordReads/recordProcess.ts"),

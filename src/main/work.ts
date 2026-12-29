@@ -25,6 +25,7 @@ import { registerFrameScheme } from "./frames/frameScheme";
 import { askNotification } from "./host/askNotification";
 import { createAxiProcessSpawner } from "./host/axiProcess";
 import { diskDiscovery } from "./host/diskDiscovery";
+import { readFoldersInUtilityProcess } from "./host/folderReadProcess";
 import { createGraphicsProcessSpawner } from "./host/graphicsProcess";
 import { hostProbes } from "./host/hostProbes";
 import { createLocalDialProcessSpawner } from "./host/localDialProcess";
@@ -198,6 +199,7 @@ export function runWorkMode(args: readonly string[], mainDir: string): void {
   app.commandLine.appendSwitch("in-process-gpu");
   app.commandLine.appendSwitch("enable-features", "NetworkServiceInProcess2");
   const { place, launcher, serviceManager, backgroundEnv } = workContext();
+  readFoldersInUtilityProcess(mainDir);
   // Chromium's own files, which Electron makes even with no window, go in
   // the work folder, never in the app's own userData: the folder the work is
   // in now, whose `chromium/` the one-time move leaves behind.
