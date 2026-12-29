@@ -5,7 +5,11 @@ import { changeNumberLabel, forgeOf, GITHUB_COM } from "@shared/forge";
 import { pullIsTheirs } from "@shared/forgeAccounts";
 import { changePageUrl } from "@shared/forgeKinds";
 import { fixedHoldWords, overridePasses } from "@shared/holds";
-import type { AbsentChecksDeclaration, AuthorCarefulRecord, MergeReview } from "@shared/mergeReview";
+import type {
+  AbsentChecksDeclaration,
+  AuthorCarefulRecord,
+  MergeReview,
+} from "@shared/mergeReview";
 import { LEAVE_MERGES_REFUSAL, leavesMerges } from "@shared/repos";
 import { resolvedWorkBranch } from "@shared/workingBranch";
 import { NEVER_SENT_AGAIN } from "@shared/writeAsk";
