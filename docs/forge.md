@@ -1914,17 +1914,20 @@ Evidence: `repairLane.bounded.test.ts` (every sequence of up to 8 rests, let-gos
 A pull request the host holds for a person's review says so in a typed fact read with it (`ForgePull.review`, `src/shared/pullReview.ts`; INF-8759, from a person's report that merge cards offered "Merge the pull request" while a code owner's approval was still required).
 Its state is `required` (an approval the rules ask for has not come), `changes-requested`, `approved`, `none` (no review holds it) or `unknown` (the host did not say); unknown never reads as none.
 It names who the review waits on - people and teams, each marked when the host asked them as a code owner - and who asked for changes.
-Each host is read in its own terms, and only for an open pull request the host does not read clean:
+Each host reads review holds in its own terms, for open pull requests it does not read clean:
 
 | Host | Read from |
 | --- | --- |
-| GitHub | one GraphQL read of `reviewDecision`, the open `reviewRequests` (`asCodeOwner` marks a code owner), `latestOpinionatedReviews` and `viewerCanMergeAsAdmin` (the sign-in may merge without the review); a failed read is unknown |
+| GitHub | one GraphQL read of `reviewDecision`, the open `reviewRequests` (`asCodeOwner` marks a code owner), `latestOpinionatedReviews` (with approval commit IDs) and `viewerCanMergeAsAdmin` (the sign-in may merge without the review); a failed read is unknown |
 | GitLab | `detailed_merge_status` (`not_approved` is required, `requested_changes` a changes request, any other hold unknown, since GitLab shows one hold at a time and another can stand in front of an approval), with `.../approvals` for who has approved and `.../reviewers` for who asked for changes |
 | Bitbucket Cloud | the blocking mergeability checks (`minimum_approvals`, `minimum_default_reviewer_approvals`, `no_changes_requested`) and the pull request's participants |
 | Bitbucket Data Center | a vetoed merge's reviewers by their typed status (`NEEDS_WORK`, `UNAPPROVED`); no reviewer to name is unknown, since the veto's words are never parsed |
 
 Every reading of the task's own pull request keeps the fact on its delivery (`delivery.pullReview`, `observePullReview`, `src/core/orchestrator/pullReviews.ts`), keyed by number and version: the check watch's read, `check_change`, the quiet comments read and every merge read.
-A clean reading drops it; a reading with no fact keeps the last one.
+A clean reading drops the review hold.
+GitHub checks for the merge card also read approvals on clean pull requests.
+The card warns when all reported approvals cover earlier commits and the full list is known for the offered version.
+The warning does not block merges or change the button.
 At green, the merge card's button reads "Merge once approved" while the kept fact for the offered version is required or a changes request; pending or failed checks keep their own words first.
 The fact strip adds an Approval state beside the crew's Review: who it waits on (code owners marked), who asked for changes, or that no one is asked yet.
 A sign-in the host lets merge without the review (`signInMaySkip`, GitHub's administrator merge) keeps the plain merge words instead, its Approval state adds "your sign-in may merge without it", and its click merges at once; the Activity line then says the host let the sign-in skip the review, naming who was asked, when the merge's own read of the pull request (the checks run's) still finds the review holding; an approval since or an unknown read gives the plain Merged line (the captain's answer to INF-8780's finding f1: "Show Merge the pull request for such sign-ins; still merges at once").

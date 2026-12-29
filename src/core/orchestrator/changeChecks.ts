@@ -337,7 +337,9 @@ export class ChangeChecks {
           (refresh && noneStarted(checks)) ||
           waitsOnlyForRuns(checks.items) ||
           !this.checksPending(record, { change, forge, ...project }, checks))
-          ? await inTurn(forge.pull(change.number).catch(() => undefined))
+          ? await inTurn(
+              forge.pull(change.number, { approvalCommits: true }).catch(() => undefined),
+            )
           : undefined;
       this.assertCheckTarget(record, change);
       const conflict = conflictsAt(reviewed, change.headSha);
@@ -773,7 +775,9 @@ export class ChangeChecks {
       // i18n-exempt: a step name served to the crewmate and the first mate
       noteStep("reading the pull request");
       const mergeability =
-        change.number !== undefined && forge.pull ? await forge.pull(change.number) : undefined;
+        change.number !== undefined && forge.pull
+          ? await forge.pull(change.number, { approvalCommits: true })
+          : undefined;
       this.assertCheckTarget(record, change);
       if (mergeability) {
         this.observeContribution(record, forge, mergeability);

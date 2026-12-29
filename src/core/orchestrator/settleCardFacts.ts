@@ -105,7 +105,7 @@ import { checkVerdicts } from "./checkVerdicts";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { currentHandoff } from "./draftHandoff";
 import { ownChangeLines } from "./ownChangeLines";
-import { offeredDraftReview, offeredPullReview } from "./pullReviews";
+import { offeredDraftReview, offeredPullReview, offeredStaleApprovals } from "./pullReviews";
 import { reviewCoversHead, reviewPassesUnpushed, reviewSameFilesAt } from "./reviewCarry";
 import { reviewSlot, type TheirChange, type TheirStory, theirChangeOf } from "./theirChange";
 
@@ -819,6 +819,7 @@ export class SettleFacts {
     // "A review the host requires"): who it waits on or who asked for
     // changes. Its own fact, beside the crew's Review above.
     const approval = offeredPullReview(factsDelivery);
+    const stale = offeredStaleApprovals(factsDelivery);
     // The crew's review draft (docs/forge.md, "A project whose merges need a
     // review"): who the click would ask, before anyone has seen it.
     const handoff = currentHandoff(factsDelivery);
@@ -850,12 +851,20 @@ export class SettleFacts {
             : saidPart("settleApprovalNoOne");
       state(
         "approval",
-        approval.state === "changes-requested" ? "warn" : "idle",
+        approval.state === "changes-requested" || stale ? "warn" : "idle",
         saidMark(said("settleApprovalLabel")),
         // The button then merges at once, so the strip promises no wait.
         saidMark(
           approval.signInMaySkip ? said("settleApprovalSignInMaySkip", { state: held }) : held,
         ),
+        stale ? [saidPart("settleApprovalOlderCommits")] : undefined,
+      );
+    } else if (stale) {
+      state(
+        "approval",
+        "warn",
+        saidMark(said("settleApprovalLabel")),
+        saidMark(said("settleApprovalOlderCommits")),
       );
     }
     // The captain's standing override (docs/delivery-rigor.md, "The

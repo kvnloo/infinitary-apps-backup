@@ -1030,10 +1030,14 @@ export class GitHubForge implements Forge {
   }
 
   /**
-   * The pull request's review fact (`./reviews.ts`); a read that fails, but
-   * for a refused sign-in, is unknown, never none.
+   * The pull request's review fact (`./reviews.ts`). A failed read is unknown;
+   * a refused sign-in still surfaces when the reading is needed for more than display.
    */
-  private async review(number: number): Promise<NonNullable<ForgePull["review"]>> {
+  private async review(
+    number: number,
+    head: string,
+    displayOnly: boolean,
+  ): Promise<NonNullable<ForgePull["review"]>> {
     try {
       const answer = await this.request(
         "POST",
@@ -1046,9 +1050,9 @@ export class GitHubForge implements Forge {
         undefined,
         githubGraphqlUrl(this.base),
       );
-      return reviewOfAnswer(answer, this.place, number);
+      return reviewOfAnswer(answer, this.place, number, head);
     } catch (caught) {
-      if (isSignInForgeFailure(caught)) throw caught;
+      if (!displayOnly && isSignInForgeFailure(caught)) throw caught;
       return { state: "unknown" };
     }
   }
@@ -1123,24 +1127,31 @@ export class GitHubForge implements Forge {
     const headRepo = pull.head.repo?.full_name;
     const readiness = readinessOf(pull);
     const open = pull.state === "open" && !merged;
-    // Only a pull request GitHub holds by its rules may be held by a review;
-    // one behind keeps it for when it is brought up to date. Other states
-    // (clean, a conflict, a draft, still computing) cost no second read.
-    // A draft's review is read too, with who marking it ready would ask
-    // (docs/forge.md, "A project whose merges need a review").
+    // A clean pull request needs this extra read only for the card. That
+    // reading must never turn a clean result into a review hold.
+    const displayOnly = readiness === "clean" && !!options?.approvalCommits && !options.recipients;
     const read =
       open &&
       (options?.recipients ||
+        displayOnly ||
         readiness === "blocked" ||
         readiness === "behind" ||
         readiness === "draft")
-        ? await this.review(number)
+        ? await this.review(number, pull.head.sha, displayOnly)
         : undefined;
     const asks =
       read && readiness === "draft"
         ? await this.draftAsks(number, pull.base.ref, pull.user?.login, read.waitsOn ?? [])
         : undefined;
-    const review = read && asks ? { ...read, asks } : read;
+    const review: ForgePull["review"] =
+      read && displayOnly
+        ? {
+            state: "none",
+            ...(read.approvalCommits ? { approvalCommits: read.approvalCommits } : {}),
+          }
+        : read && asks
+          ? { ...read, asks }
+          : read;
     return {
       number: pull.number,
       ...(options?.recipients ? { requestedReviewers: read?.waitsOn } : {}),

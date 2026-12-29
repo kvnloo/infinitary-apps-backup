@@ -76,6 +76,8 @@ export type StubReview = {
   requested?: { login?: string; team?: string; codeOwner?: boolean }[];
   /** Whose newest review asks for changes. */
   changesBy?: string[];
+  /** Which commit each approving review covers. */
+  approvals?: { login: string; oid?: string }[];
   /** The signed-in account may merge past the rules, as an administrator. */
   adminMayMerge?: boolean;
 };

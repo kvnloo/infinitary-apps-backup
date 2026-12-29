@@ -228,7 +228,12 @@ export type ForgePullComment = import("@shared/pullComments").PullCommentFact & 
 /** One of the app's own comments on a pull request, with its words: an id to rewrite or delete it by. */
 export type ForgeComment = { id: number; body: string };
 
-export type ForgePullOptions = { description?: true; recipients?: true };
+export type ForgePullOptions = {
+  description?: true;
+  recipients?: true;
+  /** Read approval commits for display even when the host reads the pull request clean. */
+  approvalCommits?: true;
+};
 
 /** One pull request (a merge request on GitLab) read by its number, whatever its state (FI3-304). */
 export type ForgePull = {
