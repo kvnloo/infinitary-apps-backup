@@ -230,7 +230,7 @@ const CHOSEN_WAY_WORDS: Record<MergeWay, string> = {
   squash:
     "It makes a squash merge. The project's chosen Merge method is a squash, and the app sends no other way.",
   rebase:
-    "It makes a rebase merge: each commit of the change goes in on its own, with no squash and no merge commit. That is the project's chosen Merge method, and the app sends no other way.",
+    "It makes a rebase merge: each commit of the change goes in on its own, with no squash. On Bitbucket a merge commit is added over them. That is the project's chosen Merge method, and the app sends no other way.",
   merge:
     "It merges without squashing, keeping the change's commits under a merge commit, except where the project's own settings on the host fast-forward instead. That is the project's chosen Merge method, and the app sends neither a squash nor a rebase merge.",
 };

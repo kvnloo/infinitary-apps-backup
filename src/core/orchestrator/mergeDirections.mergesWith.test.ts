@@ -127,7 +127,10 @@ it("says how the change would go in, on its own and with the project's other app
 // docs/forge.md, "A requested merge": a project's Merge method is the only way a change merged alone goes in.
 it.each([
   ["squash", "It makes a squash merge. The project's chosen Merge method is a squash"],
-  ["rebase", "It makes a rebase merge: each commit of the change goes in on its own"],
+  [
+    "rebase",
+    "It makes a rebase merge: each commit of the change goes in on its own, with no squash. On Bitbucket a merge commit is added over them.",
+  ],
   ["merge", "It merges without squashing, keeping the change's commits under a merge commit"],
 ] as const)("tells a change merged alone as the project's %s Merge method", async (way, words) => {
   const origin = "https://github.com/octo/meter.git";
