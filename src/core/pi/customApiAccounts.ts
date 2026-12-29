@@ -993,26 +993,31 @@ export class CustomApiAccountOwner {
       throw new Error("This connection follows a file or another computer.");
     if (live.rechecking) throw new Error("A connection check is already running.");
     assertCustomModelLimits({ context, output });
-    const stored = live.stored;
-    const model = stored.input.models.find((entry) => entry.id === modelId);
+    const model = live.stored.input.models.find((entry) => entry.id === modelId);
     if (!model) throw new Error("This connection has no such model.");
     if (model.context === context && model.output === output) return false;
-    const next: Stored = {
-      ...stored,
-      input: {
-        ...stored.input,
-        models: stored.input.models.map((entry) =>
-          entry.id === modelId ? { ...entry, context, output } : entry,
-        ),
-      },
-      proofs: { ...stored.proofs },
-    };
     const abort = new AbortController();
     live.rechecking = abort;
     try {
-      const proof = await checkCustomApiModel(this.candidate(next, modelId), abort.signal);
+      await this.unlock(live);
+      const stored = live.stored;
+      const withSizes = (current: Stored): Stored => ({
+        ...current,
+        input: {
+          ...current.input,
+          models: current.input.models.map((entry) =>
+            entry.id === modelId ? { ...entry, context, output } : entry,
+          ),
+        },
+        proofs: { ...current.proofs },
+      });
+      const proof = await checkCustomApiModel(
+        this.candidate(withSizes(stored), modelId),
+        abort.signal,
+      );
       if (live.closed || !live.enabled || live.stored !== stored)
         throw new Error("The connection changed while its model was checked.");
+      const next = withSizes(live.stored);
       next.proofs[modelId] = proof;
       this.write(live.ref, next);
       live.stored = next;

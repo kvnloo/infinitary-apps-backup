@@ -146,6 +146,73 @@ describe("the core, driven with no Electron in the process", () => {
     }
   });
 
+  // Intent: the maintainer's review of pull request 2874 requires Settings changes to continue during a model check.
+  it("keeps Settings responsive and respects pause or disconnect during a size check", async () => {
+    const api = await startCustomApiFixture(0);
+    const ids: string[] = [];
+    const previous = await core.dispatch("inf:settings:notifications:get", []);
+    try {
+      for (const action of ["pause", "disconnect"] as const) {
+        const draft = core.services.vault.customPrepare({
+          label: `Local gateway ${action}`,
+          baseUrl: api.baseUrl,
+          approvedDestination: api.baseUrl,
+          mode: "local",
+          protocol: "openai-completions",
+          key: "disposable-gateway-key",
+          noKey: false,
+          headers: [],
+          unencryptedLocalApproved: true,
+          allowStorageDefault: false,
+          storageApproved: false,
+          models: [{ id: "operator-model", context: 65536, output: 1024 }],
+        });
+        await core.services.vault.customCheck(draft.draftId ?? "", "operator-model");
+        const account = await core.services.vault.customSave(draft.draftId ?? "", false);
+        ids.push(account.id);
+        const reached = api.holdCheck();
+        const checking = core.dispatch("inf:accounts:custom:model-sizes:set", [
+          account.id,
+          "operator-model",
+          131072,
+          4096,
+        ]);
+        const outcome = checking.then(
+          () => "saved",
+          () => "refused",
+        );
+        await reached;
+        try {
+          expect(await core.dispatch("inf:settings:notifications:set", [!previous])).toBe(
+            !previous,
+          );
+          if (action === "pause") {
+            await core.dispatch("inf:accounts:set-enabled", [account.id, false]);
+          } else {
+            await core.dispatch("inf:accounts:remove", [account.id]);
+            expect(await outcome).toBe("refused");
+          }
+        } finally {
+          api.releaseCheck();
+        }
+        expect(await outcome).toBe("refused");
+        if (action === "pause") {
+          expect(
+            core.services.vault.customViews().find((view) => view.accountId === account.id)
+              ?.models[0],
+          ).toMatchObject({ context: 65536, output: 1024 });
+        } else {
+          expect(core.services.vault.list().some((entry) => entry.id === account.id)).toBe(false);
+        }
+      }
+    } finally {
+      api.releaseCheck();
+      for (const id of ids) if (core.services.vault.get(id)) await core.services.vault.remove(id);
+      await core.dispatch("inf:settings:notifications:set", [previous]);
+      await api.close();
+    }
+  });
+
   it("answers the handshake from the host's own build identity", async () => {
     const health = await core.dispatch("inf:app:healthcheck", []);
     expect(health.ok).toBe(true);

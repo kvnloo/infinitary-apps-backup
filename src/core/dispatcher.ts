@@ -1488,6 +1488,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
   // A large model download must not hold unrelated Settings writes behind it.
   // Its own queue still takes the readiness snapshot after the previous download.
   let voiceTail = Promise.resolve();
+  // A model check can wait on its server and must not hold other Settings changes.
+  let modelSizesTail = Promise.resolve();
   let setupTail = Promise.resolve();
   const commandTails = new Map<string, Promise<void>>();
   /** Each window's own changes, in order (`route`). */
@@ -1703,6 +1705,14 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     if (channel === "inf:repos:setup") {
       const result = setupTail.then(() => dispatch(channel, rawArgs, actor));
       setupTail = result.then(
+        () => undefined,
+        () => undefined,
+      );
+      return result;
+    }
+    if (channel === "inf:accounts:custom:model-sizes:set") {
+      const result = modelSizesTail.then(() => dispatch(channel, rawArgs, actor));
+      modelSizesTail = result.then(
         () => undefined,
         () => undefined,
       );
