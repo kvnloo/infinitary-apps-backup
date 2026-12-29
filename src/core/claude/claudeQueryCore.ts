@@ -129,8 +129,8 @@ export type ClaudeSessionDeps = {
   /** The SDK's query; tests script one. */
   query?: ClaudeQueryFactory;
   /**
-   * The person's own Claude Code token command, address and gateway headers,
-   * read as each client starts and handed to it (`carriedAccess` in
+   * The person's own Claude Code token command, address, gateway headers and
+   * model names, read as each client starts and handed to it (`carriedAccess` in
    * `claudeAccess.ts`). Production reads them with the client library's
    * settings reader; tests that leave it out hand the client none.
    */

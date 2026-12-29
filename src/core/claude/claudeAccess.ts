@@ -30,8 +30,9 @@ import { claudeConfigFile, defaultClaudeConfigDir } from "./claudeQuota";
  * Infinitary never runs the command and never sees what it prints. The
  * organization's tier needs nothing from the app: the client reads it in
  * every session whatever `settingSources` says. Of the person's own
- * settings only these two keys, and the custom headers a gateway asks for
- * (`ANTHROPIC_CUSTOM_HEADERS`, such as a team id), reach a session
+ * settings only these two keys, the custom headers a gateway asks for
+ * (`ANTHROPIC_CUSTOM_HEADERS`, such as a team id) and, beside an address,
+ * the gateway's own model names (`modelOverrides`) reach a session
  * (`accessSettings`), in the client's environment (`carriedAccess`). The
  * only other parts of that file read are a company's usage reporting setup,
  * which the app's receiver passes on (`claudeReporting.ts`), the Amazon
@@ -57,6 +58,8 @@ export type ClaudeAccess = {
 export type ClaudeAccessSettings = {
   apiKeyHelper?: string;
   env?: { ANTHROPIC_BASE_URL?: string; ANTHROPIC_CUSTOM_HEADERS?: string };
+  /** The gateway's own name for each Anthropic model id; only ever set beside an address. */
+  modelOverrides?: Record<string, string>;
 };
 
 /** Those settings for one client start (`accessForClient`). */
@@ -68,7 +71,7 @@ export type ClientClaudeAccess = ClaudeAccessSettings & {
 export type ClaudeAccessRead = {
   /** Present when a token command is set: the client signs in with it, ahead of a subscription. */
   access?: ClaudeAccess;
-  /** The person's own token command, address and gateway headers, as `carriedAccess` hands them over. */
+  /** The person's own access settings, as `carriedAccess` hands them over. */
   settings?: ClaudeAccessSettings;
   /**
    * Who set the address requests go to when no tier sets a token command:
@@ -224,7 +227,12 @@ export async function sessionPolicy(
   return bypassRefused ? { ...read, bypassOff: true } : read;
 }
 
-type TierKeys = { command?: string; address?: string; headers?: string };
+type TierKeys = {
+  command?: string;
+  address?: string;
+  headers?: string;
+  models?: Record<string, string>;
+};
 
 function tierKeys(settings: unknown): TierKeys {
   if (!settings || typeof settings !== "object") return {};
@@ -238,10 +246,15 @@ function tierKeys(settings: unknown): TierKeys {
   const address = typeof raw === "string" ? raw.trim() : "";
   const headers =
     typeof env.ANTHROPIC_CUSTOM_HEADERS === "string" ? env.ANTHROPIC_CUSTOM_HEADERS : "";
+  const { modelOverrides } = record;
+  const models = Object.entries(
+    modelOverrides && typeof modelOverrides === "object" ? modelOverrides : {},
+  ).filter((entry): entry is [string, string] => typeof entry[1] === "string");
   return {
     ...(command ? { command } : {}),
     ...(address ? { address } : {}),
     ...(headers.trim() ? { headers } : {}),
+    ...(models.length > 0 ? { models: Object.fromEntries(models) } : {}),
   };
 }
 
@@ -280,6 +293,9 @@ export async function readClaudeAccess(
   const settings: ClaudeAccessSettings = {
     ...(own.command ? { apiKeyHelper: own.command } : {}),
     ...(Object.keys(env).length > 0 ? { env } : {}),
+    // Without an address of the person's own, the names may be another provider's,
+    // which the direct connection would refuse.
+    ...(own.address && own.models ? { modelOverrides: own.models } : {}),
   };
   const command = organization.command ?? own.command;
   const source: ClaudeAccessSource | undefined = organization.command
@@ -312,7 +328,8 @@ function accessDigest(source: ClaudeAccessSource, command: string, address: stri
 
 /**
  * What a session is handed of the person's access settings: their token
- * command, address and gateway headers, and nothing else.
+ * command, address, gateway headers and the gateway's model names, and
+ * nothing else.
  */
 export function accessFlagSettings(read: ClaudeAccessRead | undefined): ClaudeAccessSettings {
   return read?.settings ?? {};
@@ -366,7 +383,8 @@ const TOKEN_COMMAND_FROM_ENV = `eval "$${CLAUDE_TOKEN_COMMAND_ENV}"`;
  * the command itself: `cmd.exe` expands variables once, so those a command
  * names would stay as written if it came out of another. Where the client's
  * own configuration file would replace the address or a header, both are flag
- * settings too, which puts that start's flag settings in a file
+ * settings too. The gateway's model names have no variable and always are
+ * one. Either puts that start's flag settings in a file
  * (`handedSettings`). The client lays its organization's tier over all of
  * them, so where that tier sets any of these, its own wins.
  */
@@ -374,8 +392,11 @@ export function carriedAccess(access: ClientClaudeAccess = {}): {
   env: NonNullable<ClaudeAccessSettings["env"]> & { [CLAUDE_TOKEN_COMMAND_ENV]?: string };
   settings: ClaudeAccessSettings;
 } {
-  const { apiKeyHelper: command, env } = access;
-  const settings = access.overridden && env ? { env } : {};
+  const { apiKeyHelper: command, env, modelOverrides } = access;
+  const settings = {
+    ...(access.overridden && env ? { env } : {}),
+    ...(modelOverrides ? { modelOverrides } : {}),
+  };
   if (command === undefined) return { env: { ...env }, settings };
   if (hostPlatform() === "win32")
     return { env: { ...env }, settings: { ...settings, apiKeyHelper: command } };

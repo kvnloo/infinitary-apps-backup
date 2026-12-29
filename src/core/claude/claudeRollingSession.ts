@@ -41,7 +41,6 @@ import {
 } from "./claudeEvents";
 import { ClaudeFoldProgress } from "./claudeFoldProgress";
 import { type ClaudeInsideTools, claudeOwnPlaces, insideToolsOf } from "./claudeInsideTools";
-import { canonicalClaudeModelId } from "./claudeModelCatalog";
 import { claudeModelName } from "./claudeModels";
 import { withClaudeNetwork } from "./claudeNetwork";
 import { ClaudeOpeningResources } from "./claudeOpeningResources";
@@ -848,6 +847,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     const exit = new ClaudeClientExit();
     let query: Query;
     let costReports: ClaudeCostSubscription | undefined;
+    let access: Awaited<ReturnType<typeof accessForClient>>;
     const fileEventsGeneration = fseventsdGeneration();
     const calls = this.callUsage();
     try {
@@ -875,7 +875,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       );
       const approval = this.spec.approval?.() ?? FULL_ACCESS;
       const permission = this.mode.ask(policy);
-      const access = await accessForClient(
+      access = await accessForClient(
         await this.deps.accessSettings?.().catch(() => undefined),
         claudeEnvFor(env, configDir),
       );
@@ -887,6 +887,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
         sessionId: () => this.id,
         cwd: this.spec.cwd,
         calls,
+        modelId: (model) => this.model.canonical(model),
         stillServing: () => this.stillServing(mine),
         note: (line) => this.note(line),
       });
@@ -928,7 +929,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     // last client said about its turn - a pushed reading, an error, a tool
     // in flight - classifies this one's.
     this.normalizer = createNormalizerState();
-    this.model.clientStarted();
+    this.model.clientStarted(access?.modelOverrides);
     this.calls = calls;
     if (this.spec.builtins === "coding")
       this.emit({ type: "background_work_changed", count: undefined });
@@ -1090,7 +1091,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     return new ClaudeCallUsage(
       (usage) =>
         this.emit({ type: "turn_end", taskId: this.taskId, usage: this.model.withEffort(usage) }),
-      (model) => canonicalClaudeModelId({ value: model }),
+      (model) => this.model.canonical(model),
     );
   }
 
