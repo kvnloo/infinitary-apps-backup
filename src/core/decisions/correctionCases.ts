@@ -6,6 +6,7 @@ import {
   type KeepReach,
   keptDirection,
   keptDirectionSaid,
+  reachName,
 } from "@shared/correctionWords";
 import { type Said, said } from "@shared/i18n/said";
 import type { KnowledgeDirectionHeard, KnowledgeDirectionRow } from "@shared/knowledge";
@@ -13,6 +14,7 @@ import { z } from "zod";
 import { seatTool } from "../axi/appToolWords";
 import { EVERYWHERE_SCOPE, PRIVATE_SCOPE } from "../knowledge/access";
 import { FIRSTMATE_CARD_PREFIX } from "../orchestrator/cardEmit";
+import type { KeptAt } from "../orchestrator/cardResolutions";
 import { escapeCardText } from "../orchestrator/cardText";
 import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
 import { shipsNothing } from "../orchestrator/directionsUntilTask";
@@ -64,6 +66,15 @@ export class CorrectionCases {
        * id it is kept under and its name (`StandingDirections.scopeOf`).
        */
       scope: (scope: string) => { id: string; name: string } | undefined;
+      /**
+       * Where a save of this direction at that scope keeps it, and the
+       * repositories it leaves out, by id (`StandingDirections.reachAfter`);
+       * undefined for a reach the save would refuse.
+       */
+      reachAfter: (change: {
+        id?: string;
+        scope: string;
+      }) => { scope: string; except: string[] } | undefined;
       /** A new direction's id, short as the first mate's own (`StandingDirections.newId`). */
       newDirectionId: () => string;
       direction: (id: string) =>
@@ -73,6 +84,7 @@ export class CorrectionCases {
             scope: string;
             scopeName: string;
             revision: number;
+            except?: { id: string; name: string }[];
             retired?: boolean;
             heard?: KnowledgeDirectionHeard;
             until?: { taskId: string; key: string };
@@ -92,16 +104,25 @@ export class CorrectionCases {
   private reaches(scope: string): boolean {
     return this.reachOf(scope) !== undefined;
   }
-  private reachOf(scope: string): KeepReach | undefined {
+  /** A reach named for the card, with the repositories its save leaves out by name. */
+  private reachOf(scope: string, except: readonly string[] = []): KeepReach | undefined {
     if (scope === EVERYWHERE_SCOPE) return { kind: "everywhere" };
     if (scope === PRIVATE_SCOPE) return { kind: "first-mate" };
     const project = this.options.scope(scope);
-    return project ? { kind: "project", name: project.name } : undefined;
+    if (!project) return undefined;
+    const left = except.map((id) => this.options.project(id)?.name ?? id);
+    return {
+      kind: "project",
+      name: project.name,
+      // Not a repository's id: a whole project, whose name one of its repositories may share.
+      ...(this.options.project(project.id) ? {} : { whole: true }),
+      ...(left.length ? { except: left } : {}),
+    };
   }
-  /** The scope as a direction keeps it: a whole project named by its task key is kept by its id. */
-  private keptScope(scope: string): string {
-    if (scope === EVERYWHERE_SCOPE || scope === PRIVATE_SCOPE) return scope;
-    return this.options.scope(scope)?.id ?? scope;
+  /** Where an offer's Keep saves: the kept scope and the repositories it leaves out. */
+  private keptAt(id: string | undefined, scope: string): KeptAt | undefined {
+    if (scope === EVERYWHERE_SCOPE || scope === PRIVATE_SCOPE) return { scope, except: [] };
+    return this.options.reachAfter({ ...(id ? { id } : {}), scope });
   }
   private projectOf(source: CorrectionInput["source"]): string | undefined {
     const task = source.taskId
@@ -207,6 +228,7 @@ export class CorrectionCases {
               directionId: `d:${row.id.replace(/^d:/, "")}`,
               revision: row.revision,
               reach: row.scopeName,
+              ...(row.except?.length ? { except: row.except.map((repo) => repo.name) } : {}),
               text: row.text,
             }))
           : kept,
@@ -302,19 +324,22 @@ export class CorrectionCases {
       );
     // A replacement keeps its direction's reach unless the offer names another.
     const asked = request.reach ?? request.projectId ?? existing?.scope;
-    const reach = asked !== undefined ? this.reachOf(asked) : undefined;
-    const scope = asked !== undefined ? this.keptScope(asked) : undefined;
+    const kept = asked !== undefined ? this.keptAt(replacementId, asked) : undefined;
+    const reach = kept ? this.reachOf(kept.scope, kept.except) : undefined;
+    const scope = kept?.scope;
     if (scope === undefined || !reach || !request.text?.trim())
       throw new Error(
         `Name reach - a registered repository's id, a project's id or task key, "${EVERYWHERE_SCOPE}" or "${PRIVATE_SCOPE}" (First mate only) - and the exact wording before offering.`,
       );
     const secondAsked = request.secondReach;
-    const secondReach = secondAsked !== undefined ? this.reachOf(secondAsked) : undefined;
+    const secondKept =
+      secondAsked !== undefined ? this.keptAt(replacementId, secondAsked) : undefined;
+    const secondReach = secondKept ? this.reachOf(secondKept.scope, secondKept.except) : undefined;
     if (secondAsked !== undefined && !secondReach)
       throw new Error(
         `secondReach "${secondAsked}" is not a registered repository's id, a project's id or task key, "${EVERYWHERE_SCOPE}" or "${PRIVATE_SCOPE}".`,
       );
-    const secondScope = secondAsked !== undefined ? this.keptScope(secondAsked) : undefined;
+    const secondScope = secondKept?.scope;
     if (secondScope === scope)
       throw new Error("secondReach names the offer's own reach: name another, or leave it out.");
     if (input.offer?.savedRevision) throw new Error("This offer is already saved.");
@@ -347,11 +372,18 @@ export class CorrectionCases {
       directionId:
         replacementId ?? input.offer?.directionId ?? `d:${this.options.newDirectionId()}`,
       projectId: scope,
+      ...(kept?.except.length ? { except: [...kept.except] } : {}),
       text: request.text.trim(),
       keepActionId: KEEP_ACTION,
       declineActionId: "just-this-time",
       ...(secondScope !== undefined
-        ? { second: { projectId: secondScope, keepActionId: SECOND_KEEP_ACTION } }
+        ? {
+            second: {
+              projectId: secondScope,
+              ...(secondKept?.except.length ? { except: [...secondKept.except] } : {}),
+              keepActionId: SECOND_KEEP_ACTION,
+            },
+          }
         : {}),
       ...(expectedRevision !== undefined ? { expectedRevision } : {}),
       ...(untilTask ? { until: { taskId: untilTask.id, key: untilTask.key } } : {}),
@@ -503,11 +535,12 @@ export class CorrectionCases {
    * save cite as heard: the reach of the Keep pressed, or null for a click
    * that is no Keep; undefined when no open case offers on this card.
    */
-  keepReach(cardId: string, actionId: string): string | null | undefined {
+  keepReach(cardId: string, actionId: string): KeptAt | null | undefined {
     const found = this.pending().find(({ input }) => input.offer?.cardId === cardId);
     if (!found?.input.offer) return undefined;
     // A Keep click binds the case's offer to the one shown and pressed (`retains`).
-    return pressed(found.input.offer, actionId)?.projectId ?? null;
+    const chosen = pressed(found.input.offer, actionId);
+    return chosen ? { scope: chosen.projectId, except: chosen.except ?? [] } : null;
   }
   /** An open case's offer card, whose own thread answers that offer's wording. */
   offering(cardId: string): boolean {
@@ -628,7 +661,7 @@ export class CorrectionCases {
       actual &&
       actual.retired !== true &&
       actual.text === offer.text &&
-      actual.scope === offer.projectId &&
+      atReach(actual, offer) &&
       (untilDiffers || !actual.heard) &&
       (actual.revision === expectedNext || actual.revision === offer.expectedRevision)
     ) {
@@ -654,7 +687,7 @@ export class CorrectionCases {
       !actual ||
       actual.retired === true ||
       actual.text !== offer.text ||
-      actual.scope !== offer.projectId ||
+      !atReach(actual, offer) ||
       !sameUntil(actual, offer) ||
       actual.revision !== expectedNext
     )
@@ -690,7 +723,7 @@ export class CorrectionCases {
             said: said("recordClosedHostDirectionSaved"),
             feed: false,
           });
-        const reach: KeepReach = this.reachOf(offer.projectId) ?? {
+        const reach: KeepReach = this.reachOf(offer.projectId, offer.except) ?? {
           kind: "project",
           name: actual.scopeName,
         };
@@ -731,7 +764,7 @@ export class CorrectionCases {
         current.retired ||
         current.revision !== offer.savedRevision ||
         current.text !== offer.text ||
-        current.scope !== offer.projectId ||
+        !atReach(current, offer) ||
         !sameUntil(current, offer)
       )
         throw new Error(
@@ -840,8 +873,31 @@ function pressed(offer: CorrectionOffer, action: string | undefined): Correction
   if (action === undefined) return undefined;
   if (action === offer.keepActionId) return offer;
   if (!offer.second || action !== offer.second.keepActionId) return undefined;
-  const { second, ...rest } = offer;
-  return { ...rest, projectId: second.projectId, keepActionId: second.keepActionId };
+  const { second, except: _first, ...rest } = offer;
+  return {
+    ...rest,
+    projectId: second.projectId,
+    ...(second.except ? { except: second.except } : {}),
+    keepActionId: second.keepActionId,
+  };
+}
+
+/**
+ * Whether a direction reads back at the offer's reach: its scope, and the
+ * repositories it leaves out (#1480), so a save that widens the Keep's
+ * reach is never confirmed as the captain's.
+ */
+function atReach(
+  direction: { scope: string; except?: readonly { id: string }[] },
+  offer: CorrectionOffer,
+): boolean {
+  const left = (direction.except ?? []).map((repo) => repo.id);
+  const asked = offer.except ?? [];
+  return (
+    direction.scope === offer.projectId &&
+    left.length === asked.length &&
+    left.every((id) => asked.includes(id))
+  );
 }
 
 /** A blank the catalog's sentence leaves for markup the host draws in it, such as a name in bold. */
@@ -909,7 +965,7 @@ function offerBody(offer: {
       offer.reach.kind === "project"
         ? filled(
             words.question({ kind: "project", name: SLOT }),
-            `<strong>${escapeCardText(offer.reach.name)}</strong>`,
+            `<strong>${escapeCardText(reachName(offer.reach))}</strong>`,
           )
         : escapeCardText(words.question(offer.reach))
     }</p>` +

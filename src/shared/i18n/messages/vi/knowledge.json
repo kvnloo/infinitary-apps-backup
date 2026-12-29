@@ -281,9 +281,11 @@
   "knowledgePanelVerdictSupports": "Hỗ trợ mục này",
   "knowledgePanelViews": "Các chế độ xem Kiến thức",
   "knowledgePanelWhereItHolds": "Phạm vi đúng",
+  "knowledgePanelWholeProjectName": "{project} (toàn bộ dự án)",
   "knowledgePanelWholeProjects": "Toàn bộ dự án",
   "knowledgePanelWhyConnect": "Lý do liên kết",
   "knowledgePanelZoomIn": "Phóng to",
   "knowledgePanelZoomOut": "Thu nhỏ",
-  "knowledgePanelZoomSaid": "Thu phóng {percent}%."
+  "knowledgePanelZoomSaid": "Thu phóng {percent}%.",
+  "knowledgeWholeProjectName": "{project} (toàn bộ dự án)"
 }

@@ -1,5 +1,6 @@
 import { cardBodyMarkup } from "@shared/cardBodyMarkup";
 import { setCurrentLanguage } from "@shared/i18n/current";
+import type { KnowledgeDirectionChange } from "@shared/knowledge";
 import type { WorkShape } from "@shared/routingPolicy";
 import { DomUtils, parseDocument } from "htmlparser2";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -12,6 +13,7 @@ import {
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { projectGroup, projectTogether } from "../knowledge/homeKnowledge";
 import { KnowledgeService } from "../knowledge/knowledgeService";
+import { CaptainOverrides, heardDirection } from "../orchestrator/captainOverrides";
 import { DirectionsUntilTask } from "../orchestrator/directionsUntilTask";
 import { ActivityStore } from "../storage/activityStore";
 import { DecisionStore } from "../storage/decisionStore";
@@ -74,6 +76,7 @@ async function fixture(
     now: () => 1_000,
     project: (id: string) => projects.find((p) => p.id === id),
     scope: (scope: string) => knowledge.directions.scopeOf(scope),
+    reachAfter: (change: { id?: string; scope: string }) => knowledge.directions.reachAfter(change),
     newDirectionId: () => knowledge.directions.newId(),
     direction: (id: string) => {
       const read = knowledge.directions.read({ id: id.replace(/^d:/, "") });
@@ -86,6 +89,32 @@ async function fixture(
   };
   const cases = new CorrectionCases(options);
   h.supervisor.cards.setDirectionRetention((...args) => cases.retains(...args));
+  h.supervisor.cards.setKeepReach((cardId, actionId) => cases.keepReach(cardId, actionId));
+  const overrides = new CaptainOverrides(
+    { inbox: h.inbox, tasks: h.tasks, knowledge, cardStore: h.cardStore },
+    {
+      now: () => 1_000,
+      cards: h.supervisor.cards,
+      settling: h.supervisor.settling,
+      syncCaptainGate: () => {},
+      runtime: () => undefined,
+      sweepTaskLane: async () => {},
+      captainCaption: (cardId, messageId) => h.cardStore.captainCaption(cardId, messageId),
+    },
+  );
+  /**
+   * A direction change citing a card, heard the way the first mate's own
+   * direction action hears it (`heardDirection`), and saved only when heard.
+   */
+  const cite = (change: KnowledgeDirectionChange & { from: string }) => {
+    const { from, ...rest } = change;
+    const heard = heardDirection(
+      { canCreate: true, asked: [], typed: false },
+      { ...rest, from },
+      overrides,
+    );
+    return heard.ok ? knowledge.directions.change({ ...rest, heard: heard.heard }) : heard;
+  };
   seedTask(h.tasks, {
     id: "original-work",
     title: "Review the current work",
@@ -137,6 +166,7 @@ async function fixture(
     options,
     consumer,
     knowledge,
+    cite,
     projects,
     text,
     inputId,
@@ -144,6 +174,58 @@ async function fixture(
     originalCard,
     before,
   };
+}
+
+/**
+ * A correction offer for a direction kept for harbor's whole project but
+ * website, with work running in each of its three repositories.
+ */
+async function wholeProjectOffer() {
+  const h = await fixture();
+  const repos = [
+    { id: "repo-harbor", name: "harbor", key: "HAR" },
+    { id: "repo-website", name: "website" },
+    { id: "repo-tide", name: "tide" },
+  ];
+  for (const repo of repos) {
+    const path = scratchDir(`inf-correction-${repo.name}-`);
+    seedProject(h.db, {
+      ...repo,
+      path,
+      ...(repo.key ? {} : { project: repoProjectId("repo-harbor") }),
+    });
+    h.projects.push({ id: repo.id, name: repo.name, path });
+  }
+  const kept = h.knowledge.directions.change({
+    op: "add",
+    scope: "HAR",
+    except: ["website"],
+    text: "Never merge on your own.",
+    reason: "The captain asked for every repository but the website.",
+    heard: { from: "turn" },
+  });
+  const workers: Record<string, string> = {};
+  for (const repo of repos) {
+    const { taskId } = await h.supervisor.intake.commission({
+      title: `Review ${repo.name}`,
+      intent: intentOf(`Review ${repo.name}'s merge rules.`),
+      repoId: repo.id,
+    });
+    workers[repo.name] = taskId;
+  }
+  await vi.waitFor(() => expect(h.crewmate.promptCalls).toHaveLength(repos.length));
+  await h.cases.handle({
+    op: "offer",
+    inputId: h.inputId,
+    directionId: kept.direction.id,
+    expectedRevision: kept.direction.revision,
+    text: h.text,
+  });
+  h.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
+  const offer = h.consumer.input(h.inputId)?.offer;
+  if (!offer) throw new Error("The whole project's offer was not recorded.");
+  expect(offer.projectId).toBe(repoProjectId("repo-harbor"));
+  return { h, kept, offer, workers };
 }
 
 describe("independent correction offers", () => {
@@ -791,64 +873,41 @@ describe("independent correction offers", () => {
     expect(h.crewmate.steers).toHaveLength(1);
   });
 
-  // Maintainer review of #1480: new wording for a direction kept for a whole
-  // project keeps that reach, and its guidance tells the affected work in
+  // #1480: new wording for a direction kept for a whole project keeps that
+  // reach, left-out repositories included, so a save that drops them is a
+  // broader yes than the Keep gave; its guidance tells the affected work in
   // every repository the direction reaches and none in one it leaves out.
-  it("rewords a whole project's direction and tells work only where it reaches", async () => {
-    const h = await fixture();
-    const repos = [
-      { id: "repo-harbor", name: "harbor", key: "HAR" },
-      { id: "repo-website", name: "website" },
-      { id: "repo-tide", name: "tide" },
-    ];
-    for (const repo of repos) {
-      const path = scratchDir(`inf-correction-${repo.name}-`);
-      seedProject(h.db, {
-        ...repo,
-        path,
-        ...(repo.key ? {} : { project: repoProjectId("repo-harbor") }),
-      });
-      h.projects.push({ id: repo.id, name: repo.name, path });
-    }
-    const kept = h.knowledge.directions.change({
-      op: "add",
-      scope: "HAR",
-      except: ["website"],
-      text: "Never merge on your own.",
-      reason: "The captain asked for every repository but the website.",
-      heard: { from: "turn" },
-    });
-    const workers: Record<string, string> = {};
-    for (const repo of repos) {
-      const { taskId } = await h.supervisor.intake.commission({
-        title: `Review ${repo.name}`,
-        intent: intentOf(`Review ${repo.name}'s merge rules.`),
-        repoId: repo.id,
-      });
-      workers[repo.name] = taskId;
-    }
-    await vi.waitFor(() => expect(h.crewmate.promptCalls).toHaveLength(repos.length));
-    await h.cases.handle({
-      op: "offer",
-      inputId: h.inputId,
-      directionId: kept.direction.id,
-      expectedRevision: kept.direction.revision,
-      text: h.text,
-    });
-    h.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
-    const offer = h.consumer.input(h.inputId)?.offer;
-    if (!offer) throw new Error("The whole project's offer was not recorded.");
-    expect(offer.projectId).toBe(repoProjectId("repo-harbor"));
+  it("rewords a whole project's direction at its reach and tells work only where it reaches", async () => {
+    const { h, kept, offer, workers } = await wholeProjectOffer();
+    expect(offer.except).toEqual(["repo-website"]);
+    const shown = h.cardStore.get(offer.cardId)?.body;
+    expect(shown).toContain("<strong>harbor (whole project), except website</strong>");
+    expect(shown).toContain("Crewmates on the tasks of website do not.");
     h.supervisor.cardActions.act(offer.cardId, offer.keepActionId, "chrome");
-    h.knowledge.directions.change({
-      op: "revise",
+    const revise = {
+      op: "revise" as const,
       id: kept.direction.id,
       expectedRevision: kept.direction.revision,
       text: offer.text,
       reason: "The captain kept the displayed wording.",
-      heard: { from: "card", card: offer.cardId },
+      from: offer.cardId,
+    };
+    expect(h.cite({ ...revise, except: null })).toMatchObject({
+      ok: false,
+      text: expect.stringContaining(
+        `kept the instruction at scope ${repoProjectId("repo-harbor")} leaving out repo-website, not scope ${repoProjectId("repo-harbor")}:`,
+      ),
+    });
+    expect(h.knowledge.directions.read({ id: kept.direction.id })).toMatchObject({
+      direction: { revision: kept.direction.revision, text: "Never merge on your own." },
+    });
+    expect(h.cite(revise)).toMatchObject({
+      direction: { except: [{ id: "repo-website", name: "website" }] },
     });
     h.cases.saved(offer.directionId);
+    expect(h.cardStore.messages(h.originalCard).at(-1)?.text).toBe(
+      `Kept for harbor (whole project), except website: ${offer.text}`,
+    );
     expect(
       await h.cases.handle({
         op: "guide",
@@ -858,6 +917,28 @@ describe("independent correction offers", () => {
         ),
       }),
     ).toEqual({ status: "complete", told: [workers.harbor, workers.tide] });
+  });
+
+  // #1480: recovery confirms a Keep only at the reach it showed, so a save of
+  // the offer's wording that cleared its left-out list is never the captain's.
+  it("does not confirm a whole project's Keep from a save that dropped its left-out list", async () => {
+    const { h, kept, offer } = await wholeProjectOffer();
+    h.supervisor.cardActions.act(offer.cardId, offer.keepActionId, "chrome");
+    h.knowledge.directions.change({
+      op: "revise",
+      id: kept.direction.id,
+      expectedRevision: kept.direction.revision,
+      text: offer.text,
+      except: null,
+      reason: "A save that slipped past the Keep's reach.",
+      heard: { from: "card", card: offer.cardId },
+    });
+    expect(await h.cases.handle({ op: "recover", inputId: h.inputId })).toMatchObject({
+      status: "not-kept",
+    });
+    expect(
+      h.inbox.allFor("original-work").filter((row) => row.facts?.kind === "kept-project-direction"),
+    ).toEqual([]);
   });
 
   it("requires an affected-work declaration and refuses stale saved wording", async () => {
@@ -1216,7 +1297,10 @@ describe("where a kept correction applies", () => {
       projectId: "everywhere",
       keepActionId: "keep-other",
     });
-    expect(h.cases.keepReach(h.offer.cardId, "keep-other")).toBe("everywhere");
+    expect(h.cases.keepReach(h.offer.cardId, "keep-other")).toEqual({
+      scope: "everywhere",
+      except: [],
+    });
     expect(h.cases.keepReach(h.offer.cardId, "keep")).toBeNull();
     expect(h.cases.keepReach("another-card", "keep-other")).toBeUndefined();
     save(h, "sample-project");
@@ -1386,7 +1470,10 @@ describe("where a kept correction applies", () => {
               expect(h.consumer.input(h.inputId), where).toBeUndefined();
               continue;
             }
-            expect(h.cases.keepReach(h.offer.cardId, button.id), where).toBe(named);
+            expect(h.cases.keepReach(h.offer.cardId, button.id), where).toEqual({
+              scope: named,
+              except: [],
+            });
             save(h, landed);
             const recovered = (await h.cases.handle({ op: "recover", inputId: h.inputId })) as {
               status: string;

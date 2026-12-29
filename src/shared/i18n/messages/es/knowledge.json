@@ -313,9 +313,11 @@
   "knowledgePanelVerdictSupports": "Lo respalda",
   "knowledgePanelViews": "Vistas de Conocimiento",
   "knowledgePanelWhereItHolds": "Dónde se cumple",
+  "knowledgePanelWholeProjectName": "{project} (proyecto completo)",
   "knowledgePanelWholeProjects": "Proyectos completos",
   "knowledgePanelWhyConnect": "Por qué se conectan",
   "knowledgePanelZoomIn": "Acercar",
   "knowledgePanelZoomOut": "Alejar",
-  "knowledgePanelZoomSaid": "Zoom: {percent} %."
+  "knowledgePanelZoomSaid": "Zoom: {percent} %.",
+  "knowledgeWholeProjectName": "{project} (proyecto completo)"
 }

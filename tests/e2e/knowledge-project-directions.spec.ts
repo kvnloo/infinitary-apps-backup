@@ -26,9 +26,10 @@ import { pressKey, runFromSearch } from "./windowKeys";
  * the project by its task key, leaving the website out, through the same
  * app action every direction change takes; the browser names the project
  * and the repository left out, and the first mate's next context reads it.
- * Settings' line for the project opens its own directions, and of two
- * crewmates the captain then starts, only the one outside the left-out
- * repository is served the rule (the maintainer's review of #1480).
+ * Settings' line for the whole project, named apart from its same-named
+ * repository, opens its own directions, and of two crewmates the captain
+ * then starts, only the one outside the left-out repository is served the
+ * rule.
  */
 
 const HARBOR = { id: "repo-harbor", name: "harbor", key: "HAR" };
@@ -146,21 +147,25 @@ test("a direction for a whole project leaves the chosen repository out", async (
     await expect(browserCard(app.page)).toBeVisible();
 
     // Settings -> Integrations lists the heard direction as a yes under the
-    // project, and Show lands on the project's own directions.
+    // whole project, named apart from its same-named harbor repository, and
+    // Show lands on the project's own directions, named the same way.
     await runFromSearch(app.app, app.page, "settings.integrations");
     const settings = settingsSection(app.page, "integrations");
     await pressKey(settings.locator('[data-integration-toggle="github"]'), "Enter");
     const line = settings.locator(`[data-integration-direction-yes="${HARBOR_PROJECT}"]`);
     await expect(line).toContainText(
-      appWords.settingsIntegrationsDirectionYesProject({ project: HARBOR.name }),
+      appWords.settingsIntegrationsDirectionYesProject({
+        project: appWords.knowledgeWholeProjectName({ project: HARBOR.name }),
+      }),
     );
     await pressKey(
       line.getByRole("button", { name: appWords.settingsIntegrationsDirectionYesOpen() }),
       "Enter",
     );
-    await expect(browser(app.page).locator("[data-knowledge-scope-select]")).toHaveValue(
-      HARBOR_PROJECT,
-      { timeout: 30_000 },
+    const scopes = browser(app.page).locator("[data-knowledge-scope-select]");
+    await expect(scopes).toHaveValue(HARBOR_PROJECT, { timeout: 30_000 });
+    await expect(scopes.locator("option:checked")).toHaveText(
+      panelWords.knowledgePanelWholeProjectName({ project: HARBOR.name }),
     );
     await expect(browser(app.page).locator("[data-knowledge-row]")).toHaveCount(1);
     await expect(row(app.page, id)).toBeVisible();

@@ -75257,6 +75257,10 @@
                   "type": "string",
                   "maxLength": 1024
                 },
+                "whole": {
+                  "type": "boolean",
+                  "const": true
+                },
                 "count": {
                   "type": "integer",
                   "exclusiveMinimum": 0,
@@ -75465,6 +75469,10 @@
                 "name": {
                   "type": "string",
                   "maxLength": 1024
+                },
+                "whole": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "count": {
                   "type": "integer",

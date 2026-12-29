@@ -667,7 +667,7 @@ export default function KnowledgeBrowser({ card, reads, point, view }: PanelProp
                 <optgroup label={m.knowledgePanelWholeProjects()}>
                   {wholeProjects.map((option) => (
                     <option key={option.scope} value={option.scope}>
-                      {option.name}
+                      {m.knowledgePanelWholeProjectName({ project: option.name })}
                     </option>
                   ))}
                 </optgroup>

@@ -329,9 +329,11 @@
   "knowledgePanelVerdictSupports": "Potwierdza to",
   "knowledgePanelViews": "Widoki Wiedzy",
   "knowledgePanelWhereItHolds": "Gdzie to obowiązuje",
+  "knowledgePanelWholeProjectName": "{project} (cały projekt)",
   "knowledgePanelWholeProjects": "Całe projekty",
   "knowledgePanelWhyConnect": "Dlaczego to się łączy",
   "knowledgePanelZoomIn": "Powiększ",
   "knowledgePanelZoomOut": "Pomniejsz",
-  "knowledgePanelZoomSaid": "Powiększenie {percent}%."
+  "knowledgePanelZoomSaid": "Powiększenie {percent}%.",
+  "knowledgeWholeProjectName": "{project} (cały projekt)"
 }

@@ -442,14 +442,43 @@ export class StandingDirections {
 
   /**
    * A repository's or a whole project's scope as a direction keeps it, by id
-   * and name: a project named by its task key answers its id. None for a
-   * reserved scope or a removed project or repository.
+   * and name, with `whole` on a project's: a project named by its task key
+   * answers its id. None for a reserved scope or a removed project or
+   * repository.
    */
-  scopeOf(scope: string): { id: string; name: string } | undefined {
+  scopeOf(scope: string): { id: string; name: string; whole?: true } | undefined {
     if (scope === PRIVATE_SCOPE || scope === EVERYWHERE_SCOPE || !this.known(scope))
       return undefined;
     const id = this.scope(scope);
-    return { id, name: this.scopeName(id) };
+    return { id, name: this.scopeName(id), ...(this.group(id)?.id === id ? { whole: true } : {}) };
+  }
+
+  /**
+   * Where an add or revise would keep its direction, as `change` would save
+   * it: the scope by its kept id and the repositories it would leave out,
+   * by id in their project's order (#1480). Undefined when `change` would
+   * refuse that reach. A correction's Keep binds to this, so the captain's
+   * click hears a save only at the reach its card showed.
+   */
+  reachAfter(change: {
+    id?: string;
+    scope?: string;
+    except?: readonly string[] | null;
+  }): { scope: string; except: string[] } | undefined {
+    const rows = this.handle.open().directions();
+    const cited = change.id?.trim().replace(/^d:/, "");
+    const named = cited ? matchId(rows, cited) : undefined;
+    const previous = named?.ok ? rows.find((row) => row.id === named.id) : undefined;
+    try {
+      const scope =
+        change.scope === undefined && previous
+          ? previous.scope
+          : this.scope(change.scope ?? PRIVATE_SCOPE);
+      const except = this.except(previous?.id ?? cited ?? "", change, scope, previous);
+      return { scope, except: except ?? [] };
+    } catch {
+      return undefined;
+    }
   }
 
   /** The scope as kept: a project named by its task key is kept by its id. */
@@ -470,7 +499,7 @@ export class StandingDirections {
    */
   private except(
     id: string,
-    change: Extract<KnowledgeDirectionChange, { op: "add" | "revise" }>,
+    change: { except?: readonly string[] | null },
     scope: string,
     previous: (DirectionRow & { except?: string[] }) | undefined,
   ): string[] | undefined {

@@ -43,7 +43,7 @@ import { CardFactsRefresh } from "./cardFactsRefresh";
 import { cardPlaceOf } from "./cardPlace";
 import { CardRelease } from "./cardRelease";
 import { CardRequiredActions } from "./cardRequiredActions";
-import { CardResolutions } from "./cardResolutions";
+import { CardResolutions, type KeptAt } from "./cardResolutions";
 import type { CardAuthorRef, CardServiceHost, CardStack, CloseOut } from "./cardStackTypes";
 import { CardStage } from "./cardStage";
 import { CardStageView } from "./cardStageView";
@@ -1087,11 +1087,11 @@ export class CardService {
   }
 
   private keepReachOf:
-    | ((cardId: string, actionId: string) => string | null | undefined)
+    | ((cardId: string, actionId: string) => KeptAt | null | undefined)
     | undefined;
 
   /** The correction offers' owner answers which reach a Keep click on its card saves at. */
-  setKeepReach(reachOf?: (cardId: string, actionId: string) => string | null | undefined): void {
+  setKeepReach(reachOf?: (cardId: string, actionId: string) => KeptAt | null | undefined): void {
     this.keepReachOf = reachOf;
   }
 
@@ -1100,7 +1100,7 @@ export class CardService {
    * cite as heard: the pressed Keep's, null for any other click, undefined
    * for a card no open offer holds.
    */
-  keepReach(cardId: string, actionId: string): string | null | undefined {
+  keepReach(cardId: string, actionId: string): KeptAt | null | undefined {
     return this.keepReachOf?.(cardId, actionId);
   }
 

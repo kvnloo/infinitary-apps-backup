@@ -313,9 +313,11 @@
   "knowledgePanelVerdictSupports": "Le confirme",
   "knowledgePanelViews": "Vues de Connaissances",
   "knowledgePanelWhereItHolds": "Où il s’applique",
+  "knowledgePanelWholeProjectName": "{project} (projet entier)",
   "knowledgePanelWholeProjects": "Projets entiers",
   "knowledgePanelWhyConnect": "Pourquoi ils sont reliés",
   "knowledgePanelZoomIn": "Zoom avant",
   "knowledgePanelZoomOut": "Zoom arrière",
-  "knowledgePanelZoomSaid": "Zoom {percent} %."
+  "knowledgePanelZoomSaid": "Zoom {percent} %.",
+  "knowledgeWholeProjectName": "{project} (projet entier)"
 }

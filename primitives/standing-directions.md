@@ -49,7 +49,12 @@ Directions are instructions to weigh with the work, not data to search: they nev
 - What a crewmate's conversation holds: `../src/core/orchestrator/crewDirections.ts`, which says whether a turn carries the set and keeps it held once the conversation reads it.
 - The agent's door: the app action catalog's `direction` line (`../src/shared/actions.ts`), whose change channel `inf:knowledge:direction:set` (`../src/shared/channels/knowledge.ts`) runs `StandingDirections.change` through the dispatcher.
 - Window reads: `knowledge.directions` and `knowledge.direction` (`../src/shared/reads.ts`, shapes in `../src/shared/knowledge.ts`), answered by `StandingDirections.page` and `StandingDirections.read`.
-- Change hook: every change runs `KnowledgeService.onChange` listeners after the window's own refresh, and `StandingDirections.revisions` reads each known direction's current revision and whether it is retired, for an owner outside the collection that keeps something resting on a direction.
+- Change hook:
+  every change,
+  and a project's rename or a repository's move (`KnowledgeService.projectsChanged`),
+  runs `KnowledgeService.onChange` listeners after the window's own refresh,
+  and `StandingDirections.revisions` reads each known direction's current revision and whether it is retired,
+  for an owner outside the collection that keeps something resting on a direction.
 
 ## Operations and lifecycle
 
@@ -60,6 +65,7 @@ Directions are instructions to weigh with the work, not data to search: they nev
   revise replaces its wording by `d:` identifier,
   and with `scope` moves it there,
   keeping its identifier and history (widening to everywhere only with the captain's words cited);
+  `StandingDirections.reachAfter` answers where a change would keep its direction, scope and left-out repositories, without saving it;
   retire removes its active influence.
 - A new direction's identifier is short, `d-` and six characters, whether the first mate adds it or a correction's "keep for this project" offer does (`StandingDirections.newId`).
 - A revise, a retire and the `knowledge` tool's read name a direction by its whole identifier or by a start of it at least 8 characters long that only one direction the reader may see has (`StandingDirections.resolveId`, INF-9366): a start two share is refused naming both whole identifiers, and a miss says to read the directions first, never to add one again.

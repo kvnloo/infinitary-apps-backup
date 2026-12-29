@@ -329,9 +329,11 @@
   "knowledgePanelVerdictSupports": "Подтверждает",
   "knowledgePanelViews": "Разделы Знаний",
   "knowledgePanelWhereItHolds": "Где это верно",
+  "knowledgePanelWholeProjectName": "{project} (весь проект)",
   "knowledgePanelWholeProjects": "Проекты целиком",
   "knowledgePanelWhyConnect": "Почему они связаны",
   "knowledgePanelZoomIn": "Увеличить",
   "knowledgePanelZoomOut": "Уменьшить",
-  "knowledgePanelZoomSaid": "Масштаб {percent} %."
+  "knowledgePanelZoomSaid": "Масштаб {percent} %.",
+  "knowledgeWholeProjectName": "{project} (весь проект)"
 }

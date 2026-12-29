@@ -281,9 +281,11 @@
   "knowledgePanelVerdictSupports": "支持它",
   "knowledgePanelViews": "知識檢視",
   "knowledgePanelWhereItHolds": "適用條件",
+  "knowledgePanelWholeProjectName": "{project}（整個專案）",
   "knowledgePanelWholeProjects": "整個專案",
   "knowledgePanelWhyConnect": "為何關聯",
   "knowledgePanelZoomIn": "放大",
   "knowledgePanelZoomOut": "縮小",
-  "knowledgePanelZoomSaid": "縮放 {percent}%。"
+  "knowledgePanelZoomSaid": "縮放 {percent}%。",
+  "knowledgeWholeProjectName": "{project}（整個專案）"
 }

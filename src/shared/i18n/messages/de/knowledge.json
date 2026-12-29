@@ -297,9 +297,11 @@
   "knowledgePanelVerdictSupports": "Stützt sie",
   "knowledgePanelViews": "Wissensansichten",
   "knowledgePanelWhereItHolds": "Wo sie gilt",
+  "knowledgePanelWholeProjectName": "{project} (ganzes Projekt)",
   "knowledgePanelWholeProjects": "Ganze Projekte",
   "knowledgePanelWhyConnect": "Warum sie zusammenhängen",
   "knowledgePanelZoomIn": "Vergrößern",
   "knowledgePanelZoomOut": "Verkleinern",
-  "knowledgePanelZoomSaid": "Zoom {percent} %."
+  "knowledgePanelZoomSaid": "Zoom {percent} %.",
+  "knowledgeWholeProjectName": "{project} (ganzes Projekt)"
 }

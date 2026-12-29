@@ -3,3 +3,4 @@ An older side never sends `except`, and reads a direction without it as one that
 An older side asked to save a direction for a project's id or task key refuses it, as it did before.
 The `knowledge.collections` read's ready answer carries an optional `projects` listing each whole project that directions are kept for, by id, name and count, which the browser's Directions filter offers as a project's own directions.
 An older side never sends `projects`, and its filter offers repositories alone.
+A line of the Integrations places read's `directions` carries an optional `whole` when it is a whole project's, so Settings tells it apart from a repository of the same name; an older side never sends `whole`, and names each line by its name alone.

@@ -329,9 +329,11 @@
   "knowledgePanelVerdictSupports": "Podporuje ho",
   "knowledgePanelViews": "Zobrazení Znalostí",
   "knowledgePanelWhereItHolds": "Kde platí",
+  "knowledgePanelWholeProjectName": "{project} (celý projekt)",
   "knowledgePanelWholeProjects": "Celé projekty",
   "knowledgePanelWhyConnect": "Proč spolu souvisejí",
   "knowledgePanelZoomIn": "Přiblížit",
   "knowledgePanelZoomOut": "Oddálit",
-  "knowledgePanelZoomSaid": "Přiblížení {percent} %."
+  "knowledgePanelZoomSaid": "Přiblížení {percent} %.",
+  "knowledgeWholeProjectName": "{project} (celý projekt)"
 }

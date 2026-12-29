@@ -281,9 +281,11 @@
   "knowledgePanelVerdictSupports": "支持它",
   "knowledgePanelViews": "知识视图",
   "knowledgePanelWhereItHolds": "适用条件",
+  "knowledgePanelWholeProjectName": "{project}（整个项目）",
   "knowledgePanelWholeProjects": "整个项目",
   "knowledgePanelWhyConnect": "为何关联",
   "knowledgePanelZoomIn": "放大",
   "knowledgePanelZoomOut": "缩小",
-  "knowledgePanelZoomSaid": "缩放 {percent}%。"
+  "knowledgePanelZoomSaid": "缩放 {percent}%。",
+  "knowledgeWholeProjectName": "{project}（整个项目）"
 }

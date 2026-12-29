@@ -80,7 +80,8 @@ describe("a direction for a whole project", () => {
       reason: "The captain asked.",
     });
     for (const repo of [HARBOR, WEBSITE, TIDE])
-      expect(crewReads(knowledge, repo.id)).toEqual(["no-self-merge", "careful"]);
+      // Saves in one millisecond list by id, so their order is no fact of this test.
+      expect(crewReads(knowledge, repo.id).sort()).toEqual(["careful", "no-self-merge"]);
     expect(crewReads(knowledge, DOCK.id)).toEqual([]);
     expect(appFollows(knowledge, DOCK.id)).toEqual([]);
   });
@@ -180,8 +181,9 @@ describe("a project's direction that leaves repositories out", () => {
     expect(knowledge.directions.standing(FIRSTMATE)).toEqual([]);
   });
 
-  // Maintainer review of #1480: a direction never leaves out the repository
-  // it is saved for, which would read "website, except website".
+  // #1480: a direction always reaches the repository it is saved for, so
+  // leaving that one out, which would read "website, except website", is
+  // refused, and a revise onto a left-out repository reaches it.
   it("refuses leaving out the repository it is saved for, and a revise onto a left-out repository takes it off the list", () => {
     const { knowledge } = fixture();
     expect(() =>

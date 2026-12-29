@@ -341,8 +341,8 @@ const directionChangeUntilSchema = z
  * Repositories of the direction's project to leave out (#1480), each by its
  * id or name: their crewmates never read it. Only a project's or a
  * repository's scope takes it. A revise without it keeps the current list
- * while the direction stays in the same project; null or an empty list
- * clears it.
+ * while the direction stays in the same project, less the repository a
+ * revise onto a left-out one moves it to; null or an empty list clears it.
  */
 const directionChangeExceptSchema = z
   .array(z.string().trim().min(1).max(128))

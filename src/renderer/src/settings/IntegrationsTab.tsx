@@ -192,7 +192,9 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
   const firstMateName = useFirstMateName();
   const ids = useId();
   // Always allow here's places and open tasks' yeses, read again after every change of the
-  // connections, since a rule change, Off or a replaced connection ends places.
+  // connections, since a rule change, Off or a replaced connection ends places, and after
+  // every Knowledge change, a project's rename or a repository's move included, since the
+  // directions lines name their projects.
   const [places, setPlaces] = useState<IntegrationPlacesView>(NO_PLACES);
   // The rule each pressed button shows until the core answers its newest press, and that press's number.
   const [pressed, setPressed] = useState(NO_PRESSES);
@@ -205,13 +207,23 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
       return;
     }
     let live = true;
-    window.infinitary.integrations
-      .places()
-      .then((next) => live && setPlaces(next))
-      // An older home has no such request; its Settings then lists no places, as it keeps none.
-      .catch(() => {});
+    // Only the newest read lands, so an older answer never replaces a newer one.
+    let asked = 0;
+    const read = () => {
+      const mine = ++asked;
+      window.infinitary.integrations
+        .places()
+        .then((next) => live && mine === asked && setPlaces(next))
+        // An older home has no such request; its Settings then lists no places, as it keeps none.
+        .catch(() => {});
+    };
+    read();
+    const off = window.infinitary.events.on((event) => {
+      if (event.type === "knowledge_changed") read();
+    });
     return () => {
       live = false;
+      off();
     };
   }, [connections, loaded]);
 

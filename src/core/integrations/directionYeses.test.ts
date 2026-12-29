@@ -47,8 +47,9 @@ describe("the directions Settings lists as letting a write go", () => {
   });
 
   // Issue #1480: a heard direction saved for a whole project is served to its
-  // crews as a yes, so Settings lists it under the project's name.
-  it("lists a heard direction saved for a whole project under that project's name", () => {
+  // crews as a yes, so Settings lists it under the project's name, marked as
+  // the whole project's since a project is named after one of its repositories.
+  it("lists a heard direction saved for a whole project apart from its same-named repository", () => {
     const db = openInMemoryDatabase();
     seedProject(db, { id: "repo-harbor", name: "harbor", key: "HAR", path: "/work/harbor" });
     seedProject(db, {
@@ -77,8 +78,18 @@ describe("the directions Settings lists as letting a write go", () => {
       heard: { from: "turn" },
     });
 
+    knowledge.directions.change({
+      op: "add",
+      id: "harbor-labels",
+      scope: "repo-harbor",
+      text: "Label each issue before replying.",
+      reason: "The captain said so in their own words.",
+      heard: { from: "turn" },
+    });
+
     expect(directionYeses(knowledge.directions)).toEqual([
-      { scope: repoProjectId("repo-harbor"), name: "harbor", count: 1 },
+      { scope: "repo-harbor", name: "harbor", count: 1 },
+      { scope: repoProjectId("repo-harbor"), name: "harbor", whole: true, count: 1 },
     ]);
   });
 });

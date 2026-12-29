@@ -251,6 +251,15 @@ export class KnowledgeService {
     return () => this.listeners.delete(listener);
   }
 
+  /**
+   * Say a project was renamed or repositories moved between projects: the
+   * name a direction's scope shows and the repositories it reaches rest on
+   * them, so every reader and listener reads again as after a write.
+   */
+  projectsChanged(): void {
+    this.changed();
+  }
+
   private changed(): void {
     this.directions.forget();
     this.deps.changed?.();
