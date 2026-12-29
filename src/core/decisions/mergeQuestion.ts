@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import type { MergeWay } from "@shared/batches";
 import { RISK_DIMENSIONS, type RiskDeclaration, type RiskDimension } from "@shared/cards";
 import type { ChangeFileStat } from "@shared/changeFileStat";
 import type { DecisionAnswer, DecisionQuestion, DecisionState } from "@shared/decisions";
