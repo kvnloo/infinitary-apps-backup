@@ -66,6 +66,7 @@ export class KnowledgeWindow {
         .list()
         .slice()
         .sort((a, b) => a.name.localeCompare(b.name) || (a.id < b.id ? -1 : 1));
+      const wholeProjects = this.wholeProjects(directions);
       return {
         state: "ready",
         collections: [
@@ -79,7 +80,8 @@ export class KnowledgeWindow {
             directionListedUnder(row, collection.scope, this.handle.deps.projects),
           ).length,
         })),
-        projects: this.wholeProjects(directions),
+        // Left off when none, so an answer with no whole project reads as before.
+        ...(wholeProjects.length ? { projects: wholeProjects } : {}),
       };
     });
   }
