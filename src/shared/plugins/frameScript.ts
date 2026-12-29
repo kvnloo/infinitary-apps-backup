@@ -835,14 +835,18 @@ ${FRAME_COPY_SCRIPT}  var pressed = { ends: [], x: 0, y: 0, mouse: false, select
     var style = getComputedStyle(el);
     return (style.userSelect || style.webkitUserSelect) !== "none";
   }
-  // The pointer is held past the card's visible part, where the frame hears nothing, so the host
-  // scrolls the card and says where the pointer is now.
+  // The pointer is held past the card's visible part, where the host scrolls the card and says
+  // where the pointer is now in this document.
   function extendSelection(x, y) {
     var selection = getSelection();
     if (!pressed.selecting || !selection.rangeCount || !isFinite(x) || !isFinite(y)) return;
-    var caret = document.caretPositionFromPoint(
-      Math.min(Math.max(0, x), innerWidth - 1), Math.min(Math.max(0, y), innerHeight - 1));
+    var cx = Math.min(Math.max(0, x), innerWidth - 1), cy = Math.min(Math.max(0, y), innerHeight - 1);
+    var caret = document.caretPositionFromPoint ? document.caretPositionFromPoint(cx, cy) : null;
     if (caret) selection.extend(caret.offsetNode, caret.offset);
+    else if (document.caretRangeFromPoint) {
+      var range = document.caretRangeFromPoint(cx, cy);
+      if (range) selection.extend(range.startContainer, range.startOffset);
+    }
   }
   function selectionEnds(selection) {
     return [selection.anchorNode, selection.anchorOffset, selection.focusNode, selection.focusOffset];
@@ -888,7 +892,8 @@ ${FRAME_COPY_SCRIPT}  var pressed = { ends: [], x: 0, y: 0, mouse: false, select
     drag.backward = selection.anchorNode === range.endContainer && selection.anchorOffset === range.endOffset;
   }, true);
   document.addEventListener("pointermove", function (event) {
-    if (pressed.selecting && event.isTrusted && event.pointerType === "mouse" && event.buttons === 1) post({ type: "selecting", on: true });
+    if (pressed.selecting && event.isTrusted && event.pointerType === "mouse" && event.buttons === 1)
+      post({ type: "selecting", on: true, x: event.clientX, y: event.clientY });
   }, true);
   document.addEventListener("pointerup", function (event) {
     if (event.isTrusted && event.pointerType === "mouse") {
@@ -1200,4 +1205,4 @@ ${FRAME_KEYBOARD_SCRIPT}
  * to the script moves it: re-pin it in the same change, or
  * frameBridgeHash.test.ts fails and every frame's CSP blocks the script.
  */
-export const FRAME_BRIDGE_SHA256 = "sha256-3WiObzBQ+xozOfEEDsZrdciXwNABXl72yCnvbzko/N8=";
+export const FRAME_BRIDGE_SHA256 = "sha256-q6RTWmVIVt/+iTf0MW+cX9FP0vBcQJmksa92HwCdw/s=";
