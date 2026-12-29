@@ -171,7 +171,7 @@ export class AccountVault {
   private readonly machineLogins = new MachineLogins();
   /** The registry file is there but could not be read (`mayHoldAccounts`). */
   private registryUnread = false;
-  private readonly customConnections: AccountVaultCustom;
+  readonly customConnections: AccountVaultCustom;
 
   private constructor(
     private readonly paths: Pick<AppPaths, "accountsDir">,
@@ -470,9 +470,6 @@ export class AccountVault {
 
   customRecheck(accountId: string, only?: readonly string[]) {
     return this.customConnections.customRecheck(accountId, only);
-  }
-  customSetModelSizes(accountId: string, modelId: string, context: number, output: number) {
-    return this.customConnections.customSetModelSizes(accountId, modelId, context, output);
   }
   applyCustomFile(connections: CustomFileConnection[] | null): Promise<void>[] {
     return this.customConnections.applyCustomFile(connections);

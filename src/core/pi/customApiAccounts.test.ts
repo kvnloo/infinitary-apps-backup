@@ -1666,9 +1666,14 @@ it("issue 2535 changes only one approved model's sizes after its check", async (
   const path = join(world.paths.accountsDir, account.providerId, account.id, "custom-auth.json");
   const before = JSON.parse(readFileSync(path, "utf8"));
   const start = api.requests.length;
-  expect(await world.vault.customSetModelSizes(account.id, "operator-model", 131072, 4096)).toBe(
-    true,
-  );
+  expect(
+    await world.vault.customConnections.customSetModelSizes(
+      account.id,
+      "operator-model",
+      131072,
+      4096,
+    ),
+  ).toBe(true);
   const checks = api.requests.slice(start);
   expect(checks.length).toBeGreaterThan(0);
   expect(checks.every((request) => request.body.model === "operator-model")).toBe(true);
@@ -1686,22 +1691,22 @@ it("issue 2535 changes only one approved model's sizes after its check", async (
   expect(after.proofs["second-model"]).toEqual(before.proofs["second-model"]);
   const beforeRefusals = api.requests.length;
   await expect(
-    world.vault.customSetModelSizes(account.id, "missing", 131072, 4096),
+    world.vault.customConnections.customSetModelSizes(account.id, "missing", 131072, 4096),
   ).rejects.toThrow("This connection has no such model.");
   await expect(
-    world.vault.customSetModelSizes(account.id, "operator-model", 4096, 4096),
+    world.vault.customConnections.customSetModelSizes(account.id, "operator-model", 4096, 4096),
   ).rejects.toThrow(new CustomApiError("limits").message);
   expect(api.requests.length).toBe(beforeRefusals);
   api.refuse(400);
   await expect(
-    world.vault.customSetModelSizes(account.id, "operator-model", 262144, 8192),
+    world.vault.customConnections.customSetModelSizes(account.id, "operator-model", 262144, 8192),
   ).rejects.toThrow();
   expect(JSON.parse(readFileSync(path, "utf8"))).toEqual(after);
   api.refuse(200);
   world.vault.setEnabled(account.id, false);
   const beforePaused = api.requests.length;
   await expect(
-    world.vault.customSetModelSizes(account.id, "operator-model", 262144, 8192),
+    world.vault.customConnections.customSetModelSizes(account.id, "operator-model", 262144, 8192),
   ).rejects.toThrow("This connection is paused or held.");
   expect(api.requests.length).toBe(beforePaused);
   expect(JSON.parse(readFileSync(path, "utf8"))).toEqual(after);
@@ -1721,9 +1726,14 @@ it("issue 2535 offers a model when a size change replaces its last outdated chec
   vaults.push(restarted);
   expect(restarted.customUnchecked(account.id)).toEqual(["operator-model"]);
   expect(restarted.availableModels()).toEqual([]);
-  expect(await restarted.customSetModelSizes(account.id, "operator-model", 131072, 4096)).toBe(
-    true,
-  );
+  expect(
+    await restarted.customConnections.customSetModelSizes(
+      account.id,
+      "operator-model",
+      131072,
+      4096,
+    ),
+  ).toBe(true);
   expect(restarted.availableModels().map(({ provider, id }) => ({ provider, id }))).toEqual([
     { provider: account.providerId, id: "operator-model" },
   ]);

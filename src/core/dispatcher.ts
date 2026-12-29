@@ -1378,7 +1378,12 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:accounts:custom:prepare": (input) => services.vault.customPrepare(input),
     "inf:accounts:custom:list": () => services.vault.customViews(),
     "inf:accounts:custom:model-sizes:set": async (accountId, modelId, context, output) => {
-      const changed = await services.vault.customSetModelSizes(accountId, modelId, context, output);
+      const changed = await services.vault.customConnections.customSetModelSizes(
+        accountId,
+        modelId,
+        context,
+        output,
+      );
       if (changed) {
         services.slots.reconcile();
         emit("inf:models:changed", { ok: true });

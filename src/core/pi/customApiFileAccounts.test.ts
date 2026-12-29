@@ -246,7 +246,7 @@ it("issue 2535 refuses changing a file-followed model directly", async () => {
   const before = view();
   const sent = api.requests.length;
   await expect(
-    world.vault.customSetModelSizes(account.id, operator.id, 131072, 4096),
+    world.vault.customConnections.customSetModelSizes(account.id, operator.id, 131072, 4096),
   ).rejects.toThrow("follows a file or another computer");
   expect(view()).toEqual(before);
   expect(api.requests.length).toBe(sent);

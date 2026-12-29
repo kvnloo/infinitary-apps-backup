@@ -178,9 +178,14 @@ describe("giving a kept secret to a saved custom API connection", () => {
     await restarted.warm();
     api.takes(VALUE);
     const before = api.requests.length;
-    expect(await restarted.customSetModelSizes(account.id, "operator-model", 131072, 4096)).toBe(
-      true,
-    );
+    expect(
+      await restarted.customConnections.customSetModelSizes(
+        account.id,
+        "operator-model",
+        131072,
+        4096,
+      ),
+    ).toBe(true);
     expect(api.requests.slice(before).length).toBeGreaterThan(0);
     expect(
       api.requests.slice(before).every((request) => request.authorization === `Bearer ${VALUE}`),
@@ -194,7 +199,12 @@ describe("giving a kept secret to a saved custom API connection", () => {
     await give();
     api.takes(VALUE);
     const reached = api.hold("check");
-    const checking = world.vault.customSetModelSizes(account.id, "operator-model", 131072, 4096);
+    const checking = world.vault.customConnections.customSetModelSizes(
+      account.id,
+      "operator-model",
+      131072,
+      4096,
+    );
     await reached;
     try {
       const kept = (await h.f.entries()).find((entry) => entry.ref === SECRET);
@@ -217,9 +227,14 @@ describe("giving a kept secret to a saved custom API connection", () => {
     api.takes("a-newer-key");
     expect(await turn(world, api)).toBe(true);
     expect(api.requests.at(-1)?.authorization).toBe("Bearer a-newer-key");
-    expect(await world.vault.customSetModelSizes(account.id, "operator-model", 262144, 8192)).toBe(
-      true,
-    );
+    expect(
+      await world.vault.customConnections.customSetModelSizes(
+        account.id,
+        "operator-model",
+        262144,
+        8192,
+      ),
+    ).toBe(true);
     expect(api.requests.at(-1)?.authorization).toBe("Bearer a-newer-key");
     expect(world.vault.customViews()[0]?.models[0]).toMatchObject({
       context: 262144,

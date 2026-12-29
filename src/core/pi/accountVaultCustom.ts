@@ -35,7 +35,7 @@ export type AccountVaultCustomHost = {
 /**
  * The AccountVault's custom-connection saves and file-followed checks: one
  * owner for the three maps a connection file's edits queue their checks in.
- * Every other custom call stays a one-line pass-through on the vault.
+ * Other custom calls pass through the vault or reach this owner directly.
  */
 export class AccountVaultCustom {
   /** Each connection's checks a connection file edit asked for, in order. */
